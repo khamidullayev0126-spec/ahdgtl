@@ -254,6 +254,32 @@ function createBot(token, options = {}, deps = {}) {
     console.log(`⏱ javob: ${t1} ms, to'liq: ${Date.now() - t0} ms`);
   }
 
+  // ---------- Inline rejim: istalgan chatda «@bot <havola yoki xabar>» ----------
+  // Faqat ichki qoidalar (tez, internetsiz) — Telegram har bir harf uchun so'rov yuboradi.
+  // Matn ham, natija ham bazaga YOZILMAYDI (har bir harf statistikani buzmasin). BotFather → /setinline kerak.
+  const inlineLimit = createLimiter({ limit: Number(process.env.INLINE_RATE_LIMIT || 40) });
+  bot.on("inline_query", async ctx => {
+    const from = ctx.inlineQuery.from;
+    const lang = getLang(from.id) || (/^ru|^be|^kk/.test(from.language_code || "") ? "ru" : DEFAULT_LANG);
+    const q = ctx.inlineQuery.query.trim().slice(0, 1000);
+    const opts = { cache_time: 0, is_personal: true };
+    if (q.length < 3) {
+      return ctx.answerInlineQuery([{ type: "article", id: "help", title: t(lang, "inline_hint_title"), description: t(lang, "inline_hint_desc"),
+        input_message_content: { message_text: t(lang, "inline_hint_msg", { bot: ctx.me.username }), parse_mode: "HTML" } }], opts);
+    }
+    if (!isAdmin(from.id) && !inlineLimit.hit(from.id).ok) return ctx.answerInlineQuery([], opts);
+    const { result } = await analyze({ text: q }, from.id, "inline", { fast: true, log: false, download: null });
+    const reply = buildReply(lang, result, ctx.me.username, {});
+    const why = result.reasons.filter(r => !r.hidden && r.points > 0)[0];
+    const id = crypto.createHash("sha1").update(q).digest("hex").slice(0, 32);
+    return ctx.answerInlineQuery([{
+      type: "article", id,
+      title: plain(t(lang, `level_${result.level}`)),
+      description: why ? plain(t(lang, why.code, why.vars || {})) : t(lang, "inline_send"),
+      input_message_content: { message_text: reply.text + "\n\n" + t(lang, "inline_footer", { bot: ctx.me.username }), parse_mode: "HTML", link_preview_options: { is_disabled: true } }
+    }], opts);
+  });
+
   // ---------- 8-bosqich: GURUH REJIMI ----------
   const isGroup = ctx => ["group", "supergroup"].includes(ctx.chat?.type);
   // Guruh bazada bo'lmasa (bot 8-bosqichdan oldin qo'shilgan bo'lsa) — hozir qo'shamiz
@@ -769,7 +795,7 @@ function startWebhook(bot, db, base, port = Number(process.env.PORT || 3000), on
   server.listen(port, async () => {
     try {
       await bot.init();
-      await bot.api.setWebhook(base + hookPath, { secret_token: secret, allowed_updates: ["message", "callback_query", "my_chat_member"] });
+      await bot.api.setWebhook(base + hookPath, { secret_token: secret, allowed_updates: ["message", "callback_query", "my_chat_member", "inline_query"] });
       console.log(`✅ @${bot.botInfo.username} webhook rejimida ishga tushdi (port ${server.address().port})`);
     } catch (e) { console.error("❌ Webhook o'rnatilmadi:", e.message); }
   });

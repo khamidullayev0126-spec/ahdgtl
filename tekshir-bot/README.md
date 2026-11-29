@@ -111,6 +111,15 @@ Bot serveri bosh sahifada (`/`) **Tekshir ilovasini** ham beradi — `app/` papk
 - Google Play uchun: Render → Environment → `ANDROID_PACKAGE`, `ANDROID_SHA256` → `/.well-known/assetlinks.json`.
 - `app/maslahatlar.js` — saytdagi `app-maslahatlar.js` nusxasi (test ikkalasi bir xilligini tekshiradi).
 
+## Istalgan chatda tekshirish (inline rejim)
+
+Botni ochmasdan, **istalgan chatda** yozing: `@tekshirbot_bot https://shubhali-havola…` — yuqorida natija chiqadi (🔴/🟡/✅ va birinchi sabab). Bosilsa, natija o'sha chatga yuboriladi.
+
+- Faqat ichki qoidalar ishlaydi (tez, internetsiz) — Telegram har bir harf uchun so'rov yuboradi.
+- Matn ham, natija ham bazaga **yozilmaydi**. Daqiqasiga 40 ta so'rov (`INLINE_RATE_LIMIT`).
+- **Bir martalik sozlash:** @BotFather → `/setinline` → botni tanlang → yordamchi matn: `havola yoki xabar…`
+- Server webhook'i `inline_query` turini ham qabul qiladi (`allowed_updates`) — yangi deploy'dan keyin o'zi yangilanadi.
+
 ## Guruhda ishlatish
 1. Guruh → **Add members** → botni qo'shing. Bot salomlashadi.
 2. Botni **admin** qiling (barcha xabarlarni ko'rishi uchun; o'chirish uchun "Delete messages" huquqi).
