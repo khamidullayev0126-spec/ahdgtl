@@ -15,10 +15,10 @@ const srv = http.createServer((req, res) => {
   const br = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
   const p = await br.newPage({ viewport: { width: 1024, height: 1024 } });
   p.on("pageerror", e => console.error(e.message));
-  for (const bg of ["sage", "peach", "dark"]) {
-    await p.goto(`http://127.0.0.1:${port}/avatar.html?bg=${bg}`);
-    await p.waitForFunction(() => window.ready);
-    await p.screenshot({ path: path.join(__dirname, `avatar-${bg}.png`) });
+  for (const v of ["1", "2", "3"]) {
+    await p.goto(`http://127.0.0.1:${port}/avatar2.html?v=${v}`);
+    await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(200);
+    await p.screenshot({ path: path.join(__dirname, `profil-${v}.png`) });
   }
   // Taqqoslash: Telegram chatlar ro'yxatida kanal logotipi va profil qanday ko'rinadi
   await p.setViewportSize({ width: 1080, height: 760 });

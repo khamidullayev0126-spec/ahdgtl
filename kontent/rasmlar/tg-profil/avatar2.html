@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Shaxsiy Telegram avatari (2-urinish, bola qahramonisiz). ?v=1|2|3. Kanal logotipi — to'q sariq doira + «AH»; bular undan rang va shakl bilan farq qiladi. -->
+<style>
+@font-face{font-family:C;src:url(/f/Caprasimo.ttf)}
+@font-face{font-family:F;font-weight:800;src:url(/f/Figtree-800.ttf)}
+@font-face{font-family:M;src:url(/f/JetBrainsMono-Regular.ttf)}
+*{margin:0;box-sizing:border-box}
+html,body{width:1024px;height:1024px;overflow:hidden}
+.v{position:absolute;inset:0;display:none}
+/* 1 — Zaytun fon, katta «A» va kod qavslari: dasturchi Abdulhamid */
+.v1{background:radial-gradient(circle at 30% 25%,#e3ecd2,#ccdbb2 55%,#b5c897)}
+.v1 .a{position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);font:400 500px/1 C;color:#56633f}
+.v1 .br{position:absolute;top:50%;transform:translateY(-50%);font:400 180px M;color:#c67139}
+.v1 .l{left:130px}.v1 .r{right:96px}
+/* 2 — To'q fon, terminal kursori: «A_» */
+.v2{background:#201e1d}
+.v2 .t{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:400 470px/1 M;color:#ccdbb2;white-space:nowrap;letter-spacing:-20px}
+.v2 .t i{font-style:normal;color:#ffc6a5;animation:none}
+.v2 .p{position:absolute;left:50%;top:225px;transform:translateX(-50%);font:400 120px M;color:#c67139}
+.v2 .dots{position:absolute;left:50%;top:150px;transform:translateX(-50%);display:flex;gap:30px}
+.v2 .dots b{width:46px;height:46px;border-radius:50%}
+/* 3 — Shaftoli fon, noutbuk ichida «A» */
+.v3{background:#ffc6a5}
+.v3 .lap{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);width:640px}
+.v3 .scr{height:420px;background:#201e1d;border:26px solid #201e1d;border-radius:44px 44px 0 0;display:grid;place-items:center;position:relative}
+.v3 .scr div{width:100%;height:100%;background:#56633f;border-radius:16px;display:grid;place-items:center;font:400 300px/1 C;color:#f5ead8}
+.v3 .base{height:60px;margin:0 -70px;background:#201e1d;border-radius:0 0 40px 40px;position:relative}
+.v3 .base:after{content:"";position:absolute;left:50%;top:0;transform:translateX(-50%);width:150px;height:22px;background:#3a332e;border-radius:0 0 16px 16px}
+</style></head><body>
+<div class="v v1"><span class="br l">&lt;</span><span class="a">A</span><span class="br r">/&gt;</span></div>
+<div class="v v2"><div class="dots"><b style="background:#ff5f57"></b><b style="background:#febc2e"></b><b style="background:#28c840"></b></div><div class="t">A<i>_</i></div></div>
+<div class="v v3"><div class="lap"><div class="scr"><div>A</div></div><div class="base"></div></div></div>
+<script>
+const v = new URLSearchParams(location.search).get("v") || "1";
+document.querySelector(".v" + v).style.display = "block";
+</script>
+</body></html>
