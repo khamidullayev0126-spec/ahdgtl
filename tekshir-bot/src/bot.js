@@ -25,7 +25,8 @@ const { isAdmin, adminIds, formatStats } = require("./admin");
 const cache = require("./cache");
 const { extractNumbers, reportPoints } = require("./checkers/numbers");
 const crypto = require("crypto");
-const { aiCheck, enabled: aiEnabled } = require("./checkers/ai");
+const { aiCheck, aiImage, enabled: aiEnabled } = require("./checkers/ai");
+const { readQr } = require("./checkers/qr");
 
 // Til tanlash tugmalari: har bir til — alohida qator
 function langKeyboard() {
@@ -219,6 +220,7 @@ function createBot(token, options = {}, deps = {}) {
       }
     }
     if (aiRes) extra.push(aiRes);
+    if (opts.extra) extra.push(...opts.extra);                // skrinshot: AI rasmdan chiqargan baho
     const result = combineAll(urlRes, textRes, fileRes, extra);
     // Bazaga faqat natija yoziladi — xabar matni ham, to'liq havola ham YOZILMAYDI
     if (opts.log !== false) try {
@@ -252,6 +254,44 @@ function createBot(token, options = {}, deps = {}) {
     await ctx.api.editMessageText(sent.chat.id, sent.message_id, fin.text, { ...send, reply_markup: fin.reply_markup })
       .catch(e => { if (!/not modified/.test(e.message)) console.error("Yangilab bo'lmadi:", e.message); });
     console.log(`⏱ javob: ${t1} ms, to'liq: ${Date.now() - t0} ms`);
+  }
+
+  // ---------- Skrinshot (rasm) tekshiruvi ----------
+  // Rasm XOTIRAGA yuklanadi: QR kod shu serverda o'qiladi, yozuvni esa AI o'qiydi va baholaydi (bitta so'rov).
+  // So'ng o'qilgan matn odatdagidek tekshiriladi: so'zlar, havolalar, raqamlar. Rasm ham, matn ham SAQLANMAYDI.
+  const IMAGE_MIME = ["image/jpeg", "image/png", "image/webp"];
+  const MAX_IMAGE = 5 * 1024 * 1024;
+  function imageOf(m) {
+    if (m.photo?.length) {
+      const ok = m.photo.filter(p => (!p.file_size || p.file_size <= MAX_IMAGE) && Math.max(p.width, p.height) <= 2560);
+      return (ok.length ? ok : m.photo)[(ok.length ? ok : m.photo).length - 1].file_id;
+    }
+    const d = m.document;
+    if (d && IMAGE_MIME.includes(d.mime_type) && (d.file_size || 0) <= MAX_IMAGE) return d.file_id;
+    return null;
+  }
+
+  async function replyPhoto(ctx, m, { lang, chatType, owner, replyTo }) {
+    const send = { parse_mode: "HTML", link_preview_options: { is_disabled: true } };
+    const wait = await ctx.reply(t(lang, "photo_reading"), { ...send, reply_parameters: { message_id: replyTo, allow_sending_without_reply: true } });
+    const edit = (text, reply_markup) => ctx.api.editMessageText(wait.chat.id, wait.message_id, text, { ...send, reply_markup })
+      .catch(e => { if (!/not modified/.test(e.message)) console.error("Yangilab bo'lmadi:", e.message); });
+    let buf;
+    try { buf = await download(imageOf(m)); } catch (e) { console.error("Rasm yuklanmadi:", e.message); return edit(t(lang, "photo_fail")); }
+    const qr = readQr(buf);
+    const img = await aiImage(buf, lang, ctx.from.id);
+    buf = null;
+    const read = img.status === "ok";
+    const parts = [m.caption || "", read ? img.text : "", qr || ""].filter(s => s.trim());
+    if (!parts.length) return edit(t(lang, read ? "photo_empty" : "photo_no_ai"));
+    const msg = { text: parts.join("\n"), entities: m.caption_entities };
+    const { result, numbers, targets } = await analyze(msg, ctx.from.id, chatType, { lang, extra: img.result ? [img.result] : [] });
+    const reportId = targets.length ? remember(targets, owner) : null;
+    const r = buildReply(lang, result, ctx.me.username, { numbers, reportId });
+    let head = t(lang, "photo_header");
+    if (qr) head += "\n" + t(lang, "photo_qr", { qr: `<code>${esc(qr.length > 80 ? qr.slice(0, 80) + "…" : qr)}</code>` });
+    if (!read) head += "\n" + t(lang, "photo_unread");
+    return edit(head + "\n\n" + r.text, r.reply_markup);
   }
 
   // ---------- Inline rejim: istalgan chatda «@bot <havola yoki xabar>» ----------
@@ -354,8 +394,10 @@ function createBot(token, options = {}, deps = {}) {
   bot.command("tekshir", async ctx => {
     const target = ctx.message.reply_to_message;
     const lang = isGroup(ctx) ? groupOf(ctx).lang : getLang(ctx.from.id);
-    if (!target || (!(target.text || target.caption || "").trim() && !target.document))
+    if (!target || (!(target.text || target.caption || "").trim() && !target.document && !target.photo))
       return ctx.reply(t(lang, "group_tekshir_hint"), { parse_mode: "HTML" });
+    const where = { lang, chatType: isGroup(ctx) ? "group" : "private", owner: isGroup(ctx) ? null : ctx.from.id, replyTo: target.message_id };
+    if (imageOf(target)) return replyPhoto(ctx, target, where);
     await replyChecked(ctx, target, { lang, chatType: isGroup(ctx) ? "group" : "private", owner: isGroup(ctx) ? null : ctx.from.id, replyTo: target.message_id });
   });
 
@@ -518,6 +560,7 @@ function createBot(token, options = {}, deps = {}) {
     const text = m.text || m.caption || "";
     // Ovozli xabar: ovozni tekshira olmaymiz (va yuklab olmaymiz) — AI bilan soxta ovoz firibgarligidan himoya yo'riqnomasi
     if (!text.trim() && (m.voice || m.audio || m.video_note)) return ctx.reply(t(lang, "voice_help"), { parse_mode: "HTML" });
+    if (imageOf(m)) return replyPhoto(ctx, m, { lang, chatType: "private", owner: ctx.from.id, replyTo: m.message_id });
     if (!text.trim() && !m.document) return ctx.reply(t(lang, "no_text"));   // stiker va h.k.
 
     await replyChecked(ctx, m, { lang, chatType: "private", owner: ctx.from.id, replyTo: m.message_id });

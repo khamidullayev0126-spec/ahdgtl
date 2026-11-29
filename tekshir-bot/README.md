@@ -120,6 +120,15 @@ Botni ochmasdan, **istalgan chatda** yozing: `@tekshirbot_bot https://shubhali-h
 - **Bir martalik sozlash:** @BotFather → `/setinline` → botni tanlang → yordamchi matn: `havola yoki xabar…`
 - Server webhook'i `inline_query` turini ham qabul qiladi (`allowed_updates`) — yangi deploy'dan keyin o'zi yangilanadi.
 
+## Skrinshot (rasm) tekshiruvi
+
+Rasm yoki rasm-fayl (JPEG/PNG/WebP, 5 MB gacha) yuborilsa:
+- **QR kod** shu serverda o'qiladi (`src/checkers/qr.js`, AI'siz va internetsiz) — ichidagi havola odatdagidek tekshiriladi.
+- **Yozuvni AI o'qiydi va baholaydi** — bitta so'rov (`aiImage` → `src/checkers/ai.js`), kunlik AI limitlari ichida. O'qilgan matn so'zlar, havolalar va raqamlar bo'yicha ham tekshiriladi.
+- Rasm ham, o'qilgan matn ham **saqlanmaydi** (keshga ham). Rasm AI'ga to'liq yuboriladi — shuning uchun /yordam'da shaxsiy ma'lumotni qirqib yuborish tavsiya qilingan.
+- AI o'chiq yoki limit tugagan bo'lsa — faqat QR va rasm ostidagi yozuv tekshiriladi.
+- Guruhda rasmlar avtomatik tekshirilmaydi (narx); `/tekshir` bilan rasmga javob qilinsa — tekshiriladi.
+
 ## Guruhda ishlatish
 1. Guruh → **Add members** → botni qo'shing. Bot salomlashadi.
 2. Botni **admin** qiling (barcha xabarlarni ko'rishi uchun; o'chirish uchun "Delete messages" huquqi).
