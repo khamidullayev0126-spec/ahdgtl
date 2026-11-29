@@ -1,0 +1,199 @@
+{
+ "_izoh": "Seriya «Men va BUDDY», 2-qism. Vaqtlar mix.py dan.",
+ "end": 34.2,
+ "talk": [
+  [
+   0.2,
+   3.75
+  ],
+  [
+   7.7,
+   11.93
+  ],
+  [
+   14.9,
+   18.61
+  ],
+  [
+   19.0,
+   22.0
+  ],
+  [
+   24.8,
+   28.5
+  ],
+  [
+   28.9,
+   32.7
+  ]
+ ],
+ "otalk": [
+  [
+   4.7,
+   7.31
+  ],
+  [
+   12.3,
+   14.61
+  ],
+  [
+   22.3,
+   24.46
+  ]
+ ],
+ "subs": [
+  {
+   "t": 0.2,
+   "e": 3.9,
+   "text": "BUDDY xato javob berdi… 😬"
+  },
+  {
+   "t": 4.7,
+   "e": 7.46,
+   "text": "Aniq bilaman — 1363-yil! 😎",
+   "who": "o"
+  },
+  {
+   "t": 7.7,
+   "e": 12.08,
+   "text": "To'g'risi — 1336 ❗"
+  },
+  {
+   "t": 12.3,
+   "e": 14.76,
+   "text": "Kechirasan… men ham xato qilaman",
+   "who": "o"
+  },
+  {
+   "t": 14.9,
+   "e": 18.76,
+   "text": "AI ishonch bilan gapiradi — lekin har doim to'g'ri emas"
+  },
+  {
+   "t": 19.0,
+   "e": 22.15,
+   "text": "1. Qayta so'ra: «Ishonchingmi?»"
+  },
+  {
+   "t": 22.3,
+   "e": 24.61,
+   "text": "Tekshirdim: 1336! Uzr 🙏",
+   "who": "o"
+  },
+  {
+   "t": 24.8,
+   "e": 28.65,
+   "text": "2. Darslikdan tekshir 📘"
+  },
+  {
+   "t": 28.9,
+   "e": 32.85,
+   "text": "Haqiqiy narsa yasaymiz… 👀"
+  }
+ ],
+ "scenes": {
+  "hook": 0.0,
+  "kecha": 3.85,
+  "term1": 4.55,
+  "paper": 7.55,
+  "sad": 12.2,
+  "lesson": 14.8,
+  "term2": 18.85,
+  "fixed": 22.3,
+  "book": 24.7,
+  "mark": 26.0,
+  "idea": 28.8,
+  "end": 31.4
+ },
+ "shots": [
+  {
+   "t": 0,
+   "pos": [
+    0.5,
+    2.3,
+    5.0
+   ],
+   "look": [
+    0.15,
+    2.05,
+    0
+   ],
+   "push": 0.1
+  },
+  {
+   "t": 4.5,
+   "pos": [
+    1.15,
+    2.6,
+    11.8
+   ],
+   "look": [
+    1.15,
+    1.4,
+    -0.2
+   ],
+   "cut": true,
+   "push": 0.03
+  },
+  {
+   "t": 12.1,
+   "pos": [
+    1.6,
+    2.0,
+    5.6
+   ],
+   "look": [
+    2.35,
+    1.5,
+    -0.4
+   ],
+   "cut": true,
+   "push": 0.12
+  },
+  {
+   "t": 14.7,
+   "pos": [
+    0.6,
+    2.0,
+    7.6
+   ],
+   "look": [
+    1.3,
+    1.5,
+    -0.3
+   ],
+   "cut": true,
+   "push": 0.08
+  },
+  {
+   "t": 18.8,
+   "pos": [
+    1.15,
+    2.6,
+    11.8
+   ],
+   "look": [
+    1.15,
+    1.4,
+    -0.2
+   ],
+   "cut": true,
+   "push": 0.03
+  },
+  {
+   "t": 28.7,
+   "pos": [
+    1.1,
+    2.4,
+    9.6
+   ],
+   "look": [
+    1.2,
+    1.5,
+    -0.2
+   ],
+   "cut": true,
+   "push": 0.08
+  }
+ ]
+}
