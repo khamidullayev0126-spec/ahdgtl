@@ -24,6 +24,18 @@ function negated(text, index, length) {
   return K.negation.some(n => around.includes(n));
 }
 
+// Soxta «yordam» akkaunti: Telegram nomi (@nom yoki t.me/nom) ichida brend VA «yordam/support» kabi so'z birga.
+// Rasmiy yordam — ilova yoki rasmiy sayt ichida bo'ladi. Birinchi topilgan nom qaytariladi ("@nom"), bo'lmasa null.
+const IMP = K.impersonation || { id: "fake_support", points: 30, brands: [], roles: [] };
+const HANDLE_RE = /(?:@|(?:t|telegram)\.me\/)([a-z0-9_]{4,32})/g;
+function fakeSupport(text) {
+  for (const m of text.matchAll(HANDLE_RE)) {
+    const h = m[1];
+    if (IMP.brands.some(b => h.includes(b)) && IMP.roles.some(r => h.includes(r))) return "@" + h;
+  }
+  return null;
+}
+
 function analyzeText(raw) {
   const text = normalize(raw);
   const found = new Map();                    // guruh id → topilgan so'z
@@ -33,6 +45,8 @@ function analyzeText(raw) {
     if (g.neg && negated(text, m.index, m[0].length)) continue;
     found.set(g.id, { points: g.points, word: m[1] });
   }
+  const fake = fakeSupport(text);
+  if (fake) found.set(IMP.id, { points: IMP.points, word: fake });
   const reasons = [...found.entries()].map(([id, x]) => ({ code: "txt_" + id, points: x.points, vars: { word: x.word } }));
   // Xavfli birikmalar: masalan "yutdingiz" + "karta raqamingizni yuboring"
   for (const c of K.combos) if (c.need.every(id => found.has(id))) reasons.push({ code: "txt_combo", points: c.points, vars: {} });

@@ -36,12 +36,15 @@ class Rules(keywordsJson: String, urlRulesJson: String, trustedJson: String) {
     class Group(val id: String, val points: Int, val neg: Boolean, val regex: Regex)
     class Combo(val need: List<String>, val points: Int)
     class Trusted(val domain: String, val brand: String?, val name: String)
+    /** Soxta «yordam» akkaunti: Telegram nomida brend + «yordam/support» so'zi birga. */
+    class Impersonation(val id: String, val points: Int, val brands: List<String>, val roles: List<String>)
 
     val groups: List<Group>
     val negation: List<String>
     val combos: List<Combo>
     /** url_combo: firibgar matn guruhi + ball olgan rasmiy bo'lmagan havola → qo'shimcha ball (bo'lmasa — null). */
     val urlCombo: Combo?
+    val impersonation: Impersonation?
     val shorteners: Set<String>
     val suspiciousTlds: Set<String>
     val pathWords: List<String>
@@ -67,6 +70,10 @@ class Rules(keywordsJson: String, urlRulesJson: String, trustedJson: String) {
         }
         urlCombo = k.optJSONObject("url_combo")?.let { o ->
             Combo(o.getJSONArray("groups").let { n -> (0 until n.length()).map { n.getString(it) } }, o.getInt("points"))
+        }
+        impersonation = k.optJSONObject("impersonation")?.let { o ->
+            fun arr(n: String) = o.getJSONArray(n).let { a -> (0 until a.length()).map { a.getString(it) } }
+            Impersonation(o.getString("id"), o.getInt("points"), arr("brands"), arr("roles"))
         }
         val u = JSONObject(urlRulesJson)
         fun list(name: String) = u.getJSONArray(name).let { a -> (0 until a.length()).map { a.getString(it) } }
@@ -106,11 +113,23 @@ class Engine(private val rules: Rules) {
             if (g.neg && negated(text, m.range.first, m.value.length)) continue
             found[g.id] = g.points to m.groupValues[1]
         }
+        fakeSupport(text)?.let { h -> rules.impersonation?.let { found[it.id] = it.points to h } }
         val reasons = found.map { (id, x) -> Reason("txt_$id", x.first, mapOf("word" to x.second)) }.toMutableList()
         for (c in rules.combos) if (c.need.all { found.containsKey(it) }) reasons += Reason("txt_combo", c.points)
         return Part(reasons).also { lastGroups = found.keys.toList() }
     }
     private var lastGroups: List<String> = emptyList()
+
+    private val handleRe = Regex("(?:@|(?:t|telegram)\\.me/)([a-z0-9_]{4,32})")
+    /** Birinchi soxta «yordam» akkaunti ("@nom") yoki null. Bot (text.js → fakeSupport) bilan bir xil. */
+    private fun fakeSupport(text: String): String? {
+        val imp = rules.impersonation ?: return null
+        for (m in handleRe.findAll(text)) {
+            val h = m.groupValues[1]
+            if (imp.brands.any { h.contains(it) } && imp.roles.any { h.contains(it) }) return "@$h"
+        }
+        return null
+    }
 
     // ================= 2. Havolalar =================
     private val urlRe = Regex(

@@ -572,5 +572,44 @@
    "txt_parcel",
    "txt_combo"
   ]
+ },
+ {
+  "text": "Muammo bo'lsa @click_yordam ga yozing",
+  "file": null,
+  "level": "suspicious",
+  "score": 30,
+  "codes": [
+   "txt_fake_support"
+  ]
+ },
+ {
+  "text": "Payme xavfsizlik bo'limi: t.me/payme_support_uz ga SMS kodni yuboring",
+  "file": null,
+  "level": "danger",
+  "score": 100,
+  "codes": [
+   "txt_secret",
+   "txt_fake_support",
+   "txt_combo"
+  ]
+ },
+ {
+  "text": "Bonusni olish uchun @Uzum_Bonus_Admin ga 20 000 so'm tashlang",
+  "file": null,
+  "level": "danger",
+  "score": 100,
+  "codes": [
+   "txt_fake_support",
+   "txt_prize",
+   "txt_transfer",
+   "txt_combo"
+  ]
+ },
+ {
+  "text": "Rasmiy kanal: @clickuz",
+  "file": null,
+  "level": "safe",
+  "score": 0,
+  "codes": []
  }
 ]

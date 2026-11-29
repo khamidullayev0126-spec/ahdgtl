@@ -48,6 +48,7 @@
   "txt_job": "Oson ish va tez pul va'da qilinyapti («{word}») — bunday «ish»larda oxiri sizdan pul so'rashadi",
   "txt_relative": "«{word}» — yaqiningiz nomidan boshqa odam yozgan bo'lishi mumkin. Unga eski raqamiga qo'ng'iroq qilib tekshiring",
   "txt_holiday": "Bayram aksiyasi («{word}») — bayram oldidan soxta aksiyalar ko'payadi, rasmiy saytdan tekshiring",
+  "txt_fake_support": "«{word}» — bank yoki to'lov tizimining soxta «yordam» akkaunti bo'lishi mumkin. Rasmiy yordam faqat ilova yoki rasmiy sayt ichida",
   "txt_combo": "Bir xabarda bir nechta firibgarlik belgisi birga uchradi",
   "inline_hint_title": "🛡 Havola yoki xabarni yozing",
   "inline_hint_desc": "Masalan: @tekshirbot_bot https://... — natija shu yerda chiqadi",

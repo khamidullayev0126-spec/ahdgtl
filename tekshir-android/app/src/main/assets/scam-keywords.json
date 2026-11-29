@@ -323,7 +323,7 @@
   ],
   "url_combo": {
     "_izoh": "Firibgar matn guruhi + ball olgan (rasmiy bo'lmagan) havola: masalan «yutdingiz» + https://yutuq-uz.click. Har biri alohida 30 ga yetmasa ham — birga shubhali.",
-    "groups": ["prize", "parcel", "vote", "transfer", "job", "relative", "holiday"],
+    "groups": ["prize", "parcel", "vote", "transfer", "job", "relative", "holiday", "fake_support"],
     "points": 20
   },
   "combos": [
@@ -410,6 +410,34 @@
         "prize"
       ],
       "points": 10
+    },
+    {
+      "need": [
+        "fake_support",
+        "secret"
+      ],
+      "points": 25
+    },
+    {
+      "need": [
+        "fake_support",
+        "transfer"
+      ],
+      "points": 25
+    },
+    {
+      "need": [
+        "fake_support",
+        "urgent"
+      ],
+      "points": 10
     }
-  ]
+  ],
+  "impersonation": {
+    "_izoh": "Soxta «yordam» akkauntlari: Telegram nomi (@nom yoki t.me/nom) ichida BREND va «yordam/support» kabi so'z birga bo'lsa. Rasmiy yordam — faqat ilova yoki rasmiy sayt ichida. Yolg'iz o'zi — 🟡; SMS kod yoki pul so'ralsa — 🔴.",
+    "id": "fake_support",
+    "points": 30,
+    "brands": ["click", "payme", "uzum", "humo", "uzcard", "paynet", "apelsin", "kapitalbank", "kapital_bank", "hamkorbank", "agrobank", "xalqbank", "ipotekabank", "anorbank", "tbcbank", "tbc_bank", "nbu", "sqb", "aloqabank", "asakabank", "infinbank", "davrbank", "trastbank", "beeline", "ucell", "mobiuz", "uztelecom", "mygov", "my_gov"],
+    "roles": ["support", "suport", "sapport", "yordam", "help", "admin", "operator", "xizmat", "servis", "service", "bonus", "aksiya", "official", "rasmiy", "callcenter", "call_center", "markaz", "qollab"]
+  }
 }

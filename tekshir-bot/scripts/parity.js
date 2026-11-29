@@ -79,6 +79,11 @@ const CASES = [
   ["Новогодняя акция! Заберите подарок: https://yangi-yil.click"],
   ["Yangi yil bilan tabriklayman! Baxt tilayman"],
   ["Kuryer sizni topa olmadi. Manzilingizni tasdiqlang va yetkazib berish haqini to'lang"],
+  // Soxta «yordam» akkauntlari
+  ["Muammo bo'lsa @click_yordam ga yozing"],
+  ["Payme xavfsizlik bo'limi: t.me/payme_support_uz ga SMS kodni yuboring"],
+  ["Bonusni olish uchun @Uzum_Bonus_Admin ga 20 000 so'm tashlang"],
+  ["Rasmiy kanal: @clickuz"],
 ];
 
 async function main() {
