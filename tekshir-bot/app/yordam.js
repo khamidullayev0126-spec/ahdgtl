@@ -16,6 +16,12 @@ window.YORDAM = {
         "102 ga qo'ng'iroq qiling yoki ichki ishlar bo'limiga chek va skrinshotlar bilan ariza bering.",
         "«Komissiya to'lasangiz, pulingizni qaytaramiz» deganlarga pul bermang — bu yana firibgarlar.",
         "Firibgar raqamini @tekshirbot_bot ga shikoyat sifatida yuboring — boshqalarni ogohlantiradi."] },
+      { id: "voice", icon: "🎙", title: "Yaqinim ovozida pul so'rashdi (ovozli xabar yoki qo'ng'iroq)", steps: [
+        "Shoshilmang. Firibgarlar AI yordamida yaqiningizning ovozini soxtalashtira oladi — tanish ovoz hali dalil emas.",
+        "Pul o'tkazmang. Avval o'sha odamga o'zingiz bilgan eski raqamiga qo'ng'iroq qiling yoki boshqa oila a'zosidan so'rang.",
+        "Faqat ikkingiz biladigan savol bering yoki oilaviy «maxfiy so'z»ni so'rang — firibgar javob bera olmaydi.",
+        "Oilangiz bilan oldindan maxfiy so'z kelishib oling — aynan shunday holatlar uchun.",
+        "Pul o'tkazib yuborgan bo'lsangiz — darhol bankka qo'ng'iroq qiling va 102 ga murojaat qiling."] },
       { id: "apk", icon: "📲", title: "Shubhali ilova (APK) o'rnatdim", steps: [
         "Telefon internetini o'chiring (Wi-Fi va mobil internet).",
         "Ilovani o'chiring: Tekshir → «Yangi ilovalar» uni topib beradi. O'chmasa — Sozlamalar → Xavfsizlik → Qurilma administratorlari → ruxsatni olib tashlang, keyin o'chiring.",
@@ -44,6 +50,12 @@ window.YORDAM = {
         "Позвоните 102 или подайте заявление в отдел внутренних дел — с чеком и скриншотами.",
         "Не платите тем, кто обещает «вернуть деньги за комиссию» — это снова мошенники.",
         "Отправьте номер мошенника боту @tekshirbot_bot как жалобу — это предупредит других."] },
+      { id: "voice", icon: "🎙", title: "Голосом близкого человека просят деньги (голосовое или звонок)", steps: [
+        "Не спешите. С помощью ИИ мошенники могут подделать голос близкого — знакомый голос ещё не доказательство.",
+        "Не переводите деньги. Сначала позвоните этому человеку на его старый номер или спросите у другого члена семьи.",
+        "Задайте вопрос, ответ на который знаете только вы двое, или спросите семейное «секретное слово» — мошенник не ответит.",
+        "Заранее договоритесь с семьёй о секретном слове — именно для таких случаев.",
+        "Если уже перевели деньги — сразу позвоните в банк и обратитесь в 102."] },
       { id: "apk", icon: "📲", title: "Установил подозрительное приложение (APK)", steps: [
         "Отключите интернет на телефоне (Wi-Fi и мобильные данные).",
         "Удалите приложение: Tekshir → «Новые приложения» поможет его найти. Не удаляется — Настройки → Безопасность → Администраторы устройства → снимите права, затем удалите.",

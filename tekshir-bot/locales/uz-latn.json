@@ -55,6 +55,7 @@
   "inline_hint_msg": "🛡 Shubhali xabar yoki havolani tekshirish uchun istalgan chatda yozing:\n<code>@{bot} havola yoki xabar</code>",
   "inline_send": "Bosing — natija chatga yuboriladi",
   "inline_footer": "🛡 @{bot} orqali tekshirildi",
+  "voice_help": "🎙 <b>Ovozli xabarni tekshira olmayman</b> — lekin bunday holatda nima qilishni aytaman.\n\nFiribgarlar endi <b>AI yordamida yaqiningizning ovozini</b> soxtalashtira oladi. Ovoz tanish bo'lsa ham, bu hali dalil emas.\n\nPul yoki SMS kod so'ralsa:\n1️⃣ <b>Shoshilmang</b> va pul o'tkazmang.\n2️⃣ O'sha odamga <b>eski raqamiga o'zingiz qo'ng'iroq qiling</b>.\n3️⃣ Faqat ikkingiz biladigan savol bering yoki oilaviy <b>«maxfiy so'z»</b>ni so'rang.\n\n💡 Oilangiz bilan oldindan maxfiy so'z kelishib oling.\n📝 Xabar ostida matn yoki havola bo'lsa — uni menga matn qilib yuboring, tekshiraman.",
   "no_text": "🔍 Menga shubhali xabar, havola yoki faylni yuboring — tekshirib beraman.",
   "file_apk": "Bu Android ilova fayli ({ext}). Notanish odamdan kelgan ilova — eng ko'p tarqalgan firibgarlik usuli: o'rnatsangiz, SMS va kartangizni o'g'irlaydi",
   "file_apk_hidden": "Bu aslida Android ilova fayli, lekin nomi boshqacha ko'rsatilgan ({ext})",

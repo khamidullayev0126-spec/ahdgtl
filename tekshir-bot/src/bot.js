@@ -516,7 +516,9 @@ function createBot(token, options = {}, deps = {}) {
     // Matn oddiy xabarda "text"da, rasm/fayl ostidagi yozuvda esa "caption"da bo'ladi
     const m = ctx.message;
     const text = m.text || m.caption || "";
-    if (!text.trim() && !m.document) return ctx.reply(t(lang, "no_text"));   // stiker, ovozli xabar va h.k.
+    // Ovozli xabar: ovozni tekshira olmaymiz (va yuklab olmaymiz) — AI bilan soxta ovoz firibgarligidan himoya yo'riqnomasi
+    if (!text.trim() && (m.voice || m.audio || m.video_note)) return ctx.reply(t(lang, "voice_help"), { parse_mode: "HTML" });
+    if (!text.trim() && !m.document) return ctx.reply(t(lang, "no_text"));   // stiker va h.k.
 
     await replyChecked(ctx, m, { lang, chatType: "private", owner: ctx.from.id, replyTo: m.message_id });
   });

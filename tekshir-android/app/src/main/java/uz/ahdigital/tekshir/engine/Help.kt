@@ -104,7 +104,7 @@ object QrCheck {
 data class RescueCase(val id: String, val icon: String, val title: String, val steps: List<String>)
 
 object Rescue {
-    val ids = listOf("code", "money", "apk", "telegram")
+    val ids = listOf("code", "money", "voice", "apk", "telegram")
 
     fun cases(lang: String): List<RescueCase> = ids.map { case(lang, it) }
 
@@ -142,6 +142,21 @@ object Rescue {
                     "102 ga qo'ng'iroq qiling yoki ichki ishlar bo'limiga chek va skrinshotlar bilan ariza bering.",
                     "«Komissiya to'lasangiz, pulingizni qaytaramiz» deganlarga pul bermang — bu yana firibgarlar.",
                     "Firibgar raqamini @tekshirbot_bot ga shikoyat sifatida yuboring — boshqalarni ogohlantiradi."
+                ))
+            "voice" -> RescueCase(id, "🎙",
+                if (ru) "Голосом близкого человека просят деньги (голосовое или звонок)" else "Yaqinim ovozida pul so'rashdi (ovozli xabar yoki qo'ng'iroq)",
+                if (ru) listOf(
+                    "Не спешите. С помощью ИИ мошенники могут подделать голос близкого — знакомый голос ещё не доказательство.",
+                    "Не переводите деньги. Сначала позвоните этому человеку на его старый номер или спросите у другого члена семьи.",
+                    "Задайте вопрос, ответ на который знаете только вы двое, или спросите семейное «секретное слово» — мошенник не ответит.",
+                    "Заранее договоритесь с семьёй о секретном слове — именно для таких случаев.",
+                    "Если уже перевели деньги — сразу позвоните в банк и обратитесь в 102."
+                ) else listOf(
+                    "Shoshilmang. Firibgarlar AI yordamida yaqiningizning ovozini soxtalashtira oladi — tanish ovoz hali dalil emas.",
+                    "Pul o'tkazmang. Avval o'sha odamga o'zingiz bilgan eski raqamiga qo'ng'iroq qiling yoki boshqa oila a'zosidan so'rang.",
+                    "Faqat ikkingiz biladigan savol bering yoki oilaviy «maxfiy so'z»ni so'rang — firibgar javob bera olmaydi.",
+                    "Oilangiz bilan oldindan maxfiy so'z kelishib oling — aynan shunday holatlar uchun.",
+                    "Pul o'tkazib yuborgan bo'lsangiz — darhol bankka qo'ng'iroq qiling va 102 ga murojaat qiling."
                 ))
             "apk" -> RescueCase(id, "📲",
                 if (ru) "Установил подозрительное приложение (APK)" else "Shubhali ilova (APK) o'rnatdim",

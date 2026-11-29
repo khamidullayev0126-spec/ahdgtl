@@ -32,8 +32,8 @@ test("matnlar Android ilova (Help.kt) bilan aynan bir xil", { skip: !fs.existsSy
   assert.deepEqual(missing, [], "Help.kt da yo'q (yoki farq qiladi):\n" + missing.join("\n"));
 });
 
-test("tuzilma: 4 holat, 7 band, 10 savol; ikki tilda bir xil", () => {
-  assert.deepEqual(Y.rescue.uz.map(c => c.id), ["code", "money", "apk", "telegram"]);
+test("tuzilma: 5 holat, 7 band, 10 savol; ikki tilda bir xil", () => {
+  assert.deepEqual(Y.rescue.uz.map(c => c.id), ["code", "money", "voice", "apk", "telegram"]);
   assert.deepEqual(Y.rescue.ru.map(c => c.id), Y.rescue.uz.map(c => c.id));
   Y.rescue.uz.forEach((c, i) => assert.equal(c.steps.length, Y.rescue.ru[i].steps.length, c.id));
   assert.equal(Y.tg.uz.length, 7); assert.deepEqual(Y.tg.ru.map(x => x.id), Y.tg.uz.map(x => x.id));

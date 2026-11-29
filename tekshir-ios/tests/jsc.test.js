@@ -41,7 +41,7 @@ test("qr() — Swift QrInfo tuzilmasiga mos (fields faqat matn)", () => {
 test("yordam va maslahatlar — Swift Help, Tip tuzilmalariga mos", () => {
   const y = js("window.YORDAM");
   for (const l of ["uz", "ru"]) {
-    assert.equal(y.rescue[l].length, 4);
+    assert.deepEqual(y.rescue[l].map(c => c.id), ["code", "money", "voice", "apk", "telegram"]);
     y.rescue[l].forEach(c => assert.ok(isStr(c.id) && isStr(c.icon) && isStr(c.title) && isStrArr(c.steps)));
     assert.ok(isStr(y.rescue.footer[l]));
     assert.equal(y.tg[l].length, 7);
