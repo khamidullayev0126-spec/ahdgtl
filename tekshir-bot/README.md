@@ -30,6 +30,7 @@ Tillar: O'zbek (lotin va kirill), Rus.
 | `/demo` | hamma | 3 ta o'quv namunasi: soxta SMS, soxta havola, APK fayl |
 | `/maslahat` | hamma | Xavfsizlik maslahati (12 ta, «yana bir» tugmasi bilan) |
 | `/men` | hamma (shaxsiy chat) | Mening statistikam: tekshiruvlar soni, 🔴/🟡, nishonlar 🌱🥉🥈🥇 va ulashish tugmasi. Faqat sonlar, guruhda ko'rsatilmaydi |
+| `/oila_hisobot` | hamma (shaxsiy chat) | Haftalik oila hisobotini yoqish/o'chirish. Hisobot har dushanba 10:00 (Toshkent) dan keyin keladi: har bir ulangan telefon bo'yicha 7 kunlik xavflar SONI |
 | `/tekshir` | guruhda | Xabarga **javob (reply)** qilib yozing — o'sha xabarni tekshiradi |
 | `/sozlama` | guruh adminlari | Guruh sozlamalari |
 | `/stats` | bot adminlari | Statistika (faqat shaxsiy chatda) |
@@ -129,6 +130,10 @@ Rasm yoki rasm-fayl (JPEG/PNG/WebP, 5 MB gacha) yuborilsa:
 - Rasm ham, o'qilgan matn ham **saqlanmaydi** (keshga ham). Rasm AI'ga to'liq yuboriladi — shuning uchun /yordam'da shaxsiy ma'lumotni qirqib yuborish tavsiya qilingan.
 - AI o'chiq yoki limit tugagan bo'lsa — faqat QR va rasm ostidagi yozuv tekshiriladi.
 - Guruhda rasmlar avtomatik tekshirilmaydi (narx); `/tekshir` bilan rasmga javob qilinsa — tekshiriladi.
+
+## Forward qilingan xabar
+
+Xabar **shaxsiy akkauntdan** forward qilingan bo'lsa, yuboruvchining `@nomi` va ko'rinadigan ismi ham tekshiriladi: «Click Yordam», «Kapital Bank Operator», `@uzum_support` → soxta «yordam» akkaunti belgisi (`fake_support`, SMS kod yoki pul so'ralsa — 🔴). Kanal va guruhlardan forward hisobga olinmaydi. Ism hech qayerda saqlanmaydi.
 
 ## Guruhda ishlatish
 1. Guruh → **Add members** → botni qo'shing. Bot salomlashadi.

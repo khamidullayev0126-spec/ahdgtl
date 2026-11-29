@@ -83,6 +83,21 @@ CREATE TABLE IF NOT EXISTS family (
 );
 
 -- Guruhlar (8-bosqichda ishlatiladi)
+-- Oila ogohlantirishlari jurnali — haftalik hisobot uchun. Faqat TURI va VAQTI (xabar matni yo'q). 35 kundan keyin o'chiriladi.
+CREATE TABLE IF NOT EXISTS family_alerts (
+  family_id  INTEGER NOT NULL,
+  kind       TEXT NOT NULL,             -- message | app | apk | call
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS family_alerts_time ON family_alerts(created_at);
+
+-- Haftalik oila hisoboti: qaysi haftaniki yuborilgan (takror yubormaslik uchun) va o'chirilganmi
+CREATE TABLE IF NOT EXISTS family_reports (
+  chat_id INTEGER PRIMARY KEY,
+  week    TEXT,                         -- o'sha haftaning dushanbasi, "2026-11-30"
+  off     INTEGER NOT NULL DEFAULT 0
+);
+
 CREATE TABLE IF NOT EXISTS groups (
   chat_id  INTEGER PRIMARY KEY,
   title    TEXT,
@@ -237,11 +252,30 @@ function openDb(file = process.env.DB_PATH || DEFAULT_PATH) {
       return { token, chatId: row.chat_id, id: row.id };
     },
     familyByToken: token => db.prepare("SELECT id, chat_id, label, alerts FROM family WHERE token_hash = ?").get(sha(String(token || ""))),
-    familyAlerted: (id, now = Date.now()) => db.prepare("UPDATE family SET alerts = alerts + 1, last_alert = ? WHERE id = ?").run(now, id),
+    familyAlerted(id, now = Date.now(), kind = "message") {
+      db.prepare("UPDATE family SET alerts = alerts + 1, last_alert = ? WHERE id = ?").run(now, id);
+      db.prepare("INSERT INTO family_alerts (family_id, kind, created_at) VALUES (?, ?, ?)").run(id, String(kind), now);
+    },
+    // Haftalik hisobot: hisobot olmagan (bu hafta) va o'chirmagan ota-onalar, har bir telefon bo'yicha 7 kunlik sonlar
+    familyWeekly(week, now = Date.now()) {
+      db.prepare("DELETE FROM family_alerts WHERE created_at < ?").run(now - 35 * DAY);
+      const chats = db.prepare(`SELECT DISTINCT f.chat_id FROM family f LEFT JOIN family_reports r ON r.chat_id = f.chat_id
+                                 WHERE f.token_hash IS NOT NULL AND COALESCE(r.off, 0) = 0 AND (r.week IS NULL OR r.week <> ?)`).all(week);
+      const phones = db.prepare("SELECT id, label FROM family WHERE chat_id = ? AND token_hash IS NOT NULL ORDER BY id");
+      const counts = db.prepare("SELECT kind, COUNT(*) n FROM family_alerts WHERE family_id = ? AND created_at >= ? GROUP BY kind");
+      return chats.map(({ chat_id }) => ({ chat_id, phones: phones.all(chat_id).map(p => ({
+        label: p.label, counts: Object.fromEntries(counts.all(p.id, now - 7 * DAY).map(r => [r.kind, r.n])) })) }));
+    },
+    familyReported: (chatId, week) => db.prepare(`INSERT INTO family_reports (chat_id, week) VALUES (?, ?)
+                                                   ON CONFLICT(chat_id) DO UPDATE SET week = excluded.week`).run(chatId, week),
+    familyReportIsOff: chatId => db.prepare("SELECT off FROM family_reports WHERE chat_id = ?").get(chatId)?.off === 1,
+    familyReportOff: (chatId, off) => db.prepare(`INSERT INTO family_reports (chat_id, off) VALUES (?, ?)
+                                                  ON CONFLICT(chat_id) DO UPDATE SET off = excluded.off`).run(chatId, off ? 1 : 0),
     familyList: chatId => db.prepare("SELECT label, linked_at, alerts FROM family WHERE chat_id = ? AND token_hash IS NOT NULL ORDER BY id").all(chatId),
     /** Hammasini uzish. Natija — nechta ULANGAN telefon uzildi (ishlatilmagan kodlar sanalmaydi). */
     familyRemoveAll(chatId) {
       const n = db.prepare("SELECT COUNT(*) n FROM family WHERE chat_id = ? AND token_hash IS NOT NULL").get(chatId).n;
+      db.prepare("DELETE FROM family_alerts WHERE family_id IN (SELECT id FROM family WHERE chat_id = ?)").run(chatId);
       db.prepare("DELETE FROM family WHERE chat_id = ?").run(chatId);
       return n;
     },

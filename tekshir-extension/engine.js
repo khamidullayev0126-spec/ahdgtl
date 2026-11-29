@@ -124,7 +124,17 @@ function fakeSupport(text) {
   return null;
 }
 
-function analyzeText(raw) {
+// Forward qilingan xabar YUBORUVCHISI: ko'rinadigan ismi («Click Yordam», «Uzum Bank Support»).
+// Ism — so'zlarga bo'linadi va so'z BOSHI solishtiriladi (ism ichidagi tasodifiy harflar — masalan «Abdunbur» ichidagi «nbu» — hisoblanmaydi).
+function fakeSupportName(name) {
+  const words = normalize(name).split(/[^a-z0-9]+/).filter(Boolean);
+  const parts = [...words, ...words.slice(1).map((w, i) => words[i] + w)];      // «Kapital Bank» → «kapitalbank» ham
+  const has = list => parts.some(w => list.some(x => w.startsWith(x.replace(/_/g, ""))));
+  return words.length >= 2 && has(IMP.brands) && has(IMP.roles) ? String(name).trim().slice(0, 40) : null;
+}
+
+// opts.senders — forward qilingan xabar kimdan: [{ username, name }]. Faqat SHAXSIY akkauntlar (kanal emas).
+function analyzeText(raw, opts = {}) {
   const text = normalize(raw);
   const found = new Map();                    // guruh id → topilgan so'z
   for (const g of GROUPS) {
@@ -133,7 +143,8 @@ function analyzeText(raw) {
     if (g.neg && negated(text, m.index, m[0].length)) continue;
     found.set(g.id, { points: g.points, word: m[1] });
   }
-  const fake = fakeSupport(text);
+  let fake = fakeSupport(text);
+  for (const s of opts.senders || []) fake = fake || (s.username && fakeSupport("@" + normalize(s.username))) || (s.name && fakeSupportName(s.name));
   if (fake) found.set(IMP.id, { points: IMP.points, word: fake });
   const reasons = [...found.entries()].map(([id, x]) => ({ code: "txt_" + id, points: x.points, vars: { word: x.word } }));
   // Xavfli birikmalar: masalan "yutdingiz" + "karta raqamingizni yuboring"
@@ -141,7 +152,7 @@ function analyzeText(raw) {
   return { host: "", reasons, groups: [...found.keys()] };
 }
 
-module.exports = { analyzeText, normalize };
+module.exports = { analyzeText, normalize, fakeSupportName };
 
 };
 M["src/checkers/url"] = function (module, exports, require) {

@@ -208,7 +208,7 @@ function createBot(token, options = {}, deps = {}) {
     const text = m.text || m.caption || "";
     const doc = m.document;                                    // fayl (APK, PDF, ZIP va h.k.)
     const urls = extractUrls(text, m.entities || m.caption_entities);
-    const textRes = analyzeText(text);
+    const textRes = analyzeText(text, { senders: senders(m) });
     // Qoidalar o'zi aniq 🔴 topgan bo'lsa, AI'ga pul sarflamaymiz
     const textScore = textRes.reasons.reduce((a, x) => a + x.points, 0);
     const useAi = opts.ai && textScore < 70 && !opts.fast;
@@ -252,6 +252,18 @@ function createBot(token, options = {}, deps = {}) {
       db.logCheck({ userId, chatType, result, hasText: !!text.trim(), hosts: urlRes.map(r => r.host) });
     } catch (e) { console.error("Baza (logCheck):", e.message); }   // baza xatosi javobga xalaqit bermasin
     return { result, numbers, targets, pending, hosts: urlRes.map(r => r.host) };
+  }
+
+  // Forward qilingan xabar SHAXSIY akkauntdan bo'lsa — uning @nomi va ismi (soxta «yordam» akkauntini tanish uchun).
+  // Kanal va guruhlardan forward — hisobga olinmaydi (rasmiy kanallar ham bor). Hech narsa saqlanmaydi.
+  function senders(m) {
+    const o = m.forward_origin;
+    if (o?.type === "user" && o.sender_user && !o.sender_user.is_bot) {
+      const u = o.sender_user;
+      return [{ username: u.username || "", name: [u.first_name, u.last_name].filter(Boolean).join(" ") }];
+    }
+    if (o?.type === "hidden_user") return [{ name: o.sender_user_name || "" }];
+    return [];
   }
 
   // ---------- Tez javob (2 bosqich) ----------
@@ -563,6 +575,19 @@ function createBot(token, options = {}, deps = {}) {
     const listText = list.length ? t(lang, "family_list", { list: list.map(f => "• " + esc(f.label || t(lang, "family_default_name")) + (f.alerts ? ` — 🚨 ${f.alerts}` : "")).join("\n") }) : "";
     await ctx.reply(t(lang, "family_intro", { code }) + listText, { parse_mode: "HTML" });
   });
+  // /oila_hisobot — haftalik oila hisobotini yoqish / o'chirish
+  bot.command("oila_hisobot", ctx => {
+    if (ctx.chat.type !== "private") return;
+    const off = !db.familyReportIsOff(ctx.from.id);
+    db.familyReportOff(ctx.from.id, off);
+    return ctx.reply(t(langOf(ctx), off ? "family_week_off" : "family_week_on"));
+  });
+  bot.callbackQuery("fwoff", async ctx => {
+    db.familyReportOff(ctx.from.id, true);
+    await ctx.answerCallbackQuery({ text: t(getLang(ctx.from.id) || DEFAULT_LANG, "family_week_off"), show_alert: true });
+    await ctx.editMessageReplyMarkup({ reply_markup: undefined }).catch(() => {});
+  });
+
   bot.command("oila_ochir", ctx => ctx.chat.type === "private"
     ? ctx.reply(t(langOf(ctx), "family_removed", { n: db.familyRemoveAll(ctx.from.id) }))
     : undefined);
@@ -613,6 +638,34 @@ function createBot(token, options = {}, deps = {}) {
     try { await bot.api.sendMessage(r.chatId, t(lang, "family_linked", { name }), { parse_mode: "HTML" }); } catch (e) { console.error("Oila:", e.message); }
     return { token: r.token };
   };
+  /** Haftalik oila hisoboti: dushanba 10:00 dan (Toshkent) seshanba oxirigacha — server uxlab qolgan bo'lsa ham yetib boradi.
+   *  Har bir ota-onaga haftasiga 1 marta. Faqat sonlar: qaysi telefonda nechta xavf (turi bo'yicha). */
+  bot.familyWeekly = async ({ now = Date.now(), pause = 50 } = {}) => {
+    const local = new Date(now + 5 * 60 * 60 * 1000), dow = local.getUTCDay(), hour = local.getUTCHours();
+    if (!((dow === 1 && hour >= 10) || dow === 2)) return { sent: 0, skip: true };
+    const monday = new Date(local.getTime() - ((dow + 6) % 7) * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const weekNo = Math.floor(Date.parse(monday) / (7 * 24 * 60 * 60 * 1000));
+    let sent = 0;
+    for (const r of db.familyWeekly(monday, now)) {
+      const lang = getLang(r.chat_id) || DEFAULT_LANG;
+      let bad = false;
+      const rows = r.phones.map(p => {
+        const name = esc(p.label || t(lang, "family_default_name"));
+        const list = ["message", "app", "apk", "call"].filter(k => p.counts[k]).map(k => t(lang, "family_k_" + k, { n: p.counts[k] }));
+        if (list.length) bad = true;
+        return list.length ? t(lang, "family_week_bad", { name, list: list.join(", ") }) : t(lang, "family_week_ok", { name });
+      });
+      const text = [t(lang, "family_week_title"), "", ...rows, "", bad ? t(lang, "family_week_call") : t(lang, "family_week_tip_" + (weekNo % 4 + 1)), "", t(lang, "family_week_note")].join("\n");
+      try {
+        await bot.api.sendMessage(r.chat_id, text, { parse_mode: "HTML", reply_markup: new InlineKeyboard().text(t(lang, "btn_family_week_off"), "fwoff") });
+        sent++;
+      } catch (e) { console.error("Oila hisoboti:", e.message); }
+      db.familyReported(r.chat_id, monday);                 // xato bo'lsa ham (masalan, botni bloklagan) — qayta urinmaymiz
+      if (pause) await new Promise(res => setTimeout(res, pause));
+    }
+    return { sent };
+  };
+
   /** Xavf aniqlandi → ota-onaga xabar. Natija: "ok" | "unknown" | "limit" | "bad". */
   bot.familyAlert = async ({ token, kind, source } = {}) => {
     if (!KINDS.includes(kind)) return "bad";
@@ -623,7 +676,7 @@ function createBot(token, options = {}, deps = {}) {
     const name = esc(f.label || t(lang, "family_default_name"));
     const src = esc(String(source || "").replace(/[<>&]/g, "").slice(0, 30)) || "SMS";
     await bot.api.sendMessage(f.chat_id, t(lang, "family_alert", { name, what: t(lang, "family_w_" + kind, { src }) }), { parse_mode: "HTML" });
-    db.familyAlerted(f.id);
+    db.familyAlerted(f.id, Date.now(), kind);
     return "ok";
   };
 
@@ -725,6 +778,7 @@ async function main() {
     { command: "maslahat", description: "Xavfsizlik maslahati" },
     { command: "men", description: "Mening statistikam va nishonlarim" },
     { command: "oila", description: "Oila himoyasi — yaqiningiz telefoni" },
+    { command: "oila_hisobot", description: "Haftalik oila hisobotini yoqish / o'chirish" },
     { command: "til", description: "Tilni o'zgartirish / Сменить язык" }
   ]).catch(e => console.error("Buyruqlar menyusi:", e.message));
   // Telegram'i rus tilida bo'lganlar uchun menyu
@@ -735,6 +789,7 @@ async function main() {
     { command: "maslahat", description: "Совет по безопасности" },
     { command: "men", description: "Моя статистика и значки" },
     { command: "oila", description: "Защита семьи — телефон близкого" },
+    { command: "oila_hisobot", description: "Еженедельный семейный отчёт: вкл / выкл" },
     { command: "til", description: "Сменить язык / Tilni o'zgartirish" }
   ], { language_code: "ru" }).catch(e => console.error("Buyruqlar menyusi (ru):", e.message));
   // Guruhlardagi "/" menyusi
@@ -751,6 +806,14 @@ async function main() {
     catch (e) { console.error("💡 Kunlik maslahat xatosi:", e.message); } finally { tipsBusy = false; }
   };
   setTimeout(tipsTick, 60 * 1000).unref(); setInterval(tipsTick, 5 * 60 * 1000).unref();
+  // Haftalik oila hisoboti: har 10 daqiqada tekshiramiz (dushanba 10:00 dan keyin yuboriladi)
+  let weeklyBusy = false;
+  const weeklyTick = async () => {
+    if (weeklyBusy) return; weeklyBusy = true;
+    try { const r = await bot.familyWeekly(); if (r.sent) console.log("📊 Oila hisoboti:", r.sent); }
+    catch (e) { console.error("📊 Oila hisoboti xatosi:", e.message); } finally { weeklyBusy = false; }
+  };
+  setTimeout(weeklyTick, 90 * 1000).unref(); setInterval(weeklyTick, 10 * 60 * 1000).unref();
   // Long polling: bot o'zi Telegram'dan yangi xabarlarni so'rab turadi (kompyuterda ishlatish uchun qulay)
   // Serverda (Render) — WEBHOOK: Telegram xabarlarni o'zi bizning manzilga yuboradi.
   // Kompyuterda — LONG POLLING: bot o'zi Telegram'dan so'rab turadi.
