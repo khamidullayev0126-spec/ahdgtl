@@ -50,7 +50,7 @@
     "yoki": ["или", "or"],
     "Yuklanmoqda…": ["Загрузка…", "Loading…"],
     "Xizmatlar yuklanmoqda...": ["Загружаем услуги...", "Loading services..."],
-    "© 2026 · Barcha huquqlar himoyalangan": ["© 2026 · Все права защищены", "© 2026 · All rights reserved"],
+    "© 2026 AH digital · Barcha huquqlar himoyalangan": ["© 2026 AH digital · Все права защищены", "© 2026 AH digital · All rights reserved"],
     "Telefon": ["Телефон", "Phone"],
     "Telegram kanal": ["Telegram-канал", "Telegram channel"],
     "Abdulhamid": ["Абдулхамид", "Abdulhamid"],
@@ -366,7 +366,7 @@
     "Internet bilan bog'lanib bo'lmadi. Keyinroq qayta urinib ko'ring.": ["Нет связи с интернетом. Попробуйте позже.", "Couldn't connect. Please try again later."],
 
     // Taqdimot sahifasi (welcome)
-    "AHdigital — AI bilan sayt, video va dizayn": ["AHdigital — сайты, видео и дизайн с AI", "AHdigital — websites, video & design with AI"],
+    "AHdigital (AH digital) — AI bilan sayt, video va dizayn": ["AHdigital (AH digital) — сайты, видео и дизайн с AI", "AHdigital (AH digital) — websites, video & design with AI"],
     "Qanday ishlaydi": ["Как это работает", "How it works"],
     "Yangi": ["Новый", "New"],
     "AI LEGENDS kursi boshlanmoqda": ["Стартует курс AI LEGENDS", "AI LEGENDS course is starting"],
