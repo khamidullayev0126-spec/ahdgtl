@@ -15,7 +15,8 @@ const { extractUrls, checkUrls } = require("./checkers/url");
 const { combineAll } = require("./scoring");
 const { analyzeText } = require("./checkers/text");
 const { checkFile } = require("./checkers/file");
-const { buildReply, buildGroupReply, esc } = require("./reply");
+const { buildReply, buildGroupReply, buildMe, esc } = require("./reply");
+const { badges } = require("./badges");
 const { createLimiter } = require("./ratelimit");
 const { openDb, toCsv, DEFAULT_PATH } = require("./db");
 const { restore, createBackup } = require("./backup");
@@ -79,7 +80,31 @@ function createBot(token, options = {}, deps = {}) {
     try { db.noteSource(ctx.from.id, src); } catch (e) { console.error("Manba:", e.message); }
     const lang = getLang(ctx.from.id);
     if (!lang) return ctx.reply(t("uz-latn", "choose_lang"), { reply_markup: langKeyboard() });
+    if (src === "men") return replyMe(ctx, lang);                       // guruhdagi «📊 Ochish» tugmasidan
     await ctx.reply(t(lang, "welcome"), { parse_mode: "HTML" });
+  });
+
+  // Yangi nishon olinsa — qisqa tabrik (tekshiruvdan keyin). Xato bo'lsa — jim (asosiy javob allaqachon ketgan).
+  const earnedBadges = id => { try { return badges(db.userStats(id)).earned; } catch { return null; } };
+  async function congratulate(ctx, lang, before) {
+    const after = before && earnedBadges(ctx.from.id);
+    const fresh = after ? after.filter(b => !before.includes(b)) : [];
+    if (fresh.length) await ctx.reply(t(lang, "badge_new", { name: fresh.map(b => t(lang, "badge_" + b)).join(", ") }), { parse_mode: "HTML" }).catch(() => {});
+  }
+
+  // /men — mening statistikam va nishonlarim. Faqat shaxsiy chatda (guruhda boshqalar ko'rmasin).
+  function replyMe(ctx, lang) {
+    const { text, reply_markup } = buildMe(lang, db.userStats(ctx.from.id), ctx.me.username);
+    return ctx.reply(text, { parse_mode: "HTML", reply_markup });
+  }
+  bot.command(["men", "me"], ctx => {
+    if (ctx.chat.type !== "private") {
+      const lang = isGroup(ctx) ? groupOf(ctx).lang : DEFAULT_LANG;
+      return ctx.reply(t(lang, "me_private"), { parse_mode: "HTML", reply_markup: new InlineKeyboard().url(t(lang, "me_open"), `https://t.me/${ctx.me.username}?start=men`) });
+    }
+    const lang = getLang(ctx.from.id);
+    if (!lang) return ctx.reply(t("uz-latn", "choose_lang"), { reply_markup: langKeyboard() });
+    return replyMe(ctx, lang);
   });
 
   // /til — tilni qayta tanlash
@@ -560,10 +585,13 @@ function createBot(token, options = {}, deps = {}) {
     const text = m.text || m.caption || "";
     // Ovozli xabar: ovozni tekshira olmaymiz (va yuklab olmaymiz) — AI bilan soxta ovoz firibgarligidan himoya yo'riqnomasi
     if (!text.trim() && (m.voice || m.audio || m.video_note)) return ctx.reply(t(lang, "voice_help"), { parse_mode: "HTML" });
-    if (imageOf(m)) return replyPhoto(ctx, m, { lang, chatType: "private", owner: ctx.from.id, replyTo: m.message_id });
-    if (!text.trim() && !m.document) return ctx.reply(t(lang, "no_text"));   // stiker va h.k.
+    if (!text.trim() && !m.document && !imageOf(m)) return ctx.reply(t(lang, "no_text"));   // stiker va h.k.
 
-    await replyChecked(ctx, m, { lang, chatType: "private", owner: ctx.from.id, replyTo: m.message_id });
+    const before = earnedBadges(ctx.from.id);
+    const where = { lang, chatType: "private", owner: ctx.from.id, replyTo: m.message_id };
+    if (imageOf(m)) await replyPhoto(ctx, m, where);
+    else await replyChecked(ctx, m, where);
+    await congratulate(ctx, lang, before);
   });
 
   // Xato bo'lsa — bot to'xtab qolmasin: log'ga yozamiz, foydalanuvchiga yumshoq javob
@@ -695,6 +723,7 @@ async function main() {
     { command: "yordam", description: "Qanday ishlatish" },
     { command: "demo", description: "Namunalar: firibgarlar qanday yozadi" },
     { command: "maslahat", description: "Xavfsizlik maslahati" },
+    { command: "men", description: "Mening statistikam va nishonlarim" },
     { command: "oila", description: "Oila himoyasi — yaqiningiz telefoni" },
     { command: "til", description: "Tilni o'zgartirish / Сменить язык" }
   ]).catch(e => console.error("Buyruqlar menyusi:", e.message));
@@ -704,6 +733,7 @@ async function main() {
     { command: "yordam", description: "Как пользоваться" },
     { command: "demo", description: "Примеры: как пишут мошенники" },
     { command: "maslahat", description: "Совет по безопасности" },
+    { command: "men", description: "Моя статистика и значки" },
     { command: "oila", description: "Защита семьи — телефон близкого" },
     { command: "til", description: "Сменить язык / Tilni o'zgartirish" }
   ], { language_code: "ru" }).catch(e => console.error("Buyruqlar menyusi (ru):", e.message));

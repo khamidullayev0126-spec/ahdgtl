@@ -38,6 +38,7 @@ CREATE TABLE IF NOT EXISTS checks (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS checks_time ON checks(created_at);
+CREATE INDEX IF NOT EXISTS checks_user ON checks(user_id);
 
 -- Domenlar statistikasi: qaysi sayt necha marta tekshirildi va qanday chiqdi
 CREATE TABLE IF NOT EXISTS domains (
@@ -183,6 +184,18 @@ function openDb(file = process.env.DB_PATH || DEFAULT_PATH) {
       return q.repAdd.run(targetHash, kind, reporterId, now).changes ? "ok" : "dup";
     },
     reportCount: targetHash => q.repCount.get(targetHash).n,
+
+    // ---- /men: foydalanuvchining o'z statistikasi (faqat sonlar) ----
+    // Faqat shaxsiy chatdagi tekshiruvlar: guruhda user_id — xabar YUBORGAN odam, tekshirgan emas.
+    userStats(id) {
+      const c = db.prepare(`SELECT COUNT(*) total, COALESCE(SUM(level = 'danger'), 0) danger, COALESCE(SUM(level = 'suspicious'), 0) suspicious,
+                              COUNT(DISTINCT date(created_at / 1000, 'unixepoch', '+5 hours')) days
+                            FROM checks WHERE user_id = ? AND chat_type = 'private'`).get(id);
+      const reports = db.prepare("SELECT COUNT(*) n FROM reports WHERE reporter_id = ?").get(id).n;
+      const family = db.prepare("SELECT COUNT(*) n FROM family WHERE chat_id = ? AND linked_at IS NOT NULL").get(id).n;
+      const since = db.prepare("SELECT first_seen FROM users WHERE telegram_id = ?").get(id)?.first_seen || null;
+      return { ...c, reports, family, since };
+    },
 
     // ---- Guruhlar (8-bosqich) ----
     // mode: "suspicious" — 🟡 va 🔴 da ogohlantiradi, "danger" — faqat 🔴 da

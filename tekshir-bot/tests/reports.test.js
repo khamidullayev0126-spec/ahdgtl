@@ -19,7 +19,7 @@ function fakeBot(db) {
 let uid = 1;
 const msg = (from, text) => ({ update_id: uid++, message: { message_id: uid, date: 0, chat: { id: from, type: "private" }, from: { id: from, is_bot: false, first_name: "U" }, text } });
 const click = (from, data) => ({ update_id: uid++, callback_query: { id: "cb" + uid, from: { id: from, is_bot: false, first_name: "U" }, chat_instance: "1", data, message: { message_id: 5, date: 0, chat: { id: from, type: "private" }, text: "..." } } });
-const lastAnswer = calls => calls.filter(c => c.method === "sendMessage").pop().payload;
+const lastAnswer = calls => calls.filter(c => c.method === "sendMessage" && !String(c.payload.text).startsWith("🏅")).pop().payload;   // nishon tabrigisiz
 const reportBtn = ans => ans.reply_markup.inline_keyboard.flat().find(b => (b.callback_data || "").startsWith("rep:"))?.callback_data;
 const alerts = calls => calls.filter(c => c.method === "answerCallbackQuery").map(c => c.payload.text || "");
 

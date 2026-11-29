@@ -29,6 +29,7 @@ Tillar: O'zbek (lotin va kirill), Rus.
 | `/yordam` | hamma | Qanday ishlatish |
 | `/demo` | hamma | 3 ta o'quv namunasi: soxta SMS, soxta havola, APK fayl |
 | `/maslahat` | hamma | Xavfsizlik maslahati (12 ta, «yana bir» tugmasi bilan) |
+| `/men` | hamma (shaxsiy chat) | Mening statistikam: tekshiruvlar soni, 🔴/🟡, nishonlar 🌱🥉🥈🥇 va ulashish tugmasi. Faqat sonlar, guruhda ko'rsatilmaydi |
 | `/tekshir` | guruhda | Xabarga **javob (reply)** qilib yozing — o'sha xabarni tekshiradi |
 | `/sozlama` | guruh adminlari | Guruh sozlamalari |
 | `/stats` | bot adminlari | Statistika (faqat shaxsiy chatda) |

@@ -69,4 +69,23 @@ function buildGroupReply(lang, result, botUsername, opts = {}) {
   return { text, reply_markup: kb };
 }
 
-module.exports = { buildReply, buildGroupReply, esc, advice };
+// /men — foydalanuvchining o'z statistikasi va nishonlari. s — db.userStats() natijasi (faqat sonlar).
+const { badges } = require("./badges");
+const DAY = 24 * 60 * 60 * 1000;
+function buildMe(lang, s, botUsername, now = Date.now()) {
+  if (!s.total) return { text: t(lang, "me_empty"), reply_markup: undefined };
+  const b = badges(s);
+  const lines = [t(lang, "me_title")];
+  if (s.since) lines.push(t(lang, "me_since", { n: Math.max(1, Math.ceil((now - s.since) / DAY)) }));
+  lines.push("", t(lang, "me_counts", s));
+  if (s.reports) lines.push(t(lang, "me_reports", { n: s.reports }));
+  if (s.family) lines.push(t(lang, "me_family", { n: s.family }));
+  if (s.danger) lines.push("", t(lang, "me_caught", { n: s.danger }));
+  lines.push("", t(lang, "me_badges"), ...b.earned.map(id => "• " + t(lang, "badge_" + id)));
+  lines.push("", b.next ? t(lang, "me_next", { name: t(lang, "badge_" + b.next.id), n: b.next.left }) : t(lang, "me_all"));
+  lines.push("", t(lang, "me_note"));
+  const share = `https://t.me/share/url?url=${encodeURIComponent("https://t.me/" + botUsername + "?start=dost")}&text=${encodeURIComponent(t(lang, "me_share_text", s))}`;
+  return { text: lines.join("\n"), reply_markup: new InlineKeyboard().url(t(lang, "me_share_btn"), share) };
+}
+
+module.exports = { buildReply, buildGroupReply, buildMe, esc, advice };

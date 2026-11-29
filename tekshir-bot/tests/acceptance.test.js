@@ -19,8 +19,10 @@ function setup(lang = "uz-latn") {
   bot.api.config.use(async (prev, method, payload) => { calls.push({ method, payload }); return { ok: true, result: { message_id: 1, date: 0, chat: { id: 1, type: "private" } } }; });
   const say = async (text, extra = {}) => { await bot.handleUpdate({ update_id: Math.random() * 1e9 | 0, message: { message_id: 1, date: 0, chat: { id: 1, type: "private" }, from: { id: 1, is_bot: false, first_name: "U" }, text, ...(text && text.startsWith("/") ? { entities: [{ type: "bot_command", offset: 0, length: text.split(" ")[0].length }] } : {}), ...extra } }); };
   const click = async data => bot.handleUpdate({ update_id: Math.random() * 1e9 | 0, callback_query: { id: "c", from: { id: 1, is_bot: false, first_name: "U" }, chat_instance: "1", data, message: { message_id: 9, date: 0, chat: { id: 1, type: "private" }, text: "." } } });
-  const last = () => calls.filter(c => c.method === "sendMessage").pop()?.payload;
-  const all = () => calls.filter(c => c.method === "sendMessage").map(c => c.payload.text);
+  // «🏅 Yangi nishon» tabrigi — alohida xabar (men.test.js da tekshiriladi), bu yerda tekshiruv javoblari kerak
+  const answers = () => calls.filter(c => c.method === "sendMessage" && !String(c.payload.text).startsWith("🏅"));
+  const last = () => answers().pop()?.payload;
+  const all = () => answers().map(c => c.payload.text);
   return { db, bot, calls, say, click, last, all };
 }
 
