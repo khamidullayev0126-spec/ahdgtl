@@ -14,6 +14,9 @@ const { createCaller } = require("./call");
 
 const CONFIRM_DELAY_MS = Number(process.env.BOT_CONFIRM_DELAY_MS) || 60_000;   // buyurtmadan keyin 1 daqiqa
 const MAX_TURNS = 20;
+// Notanish odamlar uchun kunlik chegara (API pulini va sizning chatingizni spamdan himoya qiladi)
+const AI_DAILY_PER_CHAT = Number(process.env.BOT_AI_DAILY) || 20;      // bitta odamga kuniga AI javoblari
+const FWD_DAILY_PER_CHAT = Number(process.env.BOT_FWD_DAILY) || 40;    // bitta odamdan sizga kuniga yuboriladigan xabarlar
 const ALLOWED = ["message", "callback_query", "business_connection", "business_message", "channel_post"];                     // shundan keyin Claude bilan suhbat yangidan boshlanadi
 
 function createBot({ token, ownerChatId, publicUrl, services, readOrders, writeOrders, store, tz, kp }) {
@@ -69,6 +72,17 @@ function createBot({ token, ownerChatId, publicUrl, services, readOrders, writeO
   const timers = new Map();      // buyurtma kodi -> setTimeout
   const forwards = new Map();    // egasiga yuborilgan xabar id -> mijoz chat id
   const chats = new Map();       // mijoz chat id -> Claude suhbat tarixi
+  // Kunlik hisoblagichlar: "YYYY-MM-DD:chatId" -> son (xotirada; har kuni yangilanadi)
+  const daily = new Map();
+  function bump(kind, chatId) {
+    const day = new Date().toISOString().slice(0, 10), k = `${kind}:${day}:${chatId}`;
+    if (daily.size > 5000) for (const key of daily.keys()) if (!key.includes(day)) daily.delete(key);
+    const n = (daily.get(k) || 0) + 1; daily.set(k, n); return n;
+  }
+  // Bloklanganlar: chatId -> { who, at }. Bloklangan odamning xabari na sizga, na AI'ga boradi.
+  const blocked = () => store.get("bot-bloklar", {});
+  const setBlocked = (chatId, info) => { const all = { ...blocked() }; if (info) all[chatId] = info; else delete all[chatId]; store.set("bot-bloklar", all); };
+  const whoOf = new Map();       // mijoz chat id -> ko'rinadigan ism (bloklash xabari uchun)
 
   // ---------- Claude ----------
   const claude = process.env.ANTHROPIC_API_KEY ? new Anthropic() : null;
@@ -446,7 +460,22 @@ Javob uchun menga yozing, masalan: "${msg.chat.first_name || "unga"}ga yoz: ..."
     // Egasi mijoz xabariga "reply" qildi — javobni mijozga yuboramiz
     if (isOwner) {
       const target = msg.reply_to_message && forwards.get(msg.reply_to_message.message_id);
-      if (target) {
+      if (target && (text === "/blok" || text === "/block")) {
+        setBlocked(target, { who: whoOf.get(target) || "?", at: new Date().toISOString() });
+        await send(chatId, `🚫 Bloklandi: ${whoOf.get(target) || target}. Endi uning xabarlari sizga ham, AI'ga ham bormaydi.\nQaytarish: shu xabarga reply qilib /blokdan`);
+      } else if (target && (text === "/blokdan" || text === "/unblock")) {
+        setBlocked(target, null);
+        await send(chatId, `✅ Blokdan chiqarildi: ${whoOf.get(target) || target}`);
+      } else if (text === "/bloklar") {
+        const list = Object.entries(blocked());
+        await send(chatId, list.length ? "🚫 Bloklanganlar:\n" + list.map(([id, b]) => `• ${b.who} (${id}) — ${String(b.at).slice(0, 10)}`).join("\n") + "\n\nBlokdan chiqarish: /blokdan_ID (masalan /blokdan_" + list[0][0] + ")" : "Bloklangan odam yo'q.");
+      } else if (/^\/blok_-?\d+$/.test(text)) {
+        const id = text.slice(6); setBlocked(id, { who: whoOf.get(Number(id)) || whoOf.get(id) || "?", at: new Date().toISOString() });
+        await send(chatId, `🚫 Bloklandi: ${id}`);
+      } else if (text.startsWith("/blokdan_")) {
+        const id = text.slice(9); setBlocked(id, null);
+        await send(chatId, `✅ Blokdan chiqarildi: ${id}`);
+      } else if (target) {
         await send(target, `Abdulhamid: ${text}`);
         await send(chatId, "✔ Javobingiz mijozga yuborildi.");
       } else if (text === "/zaxira") {
@@ -459,6 +488,9 @@ Javob uchun menga yozing, masalan: "${msg.chat.first_name || "unga"}ga yoz: ..."
       }
       return;
     }
+
+    // Bloklangan odam — hech qanday javob yo'q (pul ham sarflanmaydi)
+    if (blocked()[chatId]) return;
 
     // /start <kod> — mijoz saytdagi tugmani bosdi
     if (text.startsWith("/start")) {
@@ -478,12 +510,17 @@ Javob uchun menga yozing, masalan: "${msg.chat.first_name || "unga"}ga yoz: ..."
     }
 
     // Oddiy xabar: egasiga yuboramiz va javob beramiz
-    if (ownerChatId) {
-      const who = [msg.from.first_name, msg.from.username && "@" + msg.from.username].filter(Boolean).join(" ");
-      const fwd = await send(ownerChatId, `💬 ${who}:\n${text}\n\n↩️ Javob berish uchun shu xabarga reply qiling.`);
+    const who = [msg.from.first_name, msg.from.username && "@" + msg.from.username].filter(Boolean).join(" ");
+    whoOf.set(chatId, who);
+    const nf = bump("fwd", chatId);
+    if (ownerChatId && nf <= FWD_DAILY_PER_CHAT) {
+      const fwd = await send(ownerChatId, `💬 ${who}:\n${text}\n\n↩️ Javob berish uchun shu xabarga reply qiling.\n🚫 Bloklash: reply qilib /blok yoki /blok_${chatId}`);
+      if (fwd.ok) forwards.set(fwd.result.message_id, chatId);
+    } else if (ownerChatId && nf === FWD_DAILY_PER_CHAT + 1) {
+      const fwd = await send(ownerChatId, `⚠️ ${who} bugun ${FWD_DAILY_PER_CHAT} tadan ko'p xabar yozdi — qolganlarini ertagacha sizga yubormayman.\n🚫 Bloklash: shu xabarga reply qilib /blok`);
       if (fwd.ok) forwards.set(fwd.result.message_id, chatId);
     }
-    if (claude) {
+    if (claude && bump("ai", chatId) <= AI_DAILY_PER_CHAT) {
       await api("sendChatAction", { chat_id: chatId, action: "typing" });
       await send(chatId, await askClaude(chatId, text));
     } else {
