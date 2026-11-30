@@ -1,0 +1,190 @@
+{
+ "_izoh": "Reels 21 — Mac tozalash. mix.py yaratadi.",
+ "end": 48.85,
+ "seg": {
+  "hook": {
+   "t": 0.25,
+   "e": 4.136,
+   "src": 0.0
+  },
+  "but": {
+   "t": 4.386,
+   "e": 7.323,
+   "src": 4.68
+  },
+  "ask": {
+   "t": 7.773,
+   "e": 10.955,
+   "src": 9.2
+  },
+  "scan": {
+   "t": 11.255,
+   "e": 15.001,
+   "src": 13.45
+  },
+  "groups": {
+   "t": 15.451,
+   "e": 22.682,
+   "src": 18.44
+  },
+  "pick": {
+   "t": 22.982,
+   "e": 25.123,
+   "src": 27.08
+  },
+  "plan": {
+   "t": 25.573,
+   "e": 29.909,
+   "src": 29.9
+  },
+  "trash": {
+   "t": 30.159,
+   "e": 32.71,
+   "src": 34.79
+  },
+  "freed": {
+   "t": 32.96,
+   "e": 34.712,
+   "src": 37.85
+  },
+  "total": {
+   "t": 35.162,
+   "e": 38.0,
+   "src": 40.05
+  },
+  "rule": {
+   "t": 38.5,
+   "e": 43.99,
+   "src": 43.56
+  },
+  "cta": {
+   "t": 44.34,
+   "e": 46.647,
+   "src": 49.74
+  }
+ },
+ "w": {
+  "yashil": 17.415,
+  "sariq": 19.487,
+  "qizil": 21.237,
+  "ha": 27.778,
+  "savatga": 31.525,
+  "yigirma": 33.237,
+  "jami": 36.233,
+  "royxat": 42.143,
+  "tanla": 43.393,
+  "muhimi": 38.571
+ },
+ "subs": [
+  {
+   "t": 0.25,
+   "e": 4.26,
+   "text": "Claude bilan 36 GB keraksiz narsani o'chirdim 🧹"
+  },
+  {
+   "t": 4.39,
+   "e": 7.44,
+   "text": "…lekin hammasini o'chirtirmadim ✋"
+  },
+  {
+   "t": 7.77,
+   "e": 11.07,
+   "text": "Avval: «Hech narsani o'chirma — faqat top»"
+  },
+  {
+   "t": 11.25,
+   "e": 15.12,
+   "text": "U faqat o'qiydigan skript yozdi"
+  },
+  {
+   "t": 15.45,
+   "e": 22.8,
+   "text": "3 ta guruh: 🟢 o'chsa bo'ladi · 🟡 o'zim qarayman · 🔴 tegma"
+  },
+  {
+   "t": 22.98,
+   "e": 25.24,
+   "text": "Nimani o'chirishni O'ZIM tanladim"
+  },
+  {
+   "t": 25.57,
+   "e": 30.03,
+   "text": "«ha» demaguncha hech narsa o'chmadi"
+  },
+  {
+   "t": 30.16,
+   "e": 32.83,
+   "text": "Muhim narsalar avval savatga 🗑"
+  },
+  {
+   "t": 32.96,
+   "e": 34.83,
+   "text": "Darhol +20 GB!"
+  },
+  {
+   "t": 35.16,
+   "e": 38.12,
+   "text": "Jami ≈ 36 GB 🎉"
+  },
+  {
+   "t": 38.5,
+   "e": 44.11,
+   "text": "AI'ga «hammasini o'chir» dema!"
+  },
+  {
+   "t": 44.34,
+   "e": 46.77,
+   "text": "Sizda nechchi GB chiqdi? 👇"
+  }
+ ],
+ "talk": [
+  [
+   0.25,
+   4.14
+  ],
+  [
+   4.39,
+   7.32
+  ],
+  [
+   7.77,
+   10.95
+  ],
+  [
+   11.25,
+   15.0
+  ],
+  [
+   15.45,
+   22.68
+  ],
+  [
+   22.98,
+   25.12
+  ],
+  [
+   25.57,
+   29.91
+  ],
+  [
+   30.16,
+   32.71
+  ],
+  [
+   32.96,
+   34.71
+  ],
+  [
+   35.16,
+   38.0
+  ],
+  [
+   38.5,
+   43.99
+  ],
+  [
+   44.34,
+   46.65
+  ]
+ ]
+}

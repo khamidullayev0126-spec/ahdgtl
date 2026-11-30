@@ -1,0 +1,238 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Reels 21 — «Claude bilan 36 GB keraksiz narsalarni o'chirdim». Vaqtlar: plan/beats.json (mix.py). Har kadr faqat t ga bog'liq. -->
+<style>
+@font-face{font-family:Figtree;font-weight:600;src:url(/f/Figtree-600.ttf)}
+@font-face{font-family:Figtree;font-weight:800;src:url(/f/Figtree-800.ttf)}
+@font-face{font-family:Mono;src:url(/f/JetBrainsMono-Regular.ttf)}
+@font-face{font-family:Capra;src:url(/f/Caprasimo.ttf)}
+/* Brend: krem #f5ead8, to'q sariq #c67139, shaftoli #ffc6a5, to'q #201e1d, zaytun #ccdbb2 / #56633f */
+*{margin:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#f5ead8;font-family:Figtree,"Noto Color Emoji",sans-serif;color:#201e1d}
+#bg{position:absolute;inset:0;background-image:radial-gradient(circle at 92% 8%,#ffc6a5 0 230px,transparent 231px),radial-gradient(circle at 6% 92%,#ccdbb2 0 260px,transparent 261px),
+  linear-gradient(rgba(32,30,29,.05) 2px,transparent 2px),linear-gradient(90deg,rgba(32,30,29,.05) 2px,transparent 2px);background-size:auto,auto,60px 60px,60px 60px}
+.p{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);opacity:0}
+.chip{position:absolute;left:50%;top:150px;transform:translateX(-50%);font:800 40px Figtree;background:#201e1d;color:#f5ead8;padding:14px 34px;border-radius:999px;opacity:0;white-space:nowrap}
+#head{position:absolute;left:70px;right:70px;top:150px;text-align:center;font:400 92px/1.04 Capra;opacity:0}
+#head em{font-style:normal;color:#c67139}
+/* Bo'sh joy kartasi */
+.store{width:900px;background:#fffaf2;border:6px solid #201e1d;border-radius:40px;box-shadow:14px 16px 0 #201e1d;padding:44px 50px}
+.store .lb{font:800 38px Figtree;color:#56633f}
+.store .num{font:400 190px/1 Capra;margin-top:14px;font-variant-numeric:tabular-nums}
+.store .num small{font-size:80px;color:#56633f}
+.bar{height:56px;border:5px solid #201e1d;border-radius:999px;margin-top:30px;overflow:hidden;background:#ccdbb2;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:#c67139}
+.store .leg{display:flex;justify-content:space-between;font:600 30px Figtree;margin-top:16px;color:#645c50}
+.plus{position:absolute;right:-40px;top:-60px;font:400 74px Capra;background:#56633f;color:#f5ead8;padding:12px 32px;border-radius:26px;border:5px solid #201e1d;transform:rotate(8deg) scale(var(--s,0))}
+#stick{position:absolute;left:50%;top:1150px;font:400 60px/1.1 Capra;text-align:center;background:#c67139;color:#fff;padding:22px 40px;border-radius:26px;border:6px solid #201e1d;box-shadow:10px 12px 0 #201e1d;opacity:0}
+/* Chat */
+.chat{width:920px;background:#fffaf2;border:6px solid #201e1d;border-radius:40px;box-shadow:14px 16px 0 #201e1d;overflow:hidden}
+.chat .top{background:#201e1d;color:#f5ead8;font:800 36px Figtree;padding:24px 36px;display:flex;align-items:center;gap:16px}
+.chat .top b{color:#ffc6a5;font-size:44px}
+.chat .body{padding:44px 40px 52px;min-height:520px}
+.bub{margin-left:auto;max-width:760px;background:#c67139;color:#fff;font:600 44px/1.35 Figtree;padding:30px 36px;border-radius:34px 34px 8px 34px}
+.bub strong{color:#201e1d;background:#ffc6a5;padding:0 10px;border-radius:10px}
+.lock{display:inline-block;margin-top:40px;font:800 36px Figtree;background:#56633f;color:#f5ead8;padding:14px 28px;border-radius:999px;transform:scale(var(--s,0))}
+/* Terminal */
+.term{width:940px;border-radius:34px;background:#201e1d;box-shadow:0 0 0 6px #c67139,14px 16px 0 6px #201e1d;overflow:hidden}
+.term .tb{height:70px;background:#2c2822;display:flex;align-items:center;gap:16px;padding:0 30px;font:600 28px Figtree;color:#a89c88}
+.term .tb i{width:20px;height:20px;border-radius:50%}
+.term pre{font:400 38px/1.6 Mono;color:#f5ead8;padding:34px 40px 46px;white-space:pre-wrap;min-height:560px}
+.ok{color:#9ed98a}.or{color:#ffc6a5}.dim{color:#8a7f70}.big{font-size:64px;color:#9ed98a}
+.pbar{display:inline-block;width:560px;height:30px;border:3px solid #8a7f70;border-radius:999px;vertical-align:middle;position:relative;overflow:hidden}
+.pbar i{position:absolute;left:0;top:0;bottom:0;background:#9ed98a}
+/* Guruhlar */
+.grp{width:940px;display:flex;flex-direction:column;gap:30px}
+.card{display:flex;gap:28px;align-items:center;background:#fffaf2;border:6px solid #201e1d;border-radius:34px;box-shadow:12px 14px 0 #201e1d;padding:30px 34px;transform-origin:left center}
+.card .dot{flex:none;width:110px;height:110px;border-radius:50%;border:6px solid #201e1d;display:grid;place-items:center;font-size:56px}
+.card b{display:block;font:400 54px/1.05 Capra}
+.card span{display:block;font:600 32px/1.3 Figtree;color:#4a3f38;margin-top:8px}
+.card .gb{margin-left:auto;font:400 56px Capra;white-space:nowrap}
+.card.y .list{display:none}
+.list{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px 30px;font:800 34px Figtree}
+.list div{opacity:var(--o,0)}
+.list div::before{content:"✓ ";color:#56633f}
+/* Savat */
+#trashP{width:900px;height:900px}
+.can{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);width:420px;height:470px}
+.can .lid{position:absolute;left:-20px;right:-20px;top:0;height:60px;background:#201e1d;border-radius:20px;transform-origin:left bottom}
+.can .lid::after{content:"";position:absolute;left:150px;right:150px;top:-34px;height:40px;border:12px solid #201e1d;border-bottom:none;border-radius:20px 20px 0 0}
+.can .box{position:absolute;left:0;right:0;top:70px;bottom:0;background:#56633f;border:10px solid #201e1d;border-radius:0 0 50px 50px;
+  background-image:repeating-linear-gradient(90deg,transparent 0 70px,rgba(32,30,29,.35) 70px 82px)}
+.fly{position:absolute;font-size:120px;left:0;top:0}
+.tag{position:absolute;font:800 32px Figtree;background:#fffaf2;border:4px solid #201e1d;border-radius:999px;padding:8px 22px;white-space:nowrap}
+/* Qoida */
+.rule{width:940px;background:#201e1d;color:#f5ead8;border-radius:40px;padding:56px 54px;box-shadow:14px 16px 0 #c67139}
+.rule h2{font:400 78px/1.08 Capra}
+.rule h2 em{font-style:normal;color:#ffc6a5}
+.steps{margin-top:40px;display:flex;flex-direction:column;gap:24px}
+.steps div{font:800 48px Figtree;display:flex;align-items:center;gap:24px;opacity:var(--o,0);transform:translateX(calc((1 - var(--o,0)) * 60px))}
+.steps i{font-style:normal;flex:none;width:76px;height:76px;border-radius:50%;background:#c67139;display:grid;place-items:center;font:400 46px Capra;color:#fff}
+/* Oxiri */
+.end{width:920px;text-align:center;background:#fffaf2;border:6px solid #201e1d;border-radius:44px;box-shadow:14px 16px 0 #201e1d;padding:60px 40px}
+.end .q{font:400 104px/1.04 Capra}
+.end .q em{font-style:normal;color:#c67139}
+.end .h{margin-top:40px;display:inline-block;background:#201e1d;color:#f5ead8;font:800 50px Figtree;padding:22px 48px;border-radius:999px}
+.end .a{margin-top:28px;font:600 34px Figtree;color:#645c50}
+.conf{position:absolute;width:26px;height:40px;border-radius:6px}
+#sub{position:absolute;left:80px;right:80px;top:1560px;text-align:center}
+#sub span{display:inline-block;font:800 50px/1.25 Figtree;color:#f5ead8;background:#201e1d;padding:14px 30px;border-radius:26px;box-shadow:0 10px 30px rgba(32,30,29,.3)}
+</style></head><body>
+<div id="bg"></div>
+<div id="head">Claude bilan <em>36 GB</em> keraksiz narsani o'chirdim 🧹</div>
+<div class="chip" id="chip"></div>
+
+<div class="p store" id="store">
+  <div class="lb">💻 Bo'sh joy</div>
+  <div class="num"><span id="num">268.5</span> <small>GB</small></div>
+  <div class="bar"><i id="used"></i></div>
+  <div class="leg"><span>■ band</span><span>jami 460 GB</span></div>
+  <div class="plus" id="plus">+36 GB</div>
+</div>
+<div id="stick">…lekin hammasini<br>o'chirtirmadim ✋</div>
+
+<div class="p chat" id="chat">
+  <div class="top"><b>✳</b> Claude</div>
+  <div class="body"><div class="bub" id="bub"></div><div class="lock" id="lock">🔒 Faqat o'qiydi — hech narsa o'chmaydi</div></div>
+</div>
+
+<div class="p term" id="term1"><div class="tb"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>&nbsp; Terminal</div><pre id="t1"></pre></div>
+
+<div class="p grp" id="grp">
+  <div class="card" id="cg"><div class="dot" style="background:#9ed98a">🟢</div><div><b>Bemalol o'chsa bo'ladi</b><span>kesh, vaqtinchalik fayllar</span></div><div class="gb">5 GB</div></div>
+  <div class="card y" id="cy"><div class="dot" style="background:#ffd84d">🟡</div><div><b>O'zim qarayman</b><span>eski ilovalar, videolar, AI modellar</span>
+    <div class="list" id="list"><div>PyCharm</div><div>iMovie</div><div>Ollama</div><div>Cursor</div><div>GarageBand</div><div>eski videolar</div></div></div><div class="gb">25 GB</div></div>
+  <div class="card" id="cr"><div class="dot" style="background:#ff8c82">🔴</div><div><b>Tegma!</b><span>loyihalar, ilova ma'lumotlari</span></div><div class="gb">14 GB</div></div>
+</div>
+
+<div class="p term" id="term2"><div class="tb"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>&nbsp; Terminal</div><pre id="t2"></pre></div>
+
+<div class="p" id="trashP">
+  <div class="can"><div class="lid" id="lid"></div><div class="box"></div></div>
+  <div class="fly" id="f0">🎬</div><div class="fly" id="f1">📦</div><div class="fly" id="f2">🧩</div><div class="fly" id="f3">🎞</div>
+  <div class="tag" style="left:40px;top:40px" id="g0">videolar</div><div class="tag" style="right:40px;top:110px" id="g1">eski ilovalar</div>
+</div>
+
+<div class="p rule" id="rule">
+  <h2>⚠️ AI'ga hech qachon<br><em>«hammasini o'chir»</em> dema</h2>
+  <div class="steps"><div id="s0"><i>1</i>Avval ro'yxat</div><div id="s1"><i>2</i>O'zing tanla</div><div id="s2"><i>3</i>Avval savatga 🗑</div></div>
+</div>
+
+<div class="p end" id="end">
+  <div class="q">Sizda nechchi <em>GB</em> chiqdi? 👇</div>
+  <div class="h">Izohda yozing</div>
+  <div class="a">@ahdigital_01 · ovoz: AI</div>
+</div>
+<div id="confs"></div>
+<div id="sub"><span></span></div>
+
+<script>
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lin = (t, a, b) => cl((t - a) / (b - a));
+const ease = x => 1 - Math.pow(1 - x, 3);
+const back = x => { const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const $ = id => document.getElementById(id);
+let B = {}; window.setBeats = b => (B = b);
+
+function panel(el, t, a, b, rot = 0) {
+  const p = ease(lin(t, a, a + .4)) * (1 - ease(lin(t, b - .3, b)));
+  el.style.opacity = p;
+  el.style.transform = `translate(-50%,-50%) translateY(${(1 - p) * 110}px) rotate(${(1 - p) * rot}deg) scale(${.92 + .08 * p})`;
+  return p;
+}
+function typeText(t, t0, lines, cps = 32) {
+  let n = Math.max(0, Math.floor((t - t0) * cps)), out = "";
+  for (const l of lines) { const plain = l.replace(/<[^>]+>/g, ""); if (n <= 0) break;
+    if (n >= plain.length) { out += l + "\n"; n -= plain.length; } else { out += plain.slice(0, n) + "▍"; n = 0; } }
+  return out;
+}
+// Konfetti — o'zgarmas urug' (har safar bir xil)
+const CONF = Array.from({ length: 46 }, (_, i) => { const r = k => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
+  const d = document.createElement("div"); d.className = "conf"; d.style.background = ["#c67139", "#ffc6a5", "#56633f", "#ccdbb2", "#201e1d"][i % 5];
+  document.getElementById("confs").appendChild(d); return { d, x: r(1) * 1080, v: 500 + r(2) * 700, w: (r(3) - .5) * 9, s: r(4) * .25 }; });
+
+window.render = function (t) {
+  const S = B.seg, W = B.w;
+  const chip = (txt, a, b) => { if (t >= a && t < b) { $("chip").textContent = txt; return ease(lin(t, a, a + .3)) * (1 - ease(lin(t, b - .25, b))); } return 0; };
+  // Sarlavha (hook)
+  const hp = ease(lin(t, 0, .25)) * (1 - ease(lin(t, S.ask.t - .5, S.ask.t - .1)));
+  $("head").style.opacity = hp; $("head").style.transform = `scale(${1.15 - .15 * ease(lin(t, 0, .3))})`;
+  // Bo'sh joy kartasi: hook va natija
+  const st1 = panel($("store"), t, -1, S.ask.t - .1);
+  const st2 = t >= S.total.t - .1 ? panel($("store"), t, S.total.t - .1, S.rule.t - .1) : 0;
+  let free = 268.5 + 35.6 * ease(lin(t, .3, 2.6));
+  if (t >= S.total.t - .1) free = 289.2 + 14.9 * ease(lin(t, W.jami - .3, W.jami + 1.0));
+  $("num").textContent = free.toFixed(1);
+  $("used").style.width = ((460 - free) / 460 * 100).toFixed(1) + "%";
+  const pl = t < S.ask.t ? lin(t, 2.6, 2.9) : lin(t, W.jami + 1.0, W.jami + 1.3);
+  $("plus").style.setProperty("--s", back(pl));
+  if (st1 < .01 && st2 < .01) $("store").style.opacity = 0;
+  $("store").style.top = t < S.ask.t ? "50%" : "44%";
+  // «…lekin» stikeri
+  const sk = lin(t, S.but.t + .1, S.but.t + .4) * (1 - lin(t, S.ask.t - .4, S.ask.t - .1));
+  $("stick").style.opacity = sk > 0 ? 1 : 0;
+  $("stick").style.transform = `translateX(-50%) rotate(-4deg) scale(${back(lin(t, S.but.t + .1, S.but.t + .4)) * (1 - lin(t, S.ask.t - .4, S.ask.t - .1))})`;
+
+  let c = 0;
+  c = Math.max(c, chip("1-qadam · Faqat top 🔍", S.ask.t, S.groups.t));
+  c = Math.max(c, chip("2-qadam · 3 ta guruh", S.groups.t, S.plan.t));
+  c = Math.max(c, chip("3-qadam · Xavfsiz o'chirish", S.plan.t, S.total.t - .1));
+  c = Math.max(c, chip("Natija 🎉", S.total.t - .1, S.rule.t));
+  c = Math.max(c, chip("Eng muhimi", S.rule.t, S.cta.t));
+  $("chip").style.opacity = c;
+
+  // Chat
+  panel($("chat"), t, S.ask.t, S.scan.t, -3);
+  $("bub").innerHTML = typeText(t, S.ask.t + .3, ["Kompyuterimdagi keraksiz fayllarni top, lekin <strong>hech narsani o'chirma</strong>. Kategoriyalarga ajrat."], 42).replace(/\n$/, "");
+  $("lock").style.setProperty("--s", back(lin(t, S.ask.t + 2.4, S.ask.t + 2.7)));
+  // Skanerlash terminali
+  panel($("term1"), t, S.scan.t, S.groups.t);
+  const pr = lin(t, S.scan.t + 1.0, S.scan.t + 3.0);
+  $("t1").innerHTML = typeText(t, S.scan.t + .25, ["<span class=dim>$</span> bash tozalash.sh"], 30)
+    + (t > S.scan.t + .9 ? `\n🔍 Tekshirilyapti…\n<span class=pbar><i style="width:${(pr * 100).toFixed(0)}%"></i></span> ${(pr * 100).toFixed(0)}%\n` : "")
+    + (pr >= 1 ? "\n<span class=ok>✅ tozalash-hisobot.txt</span>\n<span class=dim>Hech narsa o'chirilmadi.</span>" : "");
+  // Guruhlar
+  panel($("grp"), t, S.groups.t, S.plan.t);
+  [["cg", W.yashil], ["cy", W.sariq], ["cr", W.qizil]].forEach(([id, w]) => {
+    const p = lin(t, w - .15, w + .2); $(id).style.opacity = p; $(id).style.transform = `scale(${.6 + .4 * back(p)})`;
+  });
+  const pk = ease(lin(t, S.pick.t - .1, S.pick.t + .3));
+  $("cg").style.opacity = Math.min(+$("cg").style.opacity, 1 - pk * .65); $("cr").style.opacity = Math.min(+$("cr").style.opacity, 1 - pk * .65);
+  $("list").style.display = pk > 0 ? "grid" : "none";
+  [...$("list").children].forEach((d, i) => d.style.setProperty("--o", lin(t, S.pick.t + .3 + i * .25, S.pick.t + .45 + i * .25)));
+  // Reja + «ha» + natija terminali
+  panel($("term2"), t, S.plan.t, S.trash.t);
+  const ha = W.ha - .25;
+  $("t2").innerHTML = typeText(t, S.plan.t + .2, ["<span class=or>==== TOZALASH REJASI ====</span>", "🧹 Kesh, vaqtinchalik   o'chadi", "🗑  Ilovalar, videolar   savatga", "🔴 Loyihalar           tegilmaydi", ""], 70)
+    + (t > ha - .6 ? "Davom etamizmi? «ha»: " + (t > ha ? "<span class=ok>ha</span>" : "▍") : "");
+  if (t >= S.freed.t - .2) {
+    panel($("term2"), t, S.freed.t - .2, S.total.t - .1);
+    $("t2").innerHTML = `<span class=dim>$</span> bash tozalash-ochir.sh\n…\n<span class=ok>✅ Tamom!</span>\n\nBo'sh joy:\n<span class=dim>268.5 GB</span> → <span class=big>289.2 GB</span>\n\n<span class=or>+20.7 GB</span> darhol 🚀`;
+  }
+  // Savat
+  panel($("trashP"), t, S.trash.t - .1, S.freed.t - .2);
+  $("lid").style.transform = `rotate(${-28 * ease(lin(t, S.trash.t + .1, S.trash.t + .4)) * (1 - ease(lin(t, S.trash.t + 2.1, S.trash.t + 2.3)))}deg)`;
+  [[0, 120, 160], [1, 640, 230], [2, 90, 420], [3, 680, 470]].forEach(([i, x0, y0]) => {
+    const p = ease(lin(t, W.savatga - .3 + i * .22, W.savatga + .25 + i * .22));
+    const x = x0 + (390 - x0) * p, y = y0 + (520 - y0) * p - Math.sin(p * Math.PI) * 140;
+    const f = $("f" + i); f.style.transform = `translate(${x}px,${y}px) rotate(${p * 200}deg) scale(${1 - p * .5})`; f.style.opacity = p >= 1 ? 0 : 1;
+  });
+  $("g0").style.opacity = $("g1").style.opacity = 1 - lin(t, W.savatga, W.savatga + .3);
+  // Konfetti (natija)
+  CONF.forEach(o => { const tt = t - (W.jami + 1.0) - o.s; const on = tt > 0 && tt < 3;
+    o.d.style.opacity = on ? 1 - lin(tt, 2.4, 3) : 0;
+    if (on) o.d.style.transform = `translate(${o.x + Math.sin(tt * 3 + o.w) * 40}px,${-60 + o.v * tt}px) rotate(${o.w * tt * 60}deg)`; });
+  // Qoida
+  panel($("rule"), t, S.rule.t, S.cta.t, 3);
+  [W.muhimi + .2, W.royxat - .1, W.tanla - .1].forEach((w, i) => $("s" + i).style.setProperty("--o", ease(lin(t, w, w + .3))));
+  $("s2").style.setProperty("--o", ease(lin(t, W.tanla + .5, W.tanla + .8)));
+  $("s1").style.setProperty("--o", ease(lin(t, W.tanla - .5, W.tanla - .2)));
+  // Oxiri
+  const ep = ease(lin(t, S.cta.t, S.cta.t + .45));
+  $("end").style.opacity = ep; $("end").style.transform = `translate(-50%,-50%) translateY(${(1 - ep) * 80}px) scale(${.9 + .1 * back(lin(t, S.cta.t, S.cta.t + .45))})`;
+
+  const s = (B.subs || []).filter(x => t >= x.t && t < x.e).pop();
+  const sub = $("sub"); sub.firstChild.textContent = s ? s.text : "";
+  sub.style.opacity = s && t >= S.but.t && t < S.cta.t ? ease(lin(t, s.t, s.t + .2)) : 0;
+};
+window.ready = document.fonts.ready.then(() => true);
+</script></body></html>
