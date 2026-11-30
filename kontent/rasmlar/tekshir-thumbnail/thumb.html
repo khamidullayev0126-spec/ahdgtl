@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:F;font-weight:600;src:url(../../../Figtree-600.ttf)}
+@font-face{font-family:F;font-weight:800;src:url(../../../Figtree-800.ttf)}
+*{margin:0;box-sizing:border-box}
+body{width:1200px;height:630px;overflow:hidden;font-family:F,"Noto Color Emoji",sans-serif;color:#e8eefc;
+background:radial-gradient(700px 500px at 85% 20%,#14305a 0%,transparent 70%),radial-gradient(600px 400px at 0% 100%,#0d3b2a 0%,transparent 70%),#0a1020;position:relative}
+.l{position:absolute;left:70px;top:70px;width:600px}
+.brand{display:flex;align-items:center;gap:22px}
+.brand h1{font:800 92px/1 F;letter-spacing:-1px}
+.tag{font:800 40px/1.2 F;margin-top:30px}
+.tag em{font-style:normal;color:#22c55e}
+.sub{font:600 24px/1.4 F;color:#9fb0cf;margin-top:16px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+.chips span{font:800 20px F;padding:9px 16px;border-radius:12px;background:#152038;border:1.5px solid #24345a}
+.foot{position:absolute;left:70px;bottom:44px;font:800 20px F;color:#6f84ab}
+.card{position:absolute;right:62px;top:78px;width:430px;background:#111a2e;border:2px solid #24345a;border-radius:26px;padding:22px;box-shadow:0 30px 60px #0008}
+.msg{background:#1b2742;border-radius:16px 16px 16px 4px;padding:14px 16px;font:600 19px/1.4 F;color:#cfd8ea}
+.msg u{color:#7cb3ff}
+.res{margin-top:16px;border:2px solid #ef4444;background:#2a1220;border-radius:18px;padding:16px 18px}
+.rh{display:flex;align-items:center;gap:12px;font:800 28px F;color:#fca5a5}
+.rh i{font-style:normal;width:40px;height:40px;border-radius:50%;background:#ef4444;color:#fff;display:grid;place-items:center;font-size:22px}
+.res ul{margin-top:10px;padding-left:20px;font:600 17px/1.45 F;color:#e3c9cf}
+.res li::marker{color:#ef4444}
+.lbl{font:800 14px F;letter-spacing:.12em;color:#6f84ab;margin-bottom:8px}
+</style></head><body>
+<div class="l">
+  <div class="brand">
+    <svg width="96" height="110" viewBox="0 0 120 138"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22c55e"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs>
+    <path d="M60 4 L114 24 V64 C114 100 90 122 60 134 C30 122 6 100 6 64 V24 Z" fill="url(#g)"/>
+    <path d="M36 70 L54 87 L86 52" fill="none" stroke="#04130a" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h1>Tekshir</h1>
+  </div>
+  <div class="tag">{TAG}</div>
+  <div class="sub">{SUB}</div>
+  <div class="chips">{CHIPS}</div>
+</div>
+<div class="card">
+  <div class="lbl">{LBL}</div>
+  <div class="msg">{MSG}</div>
+  <div class="res">
+    <div class="rh"><i>✕</i>{DANGER}</div>
+    <ul>{WHY}</ul>
+  </div>
+</div>
+<div class="foot">t.me/tekshirbot_bot · ah-digital.uz</div>
+</body></html>
