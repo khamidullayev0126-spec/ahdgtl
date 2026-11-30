@@ -14,4 +14,5 @@ Faylni kompyuterdan ochsangiz — faqat «Mashq» rejimi ishlaydi (onlayn o'yin 
 3. ✅ Reyting jadvali, bildirishnomalar, tiklash kodi (boshqa qurilmadan kirish)
 4. ✅ Silliqlash: o'rgatuvchi qo'l, titrash, ulashish, qal'a ranglari, 4 xil osmon, telefon ekraniga o'rnatish (PWA)
 5. ✅ Rus tili (o'zbek/rus, brauzer tiliga qarab avtomatik + 🌐 tugma)
+5a. ✅ Ingliz tili (🌐 tugma: o'zbek → rus → ingliz; `/qala?lang=en` havolasi — inglizcha ochiladi va ulashganda inglizcha rasm chiqadi)
 6. ⬜ Kotlin ilova

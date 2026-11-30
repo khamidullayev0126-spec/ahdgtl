@@ -10,7 +10,7 @@ const fs = require("fs");
 const ENV_PATH = path.join(__dirname, "..", ".env");
 require("dotenv").config({ path: ENV_PATH });
 const { Bot, Api, InlineKeyboard, InputFile, webhookCallback } = require("grammy");
-const { t, LANGS, dict, DEFAULT_LANG } = require("./i18n");
+const { t, LANGS, WEB_LANGS, dict, DEFAULT_LANG } = require("./i18n");
 const { extractUrls, checkUrls } = require("./checkers/url");
 const { combineAll } = require("./scoring");
 const { analyzeText } = require("./checkers/text");
@@ -685,7 +685,7 @@ function createBot(token, options = {}, deps = {}) {
   // Chiqadi: oddiy matnlar (HTML'siz), ilova o'zi chizadi. Matn saqlanmaydi, faqat natija (chat_type = "app").
   const plain = s => String(s).replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
   bot.checkForApp = async ({ text = "", file = null, lang = "uz-latn", app = "" } = {}) => {
-    if (!LANGS.includes(lang)) lang = "uz-latn";
+    if (!WEB_LANGS.includes(lang)) lang = "uz-latn";     // en — faqat veb-ilova uchun
     text = String(text).slice(0, 4000);
     const m = { text };
     let opts = { lang, log: true };
@@ -826,6 +826,19 @@ async function main() {
 // Bosh sahifa "/" — ilova. "/share?text=..." — boshqa ilovadan «Ulashish → Tekshir» (o'sha sahifa ochiladi).
 const APP_DIR = path.join(__dirname, "..", "app");
 const APP_TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml", ".json": "application/json" };
+// Havola ?lang=en bilan ulashilsa — Telegram/Instagram inglizcha sarlavha va rasmni ko'rsin:
+// sahifadagi <!--og:uz-->…<!--/og:uz--> bloki o'rniga <!--og:en … /og:en--> bloki qo'yiladi.
+function ogLang(url) { return /[?&]lang=en(&|$)/.test(String(url || "")) ? "en" : "uz"; }
+function localizeHtml(html, lang) {
+  if (lang !== "en") return html;
+  return html.replace(/<!--og:uz-->[\s\S]*?<!--\/og:uz-->\n?/, "").replace(/<!--og:en\n([\s\S]*?)\n\/og:en-->/, "$1").replace('<html lang="uz">', '<html lang="en">');
+}
+function sendHtml(res, file, url, headers) {
+  res.writeHead(200, headers);
+  if (ogLang(url) === "en") return res.end(localizeHtml(fs.readFileSync(file, "utf8"), "en"));
+  fs.createReadStream(file).pipe(res);
+}
+
 function serveApp(req, res) {
   let p = decodeURIComponent((req.url || "/").split("?")[0]);
   if (p === "/" || p === "/share") p = "/index.html";
@@ -833,9 +846,8 @@ function serveApp(req, res) {
   const file = path.join(APP_DIR, p), ext = path.extname(p);
   if (!APP_TYPES[ext] || !fs.existsSync(file)) return false;
   const immutable = ext === ".png" || ext === ".svg";
-  res.writeHead(200, { "Content-Type": APP_TYPES[ext], "Cache-Control": immutable ? "public, max-age=604800" : "no-cache",
+  sendHtml(res, file, ext === ".html" ? req.url : "", { "Content-Type": APP_TYPES[ext], "Cache-Control": immutable ? "public, max-age=604800" : "no-cache",
     "X-Content-Type-Options": "nosniff", ...(ext === ".html" ? { "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer" } : {}) });
-  fs.createReadStream(file).pipe(res);
   return true;
 }
 
@@ -910,10 +922,9 @@ function startWebhook(bot, db, base, port = Number(process.env.PORT || 3000), on
       return res.end(JSON.stringify(pkg && sha ? [{ relation: ["delegate_permission/common.handle_all_urls"], target: { namespace: "android_app", package_name: pkg, sha256_cert_fingerprints: sha.split(",").map(x => x.trim()) } }] : []));
     }
     if (req.method === "GET" && /^\/qala\/?(\?.*)?$/.test(req.url) && fs.existsSync(QALA_HTML)) {
-      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer" });
-      return fs.createReadStream(QALA_HTML).pipe(res);
+      return sendHtml(res, QALA_HTML, req.url, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer" });
     }
-    const qf = { "/qala/icon.svg": "image/svg+xml", "/qala/manifest.webmanifest": "application/manifest+json" }[req.url];
+    const qf = { "/qala/icon.svg": "image/svg+xml", "/qala/manifest.webmanifest": "application/manifest+json", "/qala/og.png": "image/png", "/qala/og-en.png": "image/png" }[req.url];
     if (req.method === "GET" && qf) {
       res.writeHead(200, { "Content-Type": qf, "Cache-Control": "public, max-age=86400", "X-Content-Type-Options": "nosniff" });
       return fs.createReadStream(path.join(__dirname, "..", req.url.slice(1))).pipe(res);

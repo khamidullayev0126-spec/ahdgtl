@@ -2,9 +2,37 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--og:uz-->
 <title>Tekshir — firibgarlardan himoya</title>
-<meta name="description" content="Shubhali SMS, havola, APK fayl yoki karta raqamini bir necha soniyada tekshiring. Bepul.">
+<meta name="description" content="Shubhali SMS, havola, APK fayl, skrinshot va QR kodni bir necha soniyada tekshiring. Telegram bot, Android, brauzer va iPhone. Bepul.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tekshir">
+<meta property="og:title" content="Tekshir — firibgarlardan himoya">
+<meta property="og:description" content="Shubhali SMS, havola, APK fayl, skrinshot va QR kodni bir necha soniyada tekshiring. Telegram bot, Android, brauzer va iPhone. Bepul.">
+<meta property="og:url" content="https://tekshir.ah-digital.uz/">
+<meta property="og:image" content="https://tekshir.ah-digital.uz/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="uz_UZ">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://tekshir.ah-digital.uz/og.png">
+<!--/og:uz-->
+<!--og:en
+<title>Tekshir — anti-scam protection</title>
+<meta name="description" content="Check suspicious SMS, links, APK files, screenshots and QR codes in seconds. Telegram bot, Android, browser extension and iPhone. Free.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tekshir">
+<meta property="og:title" content="Tekshir — anti-scam protection">
+<meta property="og:description" content="Check suspicious SMS, links, APK files, screenshots and QR codes in seconds. Telegram bot, Android, browser extension and iPhone. Free.">
+<meta property="og:url" content="https://tekshir.ah-digital.uz/?lang=en">
+<meta property="og:image" content="https://tekshir.ah-digital.uz/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://tekshir.ah-digital.uz/og-en.png">
+/og:en-->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a1020">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
@@ -204,9 +232,41 @@ const T = {
     shot_q: "📸 Как проверить скриншот или 🔳 QR-код?",
     shot_ios: "iPhone: откройте скриншот в «Фото» → зажмите текст → «Скопировать». Затем здесь «📋 Вставить» → «🔍 Проверить».",
     qr_ios: "QR-код: откройте «Камеру» и наведите на QR → зажмите появившуюся ссылку → «Скопировать» → вставьте сюда. Не открывайте ссылку, не проверив!",
-    shot_and: "Android: приложение Tekshir само читает скриншоты и QR. Или скопируйте текст через Google Lens и вставьте сюда." }
+    shot_and: "Android: приложение Tekshir само читает скриншоты и QR. Или скопируйте текст через Google Lens и вставьте сюда." },
+  en: { nav_home: "Protection", nav_hist: "History", nav_tips: "Tips", nav_about: "About", protected: "You're protected", hero_sub: "Don't open anything suspicious without checking it", checked: "checked", dangers: "dangerous", tips_n: "tips",
+    check_btn: "🔍 Check", t_msg: "Message", t_msg_s: "SMS or Telegram", t_link: "Link", t_link_s: "Website address", t_apk: "APK file", t_apk_s: "App or document", t_num: "Number", t_num_s: "Phone or card",
+    tip_day: "💡 Tip of the day", check_title: "Check", ph: "Paste a suspicious message, link or number…", paste: "📋 Paste", file: "📎 Choose a file", checking: "Checking…",
+    why: "Why", todo: "What to do", nums: "Numbers", reports: "reports", no_reports: "no reports", rep_note: "The number of reports is users' opinion, not an official conclusion.",
+    privacy: "🔒 The message is checked on your phone. Only links and numbers are sent online — never the message text. Files are not uploaded — only their \"fingerprint\". The result is not a 100% guarantee.", empty: "First paste a message or a link.",
+    net: "No internet connection. Try again.", busy: "Too many checks — please wait a minute.", fail: "Couldn't check right now. Please try later.",
+    paste_fail: "Copy the text, then press and hold the field and choose \"Paste\".", hist_title: "Check history", hist_empty: "No checks yet. When a suspicious message arrives, it will appear here.", hist_note: "History is stored only on this phone. Numbers are hidden.", clear: "🗑 Clear history", clear_q: "Delete the history?",
+    all: "All", tips_title: "Tips", share_tips: "↗️ Share with my family", about_title: "About Tekshir",
+    about_p: "Tekshir is a free anti-scam app. It checks suspicious SMS, messages, links, APK files and card numbers and explains the result in simple words.",
+    how: "How it works", how_1: "Paste the message here — or tap \"Share → Tekshir\" in another app.", how_2: "Tekshir first checks it on the phone itself — it works even without internet. If there is a link or number, it also checks Google Safe Browsing, VirusTotal and the reports database.", how_3: "Result: ✅ no threats · 🟡 suspicious · 🔴 dangerous — with reasons and advice.",
+    lang: "Language", bot: "Telegram bot: @tekshirbot_bot", bot_s: "Works in groups too", made: "Made by AHdigital", priv_title: "Privacy",
+    priv_p: "The message text never leaves your phone — only links and numbers are sent to the server, and they are not stored (only the result, for statistics). Phone and card numbers only in encrypted form. History stays on this phone.",
+    kind_msg: "Message", kind_file: "File", ago_now: "now", share_text: "Protection from scammers: check a suspicious message in the Tekshir app 👇",
+    on_1: "⏳ Also checking links and numbers online…", on_2: "🌐 Also checked with Google, VirusTotal and the reports database", on_3: "📴 Checked without internet (rules on the phone)",
+    help: "Help and learning", h_rescue: "I've been scammed — what now?", h_rescue_s: "Lost money, a code or an account? Step-by-step help",
+    h_tg: "Telegram protection", h_quiz: "Spot the scammer", h_quiz_s: "10 questions — test yourself", h_quiz_best: "Best result: {n}/10",
+    r_title: "🆘 I've been scammed — what now?", r_p: "Don't panic. Choose what happened and follow the steps in order:", r_police: "📞 102 — police",
+    tg_title: "✈️ Telegram protection", tg_p: "Accounts are stolen every day through \"vote for me\" and \"free Premium\" links. Check each item in Telegram and tick it.",
+    tg_score: "{n}/{k} done", tg_good: "Great! Your account is well protected.", tg_mid: "Good, but a few steps are left.", tg_bad: "Your account is at risk — turn on the cloud password first.",
+    tg_open: "Open Telegram →", tg_priv: "🔒 Ticks are stored only on this phone. Tekshir has no access to your Telegram and reads nothing.",
+    q_title: "🎓 Spot the scammer", q_p: "Read the message: is it a scammer or a normal message?", q_scam: "🔴 Scammer", q_safe: "🟢 Normal", q_right: "✅ Correct!", q_wrong: "❌ Wrong",
+    q_next: "Next →", q_finish: "See the result", q_of: "Question {i}/{n}", q_score: "Correct: {c}/{n}", q_again: "🔁 Try again", q_share: "📤 Send to family",
+    quiz_r3: "🏆 Excellent! Scammers can't fool you.", quiz_r2: "👍 Good! Pay attention to some of the signs.", quiz_r1: "⚠️ Be careful — read the \"Tips\" and try again.",
+    q_share_text: "I did the \"Spot the scammer\" exercise in Tekshir: {c}/{n}. You try too:",
+    ios_t: "📲 Install on iPhone", ios_p: "Tap \"Share\" ⬆️ at the bottom → \"Add to Home Screen\" → \"Add\". Tekshir will open like an app and work even without internet.",
+    close: "Close", install: "📲 Install on phone",
+    shot_q: "📸 How to check a screenshot or 🔳 QR code?",
+    shot_ios: "iPhone: open the screenshot in \"Photos\" → press and hold the text → \"Copy\". Then here: \"📋 Paste\" → \"🔍 Check\".",
+    qr_ios: "QR code: open \"Camera\" and point it at the QR → press and hold the link that appears → \"Copy\" → paste it here. Don't open the link without checking!",
+    shot_and: "Android: the Tekshir app reads screenshots and QR codes itself. Or copy the text with Google Lens and paste it here." }
 };
-const S = { lang: store.get("tk_lang", (navigator.language || "").startsWith("ru") ? "ru" : "uz"), text: "", busy: false, res: null, err: "", cat: "all",
+// Til: ?lang=en|ru|uz havolasi (ulashish uchun) → saqlangan tanlov → brauzer tili (ru) → o'zbekcha
+const URL_LANG = new URLSearchParams(location.search).get("lang");
+const S = { lang: ["uz", "ru", "en"].includes(URL_LANG) ? URL_LANG : store.get("tk_lang", (navigator.language || "").startsWith("ru") ? "ru" : "uz"), text: "", busy: false, res: null, err: "", cat: "all",
   online: 0,                                   // 0 — kerak emas, 1 — kutilmoqda, 2 — tayyor, 3 — internetsiz
   q: { i: 0, right: 0, ans: null, done: false } };  // 🎓 mashq
 const t = (k, v = {}) => Object.entries(v).reduce((s, [a, b]) => s.split(`{${a}}`).join(String(b)), (T[S.lang] || T.uz)[k] || T.uz[k] || k);
@@ -216,8 +276,8 @@ const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform ==
 const STANDALONE = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 let installEvt = null;                                    // Android Chrome: «O'rnatish» oynasi
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (current() === "bosh") render(); });
-const ql = () => S.lang === "ru" ? "ru" : "uz";
-const apiLang = () => S.lang === "ru" ? "ru" : "uz-latn";
+const ql = () => S.lang === "ru" || S.lang === "en" ? S.lang : "uz";
+const apiLang = () => S.lang === "ru" || S.lang === "en" ? S.lang : "uz-latn";
 
 // Tarix: faqat telefonda. Raqamlar yashiriladi, matn qisqartiriladi.
 const mask = s => String(s).replace(/\d[\d\s-]{6,}\d/g, m => m.replace(/\d(?=[\d\s-]{2})/g, "•")).slice(0, 80);
@@ -226,9 +286,13 @@ function addHist(kind, preview, r) { const h = hist(); h.unshift({ k: kind, p: m
 
 const SHIELD = (c = "#22c55e") => `<svg class="shield" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs><path d="M60 8l40 15v30c0 27-17 45-40 55C37 98 20 80 20 53V23z" fill="url(#g)"/><path d="M42 60l12 12 24-26" fill="none" stroke="#04130a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const LOGO = `<svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 8l40 15v30c0 27-17 45-40 55C37 98 20 80 20 53V23z" fill="#22c55e"/><path d="M42 60l12 12 24-26" fill="none" stroke="#04130a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const TIPS = window.TIPS || [], CATS = window.TIP_CATS || [];
-const catName = id => (CATS.find(c => c[0] === id) || ["", "", ""])[2];
-const tipOfDay = () => TIPS[Math.floor((Date.now() + 5 * 3600e3) / 864e5) % TIPS.length];
+// Maslahatlar: inglizcha tanlansa — TIPS_EN / TIP_CATS_EN (tartib bir xil), aks holda o'zbekcha
+const TIPS_UZ = window.TIPS || [], CATS_UZ = window.TIP_CATS || [];
+const EN_TIPS = () => S.lang === "en" && window.TIPS_EN && window.TIPS_EN.length === TIPS_UZ.length;
+const tips = () => EN_TIPS() ? TIPS_UZ.map((x, i) => [x[0], x[1], ...window.TIPS_EN[i]]) : TIPS_UZ;
+const cats = () => EN_TIPS() ? CATS_UZ.map((c, i) => [c[0], c[1], window.TIP_CATS_EN[i] || c[2]]) : CATS_UZ;
+const catName = id => (cats().find(c => c[0] === id) || ["", "", ""])[2];
+const tipOfDay = () => tips()[Math.floor((Date.now() + 5 * 3600e3) / 864e5) % tips().length];
 const tipCard = tp => tp ? `<div class="card"><span class="kicker">${esc(catName(tp[0]))}</span><b>${tp[1]} ${esc(tp[2])}</b><p class="muted">${esc(tp[3])}</p></div>` : "";
 
 // ================= Ekranlar =================
@@ -236,10 +300,10 @@ const screens = {
   bosh() {
     const h = hist();
     return `
-      <div class="top">${LOGO}<span class="brand">Tekshir</span><span class="pill">● ${S.lang === "ru" ? "активна" : "faol"}</span></div>
+      <div class="top">${LOGO}<span class="brand">Tekshir</span><span class="pill">● ${{ ru: "активна", en: "active" }[S.lang] || "faol"}</span></div>
       <div class="hero"><div class="ring">${SHIELD()}</div></div>
       <div class="hero-t"><b>${t("protected")}</b><span class="muted">${t("hero_sub")}</span></div>
-      <div class="stats"><div class="stat"><b>${h.length}</b><span>${t("checked")}</span></div><div class="stat"><b style="color:var(--danger)">${h.filter(x => x.l === "danger").length}</b><span>${t("dangers")}</span></div><div class="stat"><b>${TIPS.length}</b><span>${t("tips_n")}</span></div></div>
+      <div class="stats"><div class="stat"><b>${h.length}</b><span>${t("checked")}</span></div><div class="stat"><b style="color:var(--danger)">${h.filter(x => x.l === "danger").length}</b><span>${t("dangers")}</span></div><div class="stat"><b>${tips().length}</b><span>${t("tips_n")}</span></div></div>
       ${installCard()}
       <a class="btn" href="#tekshir">${t("check_btn")}</a>
       <div class="grid">
@@ -276,7 +340,7 @@ const screens = {
   },
   tarix() {
     const h = hist();
-    const ago = ts => { const m = Math.round((Date.now() - ts) / 60000); return m < 1 ? t("ago_now") : new Date(ts).toLocaleString(S.lang === "ru" ? "ru-RU" : "uz-UZ", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); };
+    const ago = ts => { const m = Math.round((Date.now() - ts) / 60000); return m < 1 ? t("ago_now") : new Date(ts).toLocaleString({ ru: "ru-RU", en: "en-GB" }[S.lang] || "uz-UZ", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); };
     return `
       <div class="top">${LOGO}<span class="brand">${t("hist_title")}</span></div>
       ${h.length ? h.map(x => `<div class="h-item"><span class="dot ${x.l}"></span><div><p>${esc(x.p) || (x.k === "file" ? t("kind_file") : t("kind_msg"))}</p><small>${esc(x.ti)} · ${ago(x.at)}</small></div></div>`).join("") : `<div class="card"><p class="muted">${t("hist_empty")}</p></div>`}
@@ -284,10 +348,10 @@ const screens = {
       ${h.length ? `<button class="btn ghost" type="button" data-act="clear">${t("clear")}</button>` : ""}`;
   },
   maslahat() {
-    const list = TIPS.filter(x => S.cat === "all" || x[0] === S.cat);
+    const list = tips().filter(x => S.cat === "all" || x[0] === S.cat);
     return `
       <div class="top">${LOGO}<span class="brand">${t("tips_title")}</span></div>
-      <div class="chips" role="group">${[["all", `${t("all")} · ${TIPS.length}`], ...CATS.map(c => [c[0], `${c[1]} ${c[2]}`])].map(([id, l]) => `<button class="chip" type="button" data-cat="${id}" aria-pressed="${S.cat === id}">${esc(l)}</button>`).join("")}</div>
+      <div class="chips" role="group">${[["all", `${t("all")} · ${tips().length}`], ...cats().map(c => [c[0], `${c[1]} ${c[2]}`])].map(([id, l]) => `<button class="chip" type="button" data-cat="${id}" aria-pressed="${S.cat === id}">${esc(l)}</button>`).join("")}</div>
       ${list.map(tipCard).join("")}
       <button class="btn ghost" type="button" data-act="share">${t("share_tips")}</button>`;
   },
@@ -330,7 +394,7 @@ const screens = {
       <div class="bubble">${esc(q[l])}</div>
       ${Q.ans === null ? `<div class="row2"><button class="btn red" type="button" data-act="q-scam">${t("q_scam")}</button><button class="btn" type="button" data-act="q-safe">${t("q_safe")}</button></div>` : `
       <section class="res ${ok ? "safe" : "danger"}"><b class="score lv-${ok ? "safe" : "danger"}">${t(ok ? "q_right" : "q_wrong")}</b>
-        <b>${t(q.scam ? "q_scam" : "q_safe")}</b><p>${esc(l === "ru" ? q.whyRu : q.whyUz)}</p></section>
+        <b>${t(q.scam ? "q_scam" : "q_safe")}</b><p>${esc(l === "ru" ? q.whyRu : l === "en" ? q.whyEn : q.whyUz)}</p></section>
       <button class="btn" type="button" data-act="q-next">${t(Q.i === n - 1 ? "q_finish" : "q_next")}</button>`}`;
   },
   haqida() {
@@ -338,8 +402,8 @@ const screens = {
       <div class="top">${LOGO}<span class="brand">${t("about_title")}</span></div>
       <div class="card"><p>${t("about_p")}</p></div>
       <div class="card"><span class="kicker">${t("how")}</span><p>1. ${t("how_1")}</p><p>2. ${t("how_2")}</p><p>3. ${t("how_3")}</p></div>
-      <div class="card"><span class="kicker">${t("lang")}</span><div class="sel"><button class="chip" type="button" data-lang="uz" aria-pressed="${S.lang === "uz"}">O'zbekcha</button><button class="chip" type="button" data-lang="ru" aria-pressed="${S.lang === "ru"}">Русский</button></div></div>
-      <a class="card" style="text-decoration:none;color:var(--text)" href="/maxfiylik.html"><span class="kicker">${t("priv_title")}</span><p class="muted">${t("priv_p")}</p><span class="link">${S.lang === "ru" ? "Полная политика →" : "To'liq siyosat →"}</span></a>
+      <div class="card"><span class="kicker">${t("lang")}</span><div class="sel"><button class="chip" type="button" data-lang="uz" aria-pressed="${S.lang === "uz"}">O'zbekcha</button><button class="chip" type="button" data-lang="ru" aria-pressed="${S.lang === "ru"}">Русский</button><button class="chip" type="button" data-lang="en" aria-pressed="${S.lang === "en"}">English</button></div></div>
+      <a class="card" style="text-decoration:none;color:var(--text)" href="/maxfiylik.html"><span class="kicker">${t("priv_title")}</span><p class="muted">${t("priv_p")}</p><span class="link">${{ ru: "Полная политика →", en: "Full policy →" }[S.lang] || "To'liq siyosat →"}</span></a>
       <a class="card" style="text-decoration:none;color:var(--text)" href="https://t.me/tekshirbot_bot?start=tekshirapp" target="_blank" rel="noopener"><b>✈️ ${t("bot")}</b><span class="muted">${t("bot_s")}</span></a>
       <p class="note" style="text-align:center">${t("made")} · <a class="link" href="https://www.ah-digital.uz" target="_blank" rel="noopener">ah-digital.uz</a></p>`;
   }
@@ -413,7 +477,7 @@ const view = $("#view");
 function current() { const h = location.hash.slice(1); return screens[h] && (Y || !["aldandim", "telegram", "mashq"].includes(h)) ? h : "bosh"; }
 function render() {
   const name = current();
-  document.documentElement.lang = S.lang === "ru" ? "ru" : "uz";
+  document.documentElement.lang = S.lang;
   view.innerHTML = screens[name]();
   document.querySelectorAll("nav a").forEach(a => a.dataset.tab === name || (["tekshir", "aldandim", "telegram", "mashq"].includes(name) && a.dataset.tab === "bosh") ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   document.querySelectorAll("[data-t]").forEach(el => el.textContent = t(el.dataset.t));

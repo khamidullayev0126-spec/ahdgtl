@@ -1,6 +1,6 @@
 // Tekshir — service worker: ilova internet sekin yoki yo'q bo'lsa ham ochiladi.
 // Tekshiruvning o'zi (/api/check) hech qachon keshlanmaydi.
-const VERSION = "tekshir-v2";
+const VERSION = "tekshir-v3";   // v3 — ingliz tili
 // engine.js va yordam.js keshda — tekshiruv va yordam bo'limlari internetsiz ham ishlaydi (iPhone ham)
 const SHELL = ["/", "/maslahatlar.js", "/engine.js", "/yordam.js", "/manifest.webmanifest", "/icon-180.png", "/icon-192.png", "/icon-512.png"];
 self.addEventListener("install", e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));

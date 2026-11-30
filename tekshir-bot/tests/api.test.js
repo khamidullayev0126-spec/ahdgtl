@@ -81,3 +81,28 @@ test("ilova maslahatlari sayt bilan bir xil (nusxa eskirmasin)", () => {
   if (!fs.existsSync(site)) return;                       // faqat repozitoriy to'liq bo'lsa
   assert.strictEqual(fs.readFileSync(path.join(__dirname, "..", "app", "maslahatlar.js"), "utf8"), fs.readFileSync(site, "utf8"));
 });
+
+test("inglizcha (en) — faqat veb-ilova uchun: natija, sabab va maslahat inglizcha", async () => withServer(async ({ post }) => {
+  const j = await (await post({ text: "Bank xodimi: kartangiz bloklandi, SMS kodni ayting https://c1ick-uz.com", lang: "en" }, ORIGIN, "2.2.2.2")).json();
+  assert.strictEqual(j.level, "danger");
+  assert.match(j.title, /DANGEROUS/);
+  assert.ok(j.reasons.some(x => /bank never asks/.test(x)), j.reasons.join(" | "));
+  assert.ok(j.advice.some(x => /SMS code/.test(x)), j.advice.join(" | "));
+}));
+
+test("ulashish rasmi (og): o'zbekcha odatiy, ?lang=en — inglizcha sarlavha va rasm", async () => withServer(async ({ url }) => {
+  const base = url.replace("/api/check", "");
+  for (const [page, img] of [["/", "/og"], ["/qala", "/qala/og"]]) {
+    const uz = await (await fetch(base + page)).text();
+    assert.match(uz, new RegExp(`og:image" content="https://tekshir.ah-digital.uz${img}.png"`));
+    assert.match(uz, /<html lang="uz">/);
+    const en = await (await fetch(base + page + "?lang=en")).text();
+    assert.match(en, new RegExp(`og:image" content="https://tekshir.ah-digital.uz${img}-en.png"`));
+    assert.doesNotMatch(en, new RegExp(`content="https://tekshir.ah-digital.uz${img}.png"`));
+    assert.match(en, /<html lang="en">/);
+    for (const f of [img + ".png", img + "-en.png"]) {
+      const r = await fetch(base + f);
+      assert.strictEqual(r.status, 200, f); assert.strictEqual(r.headers.get("content-type"), "image/png");
+    }
+  }
+}));

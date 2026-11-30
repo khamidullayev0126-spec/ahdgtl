@@ -2,13 +2,41 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
+<!--og:uz-->
+<title>Parol qal'asi — kamon bilan parol topish o'yini</title>
+<meta name="description" content="Qal'angni qur — boshqalarnikini buz! Kamon bilan parol topish o'yini. O'ynab, kuchli parol tuzishni o'rganasiz. Bepul, brauzerda.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tekshir">
+<meta property="og:title" content="Parol qal'asi — kamon bilan parol topish o'yini">
+<meta property="og:description" content="Qal'angni qur — boshqalarnikini buz! Kamon bilan parol topish o'yini. O'ynab, kuchli parol tuzishni o'rganasiz. Bepul, brauzerda.">
+<meta property="og:url" content="https://tekshir.ah-digital.uz/qala">
+<meta property="og:image" content="https://tekshir.ah-digital.uz/qala/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="uz_UZ">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://tekshir.ah-digital.uz/qala/og.png">
+<!--/og:uz-->
+<!--og:en
+<title>Password Castle — a bow-and-arrow password game</title>
+<meta name="description" content="Build your castle — break the others! A bow-and-arrow password guessing game. Play and learn to make strong passwords. Free, in the browser.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tekshir">
+<meta property="og:title" content="Password Castle — a bow-and-arrow password game">
+<meta property="og:description" content="Build your castle — break the others! A bow-and-arrow password guessing game. Play and learn to make strong passwords. Free, in the browser.">
+<meta property="og:url" content="https://tekshir.ah-digital.uz/qala?lang=en">
+<meta property="og:image" content="https://tekshir.ah-digital.uz/qala/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://tekshir.ah-digital.uz/qala/og-en.png">
+/og:en-->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#1b2347">
-<title>Parol qal'asi</title>
 <link rel="manifest" href="/qala/manifest.webmanifest">
 <link rel="icon" href="/qala/icon.svg" type="image/svg+xml">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="description" content="Qal'angni qur — boshqalarnikini buz! Kamon bilan parol topish o'yini.">
 <style>
 :root{--gold:#ffc94a;--red:#ff5d5d;--green:#4ad48a;--blue:#7ad0ff;--ink:#f4f1ea;--panel:#141a33ee;--bg:#0c1024}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -252,9 +280,13 @@ const store = {
   del(k){ try{ localStorage.removeItem(k); }catch(e){} }
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
-/* ================= Til (uz / ru) ================= */
-// Kalit — o'zbekcha matnning o'zi. Rus tarjimasi RU lug'atida ({x} — o'zgaruvchilar).
-let LANG = store.get("pq_lang", /^ru/i.test(navigator.language || "") ? "ru" : "uz");
+/* ================= Til (uz / ru / en) ================= */
+// Kalit — o'zbekcha matnning o'zi. Rus tarjimasi RU, inglizchasi EN lug'atida ({x} — o'zgaruvchilar).
+// ?lang=en / ?lang=ru havolasi tilni darhol tanlaydi (ulashish uchun).
+const LANGS = ["uz", "ru", "en"];
+const URL_LANG = new URLSearchParams(location.search).get("lang");
+let LANG = LANGS.includes(URL_LANG) ? URL_LANG : store.get("pq_lang", /^ru/i.test(navigator.language || "") ? "ru" : "uz");
+if (!LANGS.includes(LANG)) LANG = "uz";
 const RU = {
   "Parol qal'asi": "Крепость паролей",
   "Qaytadan kiring (akkauntga boshqa qurilmadan kirilgan bo'lishi mumkin)": "Войдите снова (возможно, в аккаунт вошли с другого устройства)",
@@ -436,10 +468,192 @@ const RU = {
   "🛡 Qal'a egasi": "🛡 Владелец крепости",
   "📈 Daraja": "📈 Уровень"
   };
+const EN = {
+  "Parol qal'asi": "Password Castle",
+  "Qaytadan kiring (akkauntga boshqa qurilmadan kirilgan bo'lishi mumkin)": "Please log in again (someone may have logged into the account from another device)",
+  "Parolda {d} ta raqam bor": "The password has {d} digits",
+  "masalan: kamonchi_07": "e.g. archer_07",
+  "⭐ Ball": "⭐ Points",
+  "Parolda raqam yo'q": "The password has no digits",
+  "{l} ta harf, {s} ta belgi (!@#…)": "{l} letters, {s} symbols (!@#…)",
+  "Sehrli o'q: bitta belgi ochildi ✨": "Magic arrow: one character revealed ✨",
+  "⏳ Tekshirilmoqda…": "⏳ Checking…",
+  "✅ «{v}» bo'sh!": "✅ «{v}» is free!",
+  "❌ «{v}» band. Boshqasini tanlang:": "❌ «{v}» is taken. Choose another one:",
+  "Sizda hali qal'a yo'q. Qal'a qursangiz, boshqalar unga hujum qiladi. Qal'angiz omon qolsa — 🛡 ball olasiz!": "You don't have a castle yet. Build one and others will attack it. If your castle survives — you get 🛡 points!",
+  "🏰 Qal'a qurish": "🏰 Build a castle",
+  "🔑 Parol: <b>{n}</b> ta belgi": "🔑 Password: <b>{n}</b> characters",
+  "🏹 hujum": "🏹 attacks",
+  "🛡 omon qoldi": "🛡 survived",
+  "💥 quladi": "💥 fell",
+  "🔁 Parolni almashtirish (yangi qal'a)": "🔁 Change password (new castle)",
+  "⏳ Yuklanmoqda…": "⏳ Loading…",
+  "Hali hech kim ball olmagan. Birinchi bo'ling! 🚀": "Nobody has scored yet. Be the first! 🚀",
+  "Sizning o'rningiz: <b>#{r}</b> · {s} ball": "Your place: <b>#{r}</b> · {s} points",
+  "Siz hali reytingda yo'qsiz — qal'a buzing yoki qal'angizni himoya qiling!": "You're not on the leaderboard yet — break a castle or defend yours!",
+  "hozirgina": "just now",
+  "{n} daqiqa oldin": "{n} min ago",
+  "{n} soat oldin": "{n} h ago",
+  "{n} kun oldin": "{n} days ago",
+  "qal'angizga hujum qildi — <b class='ok'>qal'a omon qoldi!</b> +{p} ball": "attacked your castle — <b class='ok'>the castle survived!</b> +{p} points",
+  "qal'angizni <b class='bad'>buzdi</b>. Kuchliroq parol bilan yangi qal'a quring!": "<b class='bad'>broke</b> your castle. Build a new one with a stronger password!",
+  "Hozircha xabar yo'q. Qal'angizga hujum bo'lsa — shu yerda ko'rinadi.": "No messages yet. If someone attacks your castle, you'll see it here.",
+  "Bu kod bilan <b>boshqa telefon yoki kompyuterdan</b> akkauntingizga kira olasiz. Brauzer tozalanib ketsa ham kerak bo'ladi.": "With this code you can log in <b>from another phone or computer</b>. You'll also need it if your browser data is cleared.",
+  "⚠️ Kodni <b>hech kimga bermang</b> — u bilan akkauntingizga kirish mumkin. Yangi kod yaratsangiz, eskisi ishlamay qoladi.": "⚠️ <b>Never give this code to anyone</b> — it lets them into your account. If you create a new code, the old one stops working.",
+  "🔁 Yangi kod yaratish": "🔁 Create a new code",
+  "🔑 Kod yaratish": "🔑 Create a code",
+  "Yangi kod yaratilsa, eski kod ishlamay qoladi. Davom etasizmi?": "If you create a new code, the old one will stop working. Continue?",
+  "📸 Skrinshot qiling yoki daftaringizga yozib qo'ying. Username:": "📸 Take a screenshot or write it in your notebook. Username:",
+  "📋 Nusxa olish": "📋 Copy",
+  "✅ Nusxa olindi": "✅ Copied",
+  "Hozircha boshqa qal'alar yo'q.<br>Do'stlaringizni chaqiring! 📣": "No other castles yet.<br>Invite your friends! 📣",
+  "✅ Buzdingiz": "✅ Broken",
+  "🛡 Omon qoldi": "🛡 Survived",
+  "▶ Davom": "▶ Continue",
+  "⚔️ Hujum": "⚔️ Attack",
+  "{n} belgi": "{n} chars",
+  "ℹ️ Faqat A–Z, 0–9 va ! @ # $ % & * ? _ - . ishlatiladi": "ℹ️ Only A–Z, 0–9 and ! @ # $ % & * ? _ - . are allowed",
+  "💪 Kuchli": "💪 Strong",
+  "🙂 O'rtacha": "🙂 Medium",
+  "😟 Zaif": "😟 Weak",
+  "Havola nusxalandi — do'stingizga yuboring 📋": "Link copied — send it to a friend 📋",
+  "Nusxa oling:": "Copy this:",
+  "Mening qal'amni buzib ko'r! 🏰🏹 Username'im: {u}. Parol {n} ta belgi — uddalaysanmi?": "Try to break my castle! 🏰🏹 My username: {u}. The password has {n} characters — can you do it?",
+  "Parol qal'asi — kamon bilan parol topish o'yini! 🏰🏹 Qal'angni qur, boshqalarnikini buz:": "Password Castle — a bow-and-arrow password guessing game! 🏰🏹 Build your castle, break the others:",
+  "🎯 Mashq · {l}-daraja: {c}": "🎯 Practice · level {l}: {c}",
+  "Parol {n} ta belgi. Belgi tanlang 👇": "The password has {n} characters. Choose a character 👇",
+  "{o} qal'asi": "{o}'s castle",
+  "⚔️ Hujum: {o} qal'asi": "⚔️ Attack: {o}'s castle",
+  "Davom etamiz! {n} ta jon qoldi": "Let's go on! {n} lives left",
+  "Parol {n} ta belgi. Omad! 🍀": "The password has {n} characters. Good luck! 🍀",
+  "Avval pastdan belgi tanlang 👇": "First choose a character below 👇",
+  "Kuchliroq torting! 💪": "Pull harder! 💪",
+  "Avval belgi tanlang 👇": "First choose a character 👇",
+  "Menyuga qaytasizmi? Hujum saqlanadi — keyin «Davom» bilan qaytasiz.": "Back to the menu? Your attack is saved — come back later with «Continue».",
+  "Mashqni tugatib, chiqasizmi?": "Finish practice and leave?",
+  "🛡 To'sildi!": "🛡 Blocked!",
+  "Tegmadi": "Missed",
+  "🎯 +50 AYNAN!": "🎯 +50 BULLSEYE!",
+  "📶 qayta oting": "📶 shoot again",
+  "🔥 Olovli o'q ×3!": "🔥 Fire arrow ×3!",
+  "«{c}» yo'q ❌": "No «{c}» ❌",
+  "💡 Maslahat {n}/3: {t}": "💡 Hint {n}/3: {t}",
+  "+ball oldi": "+got points",
+  "{o} qal'asi quladi!": "{o}'s castle has fallen!",
+  "Qal'a quladi!": "The castle has fallen!",
+  "Qal'a omon qoldi": "The castle survived",
+  "Parol buzildi:": "Password broken:",
+  ". Parol mana bu edi:": ". The password was:",
+  "⚔️ Boshqa qal'a": "⚔️ Another castle",
+  "{n}-darajaga ▶": "To level {n} ▶",
+  "Boshidan ▶": "Start over ▶",
+  "Men {o} qal'asini {n} ta jon bilan buzdim! 🏹💥 Parol: {p}. Sen ham urinib ko'r:": "I broke {o}'s castle with {n} lives left! 🏹💥 Password: {p}. You try too:",
+  "{o} qal'asi juda mustahkam ekan 🛡 Sen buza olasanmi?": "{o}'s castle is really strong 🛡 Can you break it?",
+  "Parol qal'asi'da {l}-darajaga yetdim, {s} ball! 🏰🏹 Sen-chi?": "I reached level {l} in Password Castle with {s} points! 🏰🏹 What about you?",
+  "Uchib ketdi 💨": "Flew away 💨",
+  "🎯 Mashq": "🎯 Practice",
+  "👇 Belgi tanlang, keyin ekranni tortib oting": "👇 Choose a character, then pull back on the screen",
+  "1️⃣ Pastdan istalgan belgini tanlang 👇": "1️⃣ Choose any character below 👇",
+  "2️⃣ Ekranni bosing, orqaga torting va qo'yib yuboring 🏹": "2️⃣ Press the screen, pull back and let go 🏹",
+  "Parol <b>qal'asi</b>": "Password <b>Castle</b>",
+  "Qal'angni qur — boshqalarnikini buz!": "Build your castle — break the others!",
+  "🏰 O'z qal'ang": "🏰 Your own castle",
+  "⚔️ Boshqalarga hujum": "⚔️ Attack others",
+  "🛡 Qalqon": "🛡 Shield",
+  "🌬 Shamol": "🌬 Wind",
+  "🎈 Bonuslar": "🎈 Bonuses",
+  "Username tanlang": "Choose a username",
+  "O'yinga kirish ▶": "Enter the game ▶",
+  "Username shu qurilmada eslab qolinadi. Parol kerak emas.": "Your username is remembered on this device. No password needed.",
+  "🔑 Avval o'ynaganmisiz? Tiklash kodi bilan kirish": "🔑 Played before? Log in with a recovery code",
+  "🔑 Tiklash kodi bilan kirish": "🔑 Log in with a recovery code",
+  "Kirish ▶": "Log in ▶",
+  "← Yangi username bilan kirish": "← Log in with a new username",
+  "📴 Onlayn o'yin faqat saytda ishlaydi": "📴 The online game works only on the website",
+  "Bu fayl kompyuterdan ochilgan. Boshqa o'yinchilar bilan o'ynash uchun o'yinni sayt orqali oching (…/qala). Hozircha kompyuter bilan mashq qilishingiz mumkin.": "This file was opened from a computer. To play with other players, open the game on the website (…/qala). For now you can practise against the computer.",
+  "🎯 Mashq (kompyuter qal'alari)": "🎯 Practice (computer castles)",
+  "1️⃣ Pastdan <b>belgi tanlang</b> (A–Z, 0–9, !@#…)<br> 2️⃣ Ekranni bosib <b>orqaga torting</b> va qo'yib yuboring 🏹<br> 3️⃣ Qal'aga tegsa — belgi tekshiriladi. Xato = −1 ❤️": "1️⃣ <b>Choose a character</b> below (A–Z, 0–9, !@#…)<br> 2️⃣ Press the screen, <b>pull back</b> and let go 🏹<br> 3️⃣ When the arrow hits the castle, the character is checked. Mistake = −1 ❤️",
+  "🏆 Reyting": "🏆 Leaderboard",
+  "🔔 Xabarlar": "🔔 Messages",
+  "🔑 Tiklash kodi": "🔑 Recovery code",
+  "📣 Do'stni chaqirish": "📣 Invite a friend",
+  "🔑 <b>Tiklash kodini oling!</b> Brauzer tozalansa yoki boshqa telefondan kirsangiz — shu kod kerak bo'ladi.": "🔑 <b>Get your recovery code!</b> You'll need it if your browser data is cleared or you log in from another phone.",
+  "Olish": "Get",
+  "🏰 Mening qal'am": "🏰 My castle",
+  "⚔️ Hujum qilish": "⚔️ Attack",
+  "← Orqaga": "← Back",
+  "⚠️ <b>Faqat o'yin uchun parol o'ylab toping!</b><br>Telegram, Gmail, Instagram yoki boshqa haqiqiy parolingizni <b>HECH QACHON</b> yozmang. Boshqa o'yinchilar bu parolni topishga harakat qiladi.": "⚠️ <b>Make up a password just for this game!</b><br><b>NEVER</b> type your real Telegram, Gmail, Instagram or any other password. Other players will try to guess this password.",
+  "Qal'a paroli (8–16 belgi)": "Castle password (8–16 characters)",
+  "8–16 ta belgi": "8–16 characters",
+  "Kamida 6 xil belgi (takrorlanmasin)": "At least 6 different characters (no repeats)",
+  "Raqam bor (0–9) — tavsiya": "Has a digit (0–9) — recommended",
+  "Belgi bor (! @ # $ …) — tavsiya": "Has a symbol (! @ # $ …) — recommended",
+  "Ichida username'ingiz yo'q": "Doesn't contain your username",
+  "🏰 Qal'ani qurish": "🏰 Build the castle",
+  "💡 Bu o'yinda eng qiyin parol — <b>xilma-xil</b> belgilardan iborat bo'lgani. «QALAQALA1» oson, «Q7#W2$ZX9!» qiyin. Parolni eslab qolishingiz shart emas.": "💡 In this game the hardest password is one made of <b>different</b> characters. «QALAQALA1» is easy, «Q7#W2$ZX9!» is hard. You don't need to remember the password.",
+  "Telefonni yotqizing": "Turn your phone sideways",
+  "O'yin gorizontal ekranda qulayroq": "The game is easier on a horizontal screen",
+  "Baribir davom etish": "Continue anyway",
+  "📤 Natijani ulashish": "📤 Share the result",
+  "☰ Menyu": "☰ Menu",
+  "3–15 belgi: faqat harf, raqam va _": "3–15 characters: only letters, digits and _",
+  "Bu username band": "This username is taken",
+  "Juda tez! Biroz kuting": "Too fast! Please wait a moment",
+  "Parol juda qisqa (kamida 8)": "Password is too short (at least 8)",
+  "Parol juda uzun (ko'pi bilan 16)": "Password is too long (at most 16)",
+  "Faqat A–Z, 0–9 va ! @ # $ % & * ? _ - .": "Only A–Z, 0–9 and ! @ # $ % & * ? _ - .",
+  "Kamida 6 xil belgi kerak": "At least 6 different characters are needed",
+  "Parolda username'ingiz bo'lmasin": "The password must not contain your username",
+  "Bu qal'a endi yo'q": "This castle no longer exists",
+  "O'z qal'angizga hujum qilolmaysiz": "You can't attack your own castle",
+  "Qal'a egasi parolni almashtirdi — hujum bekor": "The castle owner changed the password — attack cancelled",
+  "Hujum tugagan": "The attack is over",
+  "Bu bonus limiti tugadi": "This bonus limit is used up",
+  "Username yoki kod noto'g'ri": "Wrong username or code",
+  "Bu belgi otilgan": "This character was already shot",
+  "Serverda xato": "Server error",
+  "Qaytadan kiring": "Please log in again",
+  "Internet yo'q — qayta urinib ko'ring": "No internet — try again",
+  "Xato": "Mistake",
+  "+1 jon": "+1 life",
+  "Lupa: bitta belgi ochildi": "Magnifier: one character revealed",
+  "+15 soniya": "+15 seconds",
+  "+40 ball": "+40 points",
+  "Olovli o'q: keyingi to'g'ri zarba ×3": "Fire arrow: next correct hit ×3",
+  "Oltin qal'a": "Golden Castle",
+  "Burgut uyasi": "Eagle's Nest",
+  "Samarqand darvozasi": "Samarkand Gate",
+  "Toshkent minorasi": "Tashkent Tower",
+  "Kamon ustasi": "Master Archer",
+  "Tog' cho'qqisi": "Mountain Peak",
+  "Sher yuragi": "Lionheart",
+  "Yulduz qo'rg'oni": "Star Fortress",
+  "Daryo bo'yi": "Riverside",
+  "Shamol minorasi": "Wind Tower",
+  "Kumush darvoza": "Silver Gate",
+  "Temur qal'asi": "Temur's Castle",
+  "Ko'k gumbaz": "Blue Dome",
+  "Lochin qo'rg'oni": "Falcon Fortress",
+  "Umumiy": "Overall",
+  "⚔️ Hujumchilar": "⚔️ Attackers",
+  "🛡 Himoyachilar": "🛡 Defenders",
+  "Jonlar tugadi": "Out of lives",
+  "Vaqt tugadi": "Time's up",
+  "❤️ Qolgan jonlar": "❤️ Lives left",
+  "⚔️ Hujum balli": "⚔️ Attack points",
+  "⭐ O'yin balli": "⭐ Game points",
+  "⏱ Qolgan vaqt": "⏱ Time left",
+  "⭐ Jami ball": "⭐ Total points",
+  "🏆 Rekord": "🏆 Record",
+  "🎯 Aniqlik": "🎯 Accuracy",
+  "🛡 Qal'a egasi": "🛡 Castle owner",
+  "📈 Daraja": "📈 Level"
+};
 const MISS = new Set();
 function L(s, v){
   let r = s;
-  if (LANG === "ru"){ if (RU[s] != null) r = RU[s]; else MISS.add(s); }
+  const D = LANG === "ru" ? RU : LANG === "en" ? EN : null;
+  if (D){ if (D[s] != null) r = D[s]; else MISS.add(s); }
   if (v) for (const k in v) r = r.split("{" + k + "}").join(v[k]);
   return r;
 }
@@ -448,7 +662,7 @@ function applyLang(){
   document.title = L("Parol qal'asi");
   document.querySelectorAll("[data-i18n]").forEach(el => { if (el.dataset.uz == null) el.dataset.uz = el.innerHTML.trim().replace(/\s+/g, " "); el.innerHTML = L(el.dataset.uz); });
   document.querySelectorAll("[data-ph]").forEach(el => { el.placeholder = L(el.dataset.ph); });
-  const lb = document.getElementById("langBtn"); if (lb) lb.textContent = LANG === "ru" ? "🌐 O'zbekcha" : "🌐 Русский";
+  const lb = document.getElementById("langBtn"); if (lb) lb.textContent = { uz: "🌐 Русский", ru: "🌐 English", en: "🌐 O'zbekcha" }[LANG];
 }
 const ONLINE = location.protocol === "http:" || location.protocol === "https:";
 const REASONS = {
@@ -1342,7 +1556,7 @@ requestAnimationFrame(loop);
 /* ================= Boshlash ================= */
 applyLang();
 $("langBtn").onclick = () => {
-  LANG = LANG === "ru" ? "uz" : "ru"; store.set("pq_lang", LANG); applyLang();
+  LANG = LANGS[(LANGS.indexOf(LANG) + 1) % LANGS.length]; store.set("pq_lang", LANG); applyLang();
   if (!$("menu").hidden) openMenu();
   else if (!$("login").hidden && uname.value.trim()) checkName();
 };

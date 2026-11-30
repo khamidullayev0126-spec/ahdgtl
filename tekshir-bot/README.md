@@ -105,13 +105,15 @@ AI faqat shaxsiy chatda va `/tekshir` da ishlaydi, faqat xavfni **oshiradi** (fi
 - iPhone: «Bosh ekranga qo'shish» yo'riqnomasi, skrinshot (Live Text) va QR (Kamera) bo'yicha ko'rsatma, 180×180 ikonka.
 - iPhone ko'rinishidagi sinov: `node tests/e2e/pwa.js` (Playwright).
 Bot serveri bosh sahifada (`/`) **Tekshir ilovasini** ham beradi — `app/` papkasi. Server pullik va doim uyg'oq, shuning uchun ilova darhol ochiladi.
-- **Ekranlar:** Himoya (qalqon, statistika) · Tekshirish · Tarix · Maslahat (70 ta) · Haqida (o'zbek/rus tili).
+- **Ekranlar:** Himoya (qalqon, statistika) · Tekshirish · Tarix · Maslahat (70 ta) · Haqida (o'zbek/rus/ingliz tili).
 - **Ulashish → Tekshir:** ilova telefonga o'rnatilgach, boshqa ilovadagi xabarni «Ulashish» orqali to'g'ridan-to'g'ri tekshirish (`/share`).
 - **APK fayl:** fayl serverga yuklanmaydi — telefon SHA-256 ni hisoblab, faqat nom va hash'ni yuboradi.
 - **Tarix** faqat telefonda (localStorage), raqamlar yashirilgan.
 - API: `POST /api/check` — o'z manzilidan va `APP_ORIGINS` dagi saytlardan (standart: ah-digital.uz). Bitta IP'dan daqiqasiga 10 ta.
 - Google Play uchun: Render → Environment → `ANDROID_PACKAGE`, `ANDROID_SHA256` → `/.well-known/assetlinks.json`.
 - `app/maslahatlar.js` — saytdagi `app-maslahatlar.js` nusxasi (test ikkalasi bir xilligini tekshiradi).
+- **Ingliz tili (2026-11-30):** «Haqida» → Til → English yoki `/?lang=en` havolasi. Ilova matnlari (`T.en`), yordam (`yordam.js` → `en`, `whyEn`), 70 ta maslahat (`TIPS_EN`) va tekshiruv natijalari (`locales/en.json` — faqat natija matnlari). Bot menyulari esa 3 tilda qoladi (`LANGS`), inglizcha — faqat veb-ilova uchun (`WEB_LANGS`). Testlar: `tests/web-en.test.js`.
+- **Ulashish rasmi (og):** `app/og.png`, `app/og-en.png`, `qala/og.png`, `qala/og-en.png` (1200×630). Havola `?lang=en` bilan bo'lsa, server sahifadagi `<!--og:en … /og:en-->` blokini qo'yadi — Telegram va Instagram inglizcha sarlavha va rasmni ko'rsatadi. Rasmlar manbasi: `kontent/rasmlar/tekshir-thumbnail/`, `kontent/rasmlar/parol-qalasi-thumbnail/`.
 
 ## Istalgan chatda tekshirish (inline rejim)
 

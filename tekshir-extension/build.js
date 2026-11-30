@@ -47,7 +47,7 @@ function build() {
   for (const [key, src] of Object.entries(STUBS)) parts.push(`M[${JSON.stringify(key)}] = function (module) { ${src} };`);
   for (const j of JSONS) parts.push(`M[${JSON.stringify(j)}] = function (module) { module.exports = ${fs.readFileSync(path.join(BOT, j), "utf8").trim()}; };`);
   const locales = {};
-  for (const l of ["uz-latn", "uz-cyrl", "ru"]) {
+  for (const l of ["uz-latn", "uz-cyrl", "ru", "en"]) {   // en — faqat natija matnlari (veb-ilova)
     const all = JSON.parse(fs.readFileSync(path.join(BOT, "locales", l + ".json"), "utf8"));
     locales[l] = Object.fromEntries(Object.entries(all).filter(([k]) => KEY_RE.test(k)));
   }

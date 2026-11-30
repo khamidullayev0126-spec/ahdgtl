@@ -8,7 +8,7 @@ const { combine, combineAll, levelOf } = require("src/scoring");
 const RULES = require("data/url-rules.json");
 const LOCALES = require("locales");
 
-const LANGS = ["uz-latn", "uz-cyrl", "ru"];
+const LANGS = ["uz-latn", "uz-cyrl", "ru", "en"];
 
 function hostOf(u) {
   try { return new URL(u).hostname.toLowerCase().replace(/^www\./, "").replace(/\.$/, ""); } catch { return ""; }
