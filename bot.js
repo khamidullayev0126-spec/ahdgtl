@@ -57,6 +57,28 @@ function createBot({ token, ownerChatId, publicUrl, services, readOrders, writeO
     if (!data.ok) console.error("Telegram sendDocument xatosi:", data.description);
     return data;
   };
+  // Telegram'dagi rasmni xotiraga yuklab olish (AI ko'rishi uchun). 5 MB dan katta bo'lsa — null.
+  const IMG_TYPES = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif" };
+  async function downloadImage(fileId) {
+    try {
+      const f = await api("getFile", { file_id: fileId });
+      if (!f.ok || (f.result.file_size || 0) > 5 * 1024 * 1024) return null;
+      const ext = String(f.result.file_path || "").split(".").pop().toLowerCase();
+      const type = IMG_TYPES[ext] || "image/jpeg";
+      const res = await fetch(`https://api.telegram.org/file/bot${token}/${f.result.file_path}`);
+      if (!res.ok) return null;
+      return { type, data: Buffer.from(await res.arrayBuffer()).toString("base64") };
+    } catch (e) { console.error("Rasmni yuklab bo'lmadi:", e.message); return null; }
+  }
+  // Xabardagi rasm (oddiy rasm yoki rasm-fayl) — file_id, aks holda null
+  function imageId(m) {
+    if (m.photo && m.photo.length) { const ok = m.photo.filter(p => !p.file_size || p.file_size <= 5 * 1024 * 1024); return (ok.length ? ok : m.photo).pop().file_id; }
+    if (m.document && /^image\/(jpeg|png|webp|gif)$/.test(m.document.mime_type || "") && (m.document.file_size || 0) <= 5 * 1024 * 1024) return m.document.file_id;
+    return null;
+  }
+  const mediaLabel = m => m.photo ? "🖼 rasm" : m.video ? "🎬 video" : m.video_note ? "⏺ dumaloq video" : m.voice ? "🎙 ovozli xabar"
+    : m.audio ? "🎵 audio" : m.animation ? "🎞 GIF" : m.sticker ? "😀 stiker" : m.document ? "📎 fayl" : null;
+
   // Egasiga zaxira faylini yuborish
   async function sendBackup(reason = "") {
     if (!ownerChatId) return { ok: false };
@@ -112,10 +134,16 @@ Qoidalar:
 Xizmatlar:
 ${priceList}`;
 
-  async function askClaude(chatId, text) {
+  // image: { data (base64), type } — mijoz yuborgan rasm. Rasm faqat shu so'rovga qo'shiladi, tarixda esa «[rasm]» belgisi qoladi
+  // (har keyingi javobda rasmni qayta yuborib, pul sarflamaslik uchun).
+  async function askClaude(chatId, text, image) {
     let history = chats.get(chatId) || [];
     if (history.length >= MAX_TURNS * 2) history = [];       // tarixni qirqmaymiz — yangi suhbat boshlaymiz
-    history.push({ role: "user", content: text });
+    history.push({ role: "user", content: image ? `[mijoz rasm yubordi] ${text}`.trim() : text });
+    const messages = image ? [...history.slice(0, -1), { role: "user", content: [
+      { type: "image", source: { type: "base64", media_type: image.type, data: image.data } },
+      { type: "text", text: text || "Mijoz shu rasmni yubordi. Rasmda nima borligini qisqa ayt va AHdigital qanday yordam bera olishini taklif qil." }
+    ] }] : history;
     try {
       const response = await claude.beta.messages.create({
         model: "claude-sonnet-5-5",                           // mijozlar bilan bot suhbati: tez va Opus'dan 2 baravar arzon
@@ -124,7 +152,7 @@ ${priceList}`;
         betas: ["server-side-fallback-2026-07-01"],
         fallbacks: "default",                                 // rad etilsa, boshqa model javob beradi
         system: SYSTEM,
-        messages: history
+        messages
       });
       aiUsage.record("bot", response);
       if (response.stop_reason === "refusal") {
@@ -275,6 +303,9 @@ ${priceList}`;
               en: "❌ The order was cancelled. If you have questions, write here." },
     notFound: { uz: "Buyurtma topilmadi.", ru: "Заказ не найден.", en: "Order not found." },
     already: { uz: "Javobingiz allaqachon qabul qilingan.", ru: "Ваш ответ уже принят.", en: "Your answer was already received." },
+    mediaOk: { uz: "✅ Qabul qilindi. Abdulhamid ko'rib chiqib, javob beradi.",
+               ru: "✅ Получено. Абдулхамид посмотрит и ответит.",
+               en: "✅ Received. Abdulhamid will take a look and reply." },
     delivered: { uz: "Xabaringiz Abdulhamidga yetkazildi ✅ U tez orada javob beradi.",
                  ru: "Ваше сообщение передано Абдулхамиду ✅ Он скоро ответит.",
                  en: "Your message was passed to Abdulhamid ✅ He'll reply soon." },
@@ -451,8 +482,10 @@ Javob uchun menga yozing, masalan: "${msg.chat.first_name || "unga"}ga yoz: ..."
     }
 
     const msg = update.message;
-    if (!msg || !msg.text) return;
-    const chatId = msg.chat.id, text = msg.text.trim();
+    if (!msg) return;
+    const media = !msg.text && mediaLabel(msg);              // rasm, video, fayl, ovoz, stiker…
+    if (!msg.text && !media) return;
+    const chatId = msg.chat.id, text = (msg.text || msg.caption || "").trim();
     const isOwner = ownerChatId && String(chatId) === String(ownerChatId);
 
     // /til va /ilova — hamma uchun (egasi ham mijoz ko'rinishini sinab ko'ra oladi)
@@ -476,6 +509,15 @@ Javob uchun menga yozing, masalan: "${msg.chat.first_name || "unga"}ga yoz: ..."
     // Egasi mijoz xabariga "reply" qildi — javobni mijozga yuboramiz
     if (isOwner) {
       const target = msg.reply_to_message && forwards.get(msg.reply_to_message.message_id);
+      if (media) {
+        if (target) {
+          const r = await api("copyMessage", { chat_id: target, from_chat_id: chatId, message_id: msg.message_id });
+          await send(chatId, r.ok ? `✔ ${media} mijozga yuborildi.` : "⚠️ Yuborib bo'lmadi: " + (r.description || "xato"));
+        } else {
+          await send(chatId, "ℹ️ Rasm, video yoki fayl mijozga borishi uchun uni mijoz xabariga reply qilib yuboring.");
+        }
+        return;
+      }
       if (target && (text === "/blok" || text === "/block")) {
         setBlocked(target, { who: whoOf.get(target) || "?", at: new Date().toISOString() });
         await send(chatId, `🚫 Bloklandi: ${whoOf.get(target) || target}. Endi uning xabarlari sizga ham, AI'ga ham bormaydi.\nQaytarish: shu xabarga reply qilib /blokdan`);
@@ -509,7 +551,7 @@ Javob uchun menga yozing, masalan: "${msg.chat.first_name || "unga"}ga yoz: ..."
     if (blocked()[chatId]) return;
 
     // /start <kod> — mijoz saytdagi tugmani bosdi
-    if (text.startsWith("/start")) {
+    if (!media && text.startsWith("/start")) {
       const code = text.split(" ")[1];
       const order = code && findOrder(code);
       if (order) {
@@ -530,15 +572,27 @@ Javob uchun menga yozing, masalan: "${msg.chat.first_name || "unga"}ga yoz: ..."
     whoOf.set(chatId, who);
     const nf = bump("fwd", chatId);
     if (ownerChatId && nf <= FWD_DAILY_PER_CHAT) {
-      const fwd = await send(ownerChatId, `💬 ${who}:\n${text}\n\n↩️ Javob berish uchun shu xabarga reply qiling.\n🚫 Bloklash: reply qilib /blok yoki /blok_${chatId}`);
+      if (media) {
+        const cp = await api("copyMessage", { chat_id: ownerChatId, from_chat_id: chatId, message_id: msg.message_id });
+        if (cp.ok) forwards.set(cp.result.message_id, chatId, who);
+      }
+      const body = media ? `[${media}]${text ? " " + text : ""}` : text;
+      const fwd = await send(ownerChatId, `💬 ${who}:\n${body}\n\n↩️ Javob berish uchun shu xabarga reply qiling.\n🚫 Bloklash: reply qilib /blok yoki /blok_${chatId}`);
       if (fwd.ok) forwards.set(fwd.result.message_id, chatId, who);
     } else if (ownerChatId && nf === FWD_DAILY_PER_CHAT + 1) {
       const fwd = await send(ownerChatId, `⚠️ ${who} bugun ${FWD_DAILY_PER_CHAT} tadan ko'p xabar yozdi — qolganlarini ertagacha sizga yubormayman.\n🚫 Bloklash: shu xabarga reply qilib /blok`);
       if (fwd.ok) forwards.set(fwd.result.message_id, chatId, who);
     }
-    if (claude && bump("ai", chatId) <= AI_DAILY_PER_CHAT) {
+    const imgId = media && imageId(msg);
+    if (media && !imgId) {                                     // video, ovoz, fayl… — AI ishlatilmaydi
+      await send(chatId, T.mediaOk[chatLang(chatId, msg.from)]);
+    } else if (claude && bump("ai", chatId) <= AI_DAILY_PER_CHAT) {
       await api("sendChatAction", { chat_id: chatId, action: "typing" });
-      await send(chatId, await askClaude(chatId, text));
+      const image = imgId ? await downloadImage(imgId) : null;
+      if (imgId && !image) await send(chatId, T.mediaOk[chatLang(chatId, msg.from)]);
+      else await send(chatId, await askClaude(chatId, text, image));
+    } else if (media) {
+      await send(chatId, T.mediaOk[chatLang(chatId, msg.from)]);
     } else {
       await send(chatId, T.delivered[chatLang(chatId, msg.from)]);
     }
