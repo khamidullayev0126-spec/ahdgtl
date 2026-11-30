@@ -60,4 +60,11 @@ test("maxfiylik sahifasi: o'zbek, rus va ingliz bo'limlari", () => {
   assert.match(html, /Privacy Policy/);
   const en = html.slice(html.indexOf('<h1 id="en">'));
   for (const n of ["1. What is sent", "1a. Tekshir Android app", "2. What is stored on the server", "8. Contact"]) assert.ok(en.includes(n), n);
+  // uch til to'liq: bo'limlar (h2) va bandlar (li) soni bir xil
+  const part = id => { const a = html.indexOf(`<h1 id="${id}">`), e = html.indexOf("<h1 id=", a + 5); return html.slice(a, e > 0 ? e : html.length); };
+  const count = (seg, re) => (seg.match(re) || []).length;
+  for (const id of ["ru", "en"]) {
+    assert.equal(count(part(id), /<h2>/g), count(part("uz"), /<h2>/g), id + " h2");
+    assert.equal(count(part(id), /<li>/g), count(part("uz"), /<li>/g), id + " li");
+  }
 });

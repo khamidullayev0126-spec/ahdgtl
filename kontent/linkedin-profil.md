@@ -29,8 +29,8 @@ Junior Developer & Founder of AHdigital | Building Tekshir — an anti-scam Tele
 I'm a young developer from Tashkent who builds real products, not just homework.
 
 🛡 Tekshir — my main project. Scammers in Uzbekistan reach people every day through SMS and Telegram, and the people who lose money are often our parents and grandparents. Tekshir checks suspicious messages, links and APK files and explains why something is dangerous — in Uzbek and Russian.
-• Telegram bot — live 24/7; 20+ users since launch
-• In its last 7 days it checked 25 real messages and caught 8 scams (fake betting APKs, disguised links)
+• Telegram bot — live 24/7; checks messages, links, APK files, screenshots and QR codes
+• So far: 87 checks, 14 threats found — mostly fake betting and casino APKs (bot stats, 30 Nov 2026)
 • Native Android app (Kotlin, Jetpack Compose) with on-device checks and a "family alert": if a scam reaches your grandmother's phone, YOU get a message on Telegram
 • 15 testers waiting for the Google Play closed test
 
@@ -57,9 +57,12 @@ Small digital studio: websites, short-form video and AI tools for local business
 • Telegram bot (Node.js, grammY, SQLite) that checks messages, links and files; live 24/7
 • Android app in Kotlin/Jetpack Compose: notification guard, APK scanner, call check, family alerts
 • Privacy by design: message text never leaves the phone; numbers stored only as hashes
-• 141 automated tests; daily safety tips with no repeats
+• 200+ automated tests; web app in Uzbek, Russian and English; daily safety tips with no repeats
 ```
-*(Techstars Startup Weekend Tashkent, 24-noyabrdan KEYIN qo'shing: "Participant — Techstars Startup Weekend Tashkent, Nov 2026" va nima natija bo'lganini rost yozing.)*
+**Participant — Techstars Startup Week Uzbekistan** · Nov 2026
+```
+Attended 3 days (Corporate Day, Founder Day, Creative Economy Day); prepared a pitch for Tekshir.
+```
 
 ## 6. Education (Ta'lim)
 **CoddyCamp** — Programming (Junior group) · [boshlagan yilingiz] – Present
@@ -69,7 +72,7 @@ Scratch, PictoBlox, AI, Figma, HTML, CSS, Bootstrap → now JavaScript and Kotli
 
 ## 7. Projects (Loyihalar) — "Add profile section → Projects"
 1. **Tekshir** — anti-scam bot & Android app · link: `https://t.me/tekshirbot_bot`
-2. **Parol qal'asi** — multiplayer browser game that teaches strong passwords (bow & arrow, leaderboard, UZ/RU) · `https://tekshir.ah-digital.uz/qala`
+2. **Parol qal'asi** — multiplayer browser game that teaches strong passwords (bow & arrow, leaderboard, UZ/RU/EN) · `https://tekshir.ah-digital.uz/qala`
 3. **chat-handoff** — free Claude skill that moves long AI chats to a new chat without losing context
 4. **ah-digital.uz** — studio website
 

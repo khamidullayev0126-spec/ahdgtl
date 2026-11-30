@@ -87,7 +87,7 @@ function hintText(n, pw) {
   if (n === 2) return `${cnt(LETTERS)} ta harf, ${cnt(SYMBOLS)} ta belgi (!@#…)`;
   return "Sehrli o'q: bitta belgi ochildi ✨";
 }
-// Maslahat raqamlari — brauzer o'zi tanlangan tilda (uz/ru) matn yasaydi
+// Maslahat raqamlari — brauzer o'zi tanlangan tilda (uz/ru/en) matn yasaydi
 function hintData(n, pw) {
   const cnt = set => [...pw].filter(c => set.includes(c)).length;
   if (n === 1) return { digits: cnt(DIGITS) };
