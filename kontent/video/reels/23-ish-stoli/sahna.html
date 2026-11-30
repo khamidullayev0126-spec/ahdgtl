@@ -1,0 +1,144 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Reels 23 — «Ish stolim ilovalarga to'la edi». Haqiqiy oldin/keyin skrinshotlari (shaxsiy papka nomi xiralashtirilgan). Vaqtlar: plan/beats.json. -->
+<style>
+@font-face{font-family:Figtree;font-weight:600;src:url(/f/Figtree-600.ttf)}
+@font-face{font-family:Figtree;font-weight:800;src:url(/f/Figtree-800.ttf)}
+@font-face{font-family:Mono;src:url(/f/JetBrainsMono-Regular.ttf)}
+@font-face{font-family:Capra;src:url(/f/Caprasimo.ttf)}
+*{margin:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#f5ead8;font-family:Figtree,"Noto Color Emoji",sans-serif;color:#201e1d}
+#bg{position:absolute;inset:0;background-image:radial-gradient(circle at 92% 8%,#ffc6a5 0 230px,transparent 231px),radial-gradient(circle at 6% 92%,#ccdbb2 0 260px,transparent 261px),
+  linear-gradient(rgba(32,30,29,.05) 2px,transparent 2px),linear-gradient(90deg,rgba(32,30,29,.05) 2px,transparent 2px);background-size:auto,auto,60px 60px,60px 60px}
+.p{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);opacity:0}
+#head{position:absolute;left:60px;right:60px;top:140px;text-align:center;font:400 86px/1.05 Capra;opacity:0}
+#head em{font-style:normal;color:#c67139}
+.chip{position:absolute;left:50%;top:150px;transform:translateX(-50%);font:800 40px Figtree;background:#201e1d;color:#f5ead8;padding:14px 34px;border-radius:999px;opacity:0;white-space:nowrap}
+/* Noutbuk ekrani (skrinshot) */
+.mac{width:980px;border:16px solid #201e1d;border-radius:30px;box-shadow:14px 16px 0 #c67139;overflow:hidden;background:#201e1d;position:relative}
+.mac .scr{position:relative;width:948px;height:617px;overflow:hidden}
+.mac img{position:absolute;left:0;top:0;width:948px;height:617px}
+.mac .after{clip-path:inset(0 0 0 var(--w,100%))}
+.mac .line{position:absolute;top:0;bottom:0;width:8px;background:#ffd84d;left:var(--w,100%);margin-left:-4px;box-shadow:0 0 18px rgba(0,0,0,.4)}
+.lbl{position:absolute;top:18px;font:800 34px Figtree;padding:8px 20px;border-radius:999px;background:rgba(32,30,29,.85);color:#f5ead8}
+.badge{position:absolute;left:50%;top:calc(46% + 380px);transform:translateX(-50%) rotate(-3deg) scale(var(--s,0));font:400 70px Capra;background:#e5484d;color:#fff;padding:14px 40px;border-radius:24px;border:6px solid #201e1d;white-space:nowrap}
+.badge.ok{background:#56633f}
+/* Ilova yoki yorliq */
+.vs{display:flex;gap:40px;align-items:stretch}
+.vs .c{width:440px;background:#fffaf2;border:6px solid #201e1d;border-radius:34px;box-shadow:12px 14px 0 #201e1d;padding:36px 30px;text-align:center}
+.vs .ic{font-size:120px}
+.vs b{display:block;font:400 54px Capra;margin-top:10px}
+.vs span{display:block;font:600 34px/1.35 Figtree;color:#4a3f38;margin-top:10px}
+.vs .k{display:inline-block;margin-top:16px;font:400 30px Mono;background:#201e1d;color:#9ed98a;padding:8px 16px;border-radius:12px}
+.q{position:absolute;left:50%;top:250px;transform:translateX(-50%) scale(var(--s,0));font:400 96px Capra;color:#c67139;white-space:nowrap}
+.warn{position:absolute;left:80px;right:80px;top:calc(46% + 330px);text-align:center;opacity:0}
+.warn span{display:inline-block;font:800 42px Figtree;background:#e5484d;color:#fff;padding:18px 34px;border-radius:24px}
+/* Terminal */
+.term{width:960px;border-radius:34px;background:#201e1d;box-shadow:0 0 0 6px #c67139,14px 16px 0 6px #201e1d;overflow:hidden}
+.term .tb{height:70px;background:#2c2822;display:flex;align-items:center;gap:16px;padding:0 30px;font:600 28px Figtree;color:#a89c88}
+.term .tb i{width:20px;height:20px;border-radius:50%}
+.term pre{font:400 40px/1.7 Mono;color:#f5ead8;padding:34px 40px 46px;white-space:pre-wrap;min-height:620px}
+.ok{color:#9ed98a}.or{color:#ffc6a5}.dim{color:#8a7f70}
+/* Qoida */
+.rule{width:960px;background:#201e1d;color:#f5ead8;border-radius:40px;padding:56px 54px;box-shadow:14px 16px 0 #c67139}
+.rule h2{font:400 80px/1.08 Capra}
+.rule p{font:600 44px/1.4 Figtree;margin-top:26px;opacity:var(--o,0)}
+.rule .tip{margin-top:34px;font:800 44px Figtree;background:#f5ead8;color:#201e1d;border-radius:24px;padding:24px 30px;opacity:var(--t,0)}
+.rule .tip code{font:400 42px Mono;background:#201e1d;color:#9ed98a;padding:2px 12px;border-radius:10px}
+.end{width:940px;text-align:center;background:#fffaf2;border:6px solid #201e1d;border-radius:44px;box-shadow:14px 16px 0 #201e1d;padding:60px 40px}
+.end .qq{font:400 100px/1.04 Capra}.end .qq em{font-style:normal;color:#c67139}
+.end .h{margin-top:36px;display:inline-block;background:#201e1d;color:#f5ead8;font:800 50px Figtree;padding:22px 48px;border-radius:999px}
+.end .n{margin-top:30px;font:800 36px Figtree;color:#56633f}
+.end .a{margin-top:16px;font:600 32px Figtree;color:#645c50}
+#sub{position:absolute;left:80px;right:80px;top:1580px;text-align:center}
+#sub span{display:inline-block;font:800 50px/1.25 Figtree;color:#f5ead8;background:#201e1d;padding:14px 30px;border-radius:26px;box-shadow:0 10px 30px rgba(32,30,29,.3)}
+</style></head><body>
+<div id="bg"></div>
+<div id="head">Ish stolimda <em>21 ta ilova</em> bor edi 😩</div>
+<div class="chip" id="chip"></div>
+
+<div class="p mac" id="mac"><div class="scr"><img src="ref/oldin.jpg"><img class="after" id="after" src="ref/keyin.jpg"><div class="line" id="line"></div>
+  <div class="lbl" style="left:18px" id="l0">Oldin</div><div class="lbl" style="right:18px;background:#56633f" id="l1">Keyin</div></div></div>
+<div class="badge" id="b21">21 ta ilova 😵</div>
+<div class="badge ok" id="b0">21 → 0 ilova ✨</div>
+
+<div class="p" id="vsP"><div class="vs">
+  <div class="c"><div class="ic">📦</div><b>Ilovaning o'zi</b><span>~1 GB, o'chsa — yo'qoladi</span><div class="k">Kind: Application</div></div>
+  <div class="c"><div class="ic">🔗</div><b>Yorliq</b><span>bir necha KB, shunchaki havola</span><div class="k">Kind: Alias</div></div>
+</div></div>
+<div class="q" id="qm">Qaysi biri? 🤔</div>
+<div class="warn" id="warn"><span>Noto'g'ri o'chirsam — ilova yo'qoladi ❌</span></div>
+
+<div class="p term" id="term"><div class="tb"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>&nbsp; Terminal</div><pre id="tt"></pre></div>
+
+<div class="p rule" id="rule"><h2>⚠️ Bitta qoida</h2><p id="r1">Belgini savatga tashlashdan oldin tekshiring: yorliqmi yoki ilovaning o'zi?</p>
+  <div class="tip" id="r2">Belgini bosing → <code>⌘ + I</code> → «Kind» qatoriga qarang</div></div>
+
+<div class="p end" id="end"><div class="qq">Ish stolingizda nechta <em>ilova</em> bor? 👇</div><div class="h">Izohda yozing</div>
+  <div class="n">Keyingi video: Dock va 10 ta xato oynasi 😅</div><div class="a">@ah.digital_01 · ovoz: AI</div></div>
+<div id="sub"><span></span></div>
+
+<script>
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lin = (t, a, b) => cl((t - a) / (b - a));
+const ease = x => 1 - Math.pow(1 - x, 3);
+const back = x => { const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const $ = id => document.getElementById(id);
+let B = {}; window.setBeats = b => (B = b);
+function panel(el, t, a, b, rot = 0) {
+  const p = ease(lin(t, a, a + .4)) * (1 - ease(lin(t, b - .3, b)));
+  el.style.opacity = p; el.style.transform = `translate(-50%,-50%) translateY(${(1 - p) * 110}px) rotate(${(1 - p) * rot}deg) scale(${.92 + .08 * p})`;
+  return p;
+}
+function typeText(t, t0, lines, cps = 34) {
+  let n = Math.max(0, Math.floor((t - t0) * cps)), out = "";
+  for (const l of lines) { const plain = l.replace(/<[^>]+>/g, ""); if (n <= 0) break;
+    if (n >= plain.length) { out += l + "\n"; n -= plain.length; } else { out += plain.slice(0, n) + "▍"; n = 0; } }
+  return out;
+}
+window.render = function (t) {
+  const S = B.seg;
+  // Sarlavha
+  const hp = ease(lin(t, 0, .25)) * (1 - ease(lin(t, S.m1.t - .4, S.m1.t - .1)));
+  $("head").style.opacity = hp; $("head").style.transform = `scale(${1.12 - .12 * ease(lin(t, 0, .3))})`;
+  // Skrinshot: boshida «oldin», natijada oldin → keyin pardasi
+  const m1 = panel($("mac"), t, -1, S.m1.t - .1);
+  const m2 = t >= S.r.t - .2 ? panel($("mac"), t, S.r.t - .2, S.q1.t - .1) : 0;
+  if (m1 < .01 && m2 < .01) $("mac").style.opacity = 0;
+  const wipe = t < S.r.t ? 100 : 100 - 100 * ease(lin(t, S.r.t + .3, S.r.t + 1.6));
+  $("mac").style.setProperty("--w", wipe.toFixed(1) + "%");
+  $("l0").style.opacity = wipe > 8 ? 1 : 0; $("l1").style.opacity = wipe < 92 ? 1 : 0;
+  $("line").style.opacity = wipe > 0.5 && wipe < 99.5 ? 1 : 0;
+  $("b21").style.setProperty("--s", t < S.m1.t ? back(lin(t, .8, 1.1)) * (1 - lin(t, S.m1.t - .35, S.m1.t - .1)) : 0);
+  $("b0").style.setProperty("--s", t > S.r.t ? back(lin(t, S.r.t + 1.7, S.r.t + 2.0)) * (1 - lin(t, S.q1.t - .35, S.q1.t - .1)) : 0);
+  // Bosqich yorlig'i
+  let c = 0;
+  const chip = (txt, a, b) => { if (t >= a && t < b) { $("chip").textContent = txt; c = ease(lin(t, a, a + .3)) * (1 - ease(lin(t, b - .25, b))); } };
+  chip("Muammo 🤔", S.m1.t, S.s1.t); chip("Claude skripti 🤖", S.s1.t, S.r.t - .2); chip("Natija ✨", S.r.t - .2, S.q1.t); chip("Eng muhimi", S.q1.t, S.cta.t);
+  $("chip").style.opacity = c;
+  // Ilova yoki yorliq
+  panel($("vsP"), t, S.m1.t, S.s1.t);
+  $("qm").style.setProperty("--s", t >= S.m2.t && t < S.s1.t ? back(lin(t, S.m2.t, S.m2.t + .3)) * (1 - lin(t, S.s1.t - .3, S.s1.t)) : 0);
+  const wp = ease(lin(t, S.m3.t, S.m3.t + .3)) * (1 - ease(lin(t, S.s1.t - .3, S.s1.t)));
+  $("warn").style.opacity = wp; $("warn").style.transform = `scale(${.9 + .1 * back(lin(t, S.m3.t, S.m3.t + .3))})`;
+  // Terminal: skript rejasi va «ha»
+  panel($("term"), t, S.s1.t, S.r.t - .2);
+  const ha = S.p.t + 1.6;
+  $("tt").innerHTML = typeText(t, S.s1.t + .2, ["<span class=dim>$</span> bash ish-stoli.sh", "<span class=dim>🔍 21 ta belgi tekshirilyapti…</span>", ""], 40)
+    + (t > S.s3.t ? "📦 Ilovaning o'zi → <span class=ok>Applications</span>\n" : "")
+    + (t > S.s4.t ? "🔗 Yorliq        → <span class=or>Savat 🗑</span>\n" : "")
+    + (t > S.s5.t ? "📁 Papkalar      → <span class=ok>joyida</span>\n" : "")
+    + (t > S.p.t ? "\nDavom etamizmi? «ha»: " + (t > ha ? "<span class=ok>ha</span>" : "▍") : "")
+    + (t > ha + .5 ? "\n<span class=ok>✅ Tamom!</span>" : "");
+  // Qoida
+  panel($("rule"), t, S.q1.t, S.cta.t, 3);
+  $("r1").style.setProperty("--o", ease(lin(t, S.q2.t, S.q2.t + .3)));
+  $("r2").style.setProperty("--t", ease(lin(t, S.q3.t, S.q3.t + .3)));
+  // Oxiri
+  const ep = ease(lin(t, S.cta.t, S.cta.t + .45));
+  $("end").style.opacity = ep; $("end").style.transform = `translate(-50%,-50%) translateY(${(1 - ep) * 80}px) scale(${.9 + .1 * back(lin(t, S.cta.t, S.cta.t + .45))})`;
+  const s = (B.subs || []).filter(x => t >= x.t && t < x.e).pop();
+  const sub = $("sub"); sub.firstChild.textContent = s ? s.text : "";
+  sub.style.opacity = s && t >= S.h2.t && t < S.cta.t ? ease(lin(t, s.t, s.t + .2)) : 0;
+};
+window.ready = Promise.all([document.fonts.ready, ...[...document.images].map(i => i.complete ? 1 : new Promise(r => (i.onload = r)))]).then(() => true);
+</script></body></html>
