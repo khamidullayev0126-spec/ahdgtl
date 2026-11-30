@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Maxfiylik siyosati — Tekshir</title>
+<title>Maxfiylik siyosati · Privacy Policy — Tekshir</title>
 <meta name="theme-color" content="#0a1020">
 <link rel="icon" href="/icon-192.png">
 <style>
@@ -17,8 +17,8 @@
 </head>
 <body>
 <main>
-  <p><a href="/">← Tekshir</a></p>
-  <h1>Maxfiylik siyosati</h1>
+  <p><a href="/">← Tekshir</a> · <a href="#uz">O'zbekcha</a> · <a href="#ru">Русский</a> · <a href="#en">English</a></p>
+  <h1 id="uz">Maxfiylik siyosati</h1>
   <p class="muted">Tekshir ilovasi va @tekshirbot_bot uchun · Oxirgi yangilanish: 2026-yil 25-noyabr</p>
 
   <div class="card"><b>Qisqasi:</b> biz xabaringiz matnini saqlamaymiz, faylingizni yuklab olmaymiz, ro'yxatdan o'tish yo'q. Tekshiruvlar tarixi faqat telefoningizda turadi.</div>
@@ -80,7 +80,7 @@
 
   <hr>
 
-  <h1>Политика конфиденциальности</h1>
+  <h1 id="ru">Политика конфиденциальности</h1>
   <p class="muted">Для приложения Tekshir и @tekshirbot_bot</p>
   <div class="card"><b>Коротко:</b> мы не храним текст ваших сообщений, не загружаем ваши файлы, регистрации нет. История проверок хранится только на вашем телефоне.</div>
   <h2>Что отправляется</h2>
@@ -109,6 +109,67 @@
   <p>показываем рекламу, продаём данные, запрашиваем доступ к контактам, SMS, журналу звонков или геолокации, открываем ссылки и запускаем файлы. Доступ к уведомлениям — только если вы его включили, и только на телефоне.</p>
   <h2>Контакты</h2>
   <p><a href="https://t.me/Abdulkhamid_2905">Telegram: @Abdulkhamid_2905</a> · <a href="https://www.ah-digital.uz">ah-digital.uz</a></p>
+  <hr>
+
+  <h1 id="en">Privacy Policy</h1>
+  <p class="muted">For the Tekshir app and @tekshirbot_bot · Last updated: 30 November 2026</p>
+
+  <div class="card"><b>In short:</b> we don't store the text of your messages, we don't upload your files, and there is no sign-up. Your check history stays only on your phone.</div>
+
+  <h2>1. What is sent</h2>
+  <ul>
+    <li><b>A message or link</b> — when you tap "Check", it is sent to our server to be checked. After the check, <b>the text is not stored</b>.</li>
+    <li><b>In the Tekshir web app</b> (tekshir.ah-digital.uz, iPhone and computer) the message is first checked <b>on the phone itself</b>. Only the <b>links and phone/card numbers</b> in it are sent to the server — not the rest of the message. Ticks and results in the 🆘, ✈️ and 🎓 sections are stored only on the phone.</li>
+    <li><b>A file</b> — the file itself is <b>not sent</b>. The phone sends only the file name, size, type and its SHA-256 "fingerprint" (hash).</li>
+    <li><b>The chosen language</b> — to return the answer in that language.</li>
+  </ul>
+
+  <h2>1a. Tekshir Android app (Google Play)</h2>
+  <p>In the Android app, checks run <b>on the phone itself</b>. The features below work only if you turn them on yourself, and you can turn them off at any time:</p>
+  <ul>
+    <li><b>🔔 Message monitoring</b> ("Notification access" permission) — the text in notifications from SMS, Telegram, WhatsApp and other apps is checked for scam signs <b>on the phone</b>. This text is <b>not sent anywhere</b> and not stored; only if it is dangerous, a shortened version with hidden numbers is saved to the history on the phone.</li>
+    <li><b>📲 App check</b> — the list of apps on your phone and their permissions (reading SMS, "Accessibility" and so on) are reviewed <b>on the phone</b> to find dangerous apps. The list is not sent anywhere.</li>
+    <li><b>📁 APK file</b> — the file contents are read on the phone. Only the file's SHA-256 fingerprint and size are sent to the server (to search the VirusTotal database) — neither the file nor its name is sent.</li>
+    <li><b>🔗 Links</b> — if there is a link in the "Check" window, only the link itself is sent to the server (not the rest of the message).</li>
+    <li><b>📞 Call warnings</b> (Android "spam detection" role) — when a call comes from an unknown Uzbek number, that number is sent to the server to compare it with the reports database. On the server it is compared only as a hash and <b>is not stored</b>. Numbers in your contacts are not checked. Calls are never blocked, and access to the call log is not requested.</li>
+    <li><b>👨‍👩‍👧 Family protection</b> — if you enter the code from the bot, the phone is linked to your relative's Telegram chat. When a threat is detected, your relative receives only the <b>type of threat</b> (message, app, APK or call) and the source name (for example "Telegram") — no message text, numbers or app names are sent. On the server: your relative's Telegram ID, the name you entered (for example "Mom") and a hash of the device key. It is turned off with the "Disconnect" button or /oila_ochir in the bot.</li>
+    <li><b>🩺 Security score</b> — screen lock, update date, USB debugging and other settings are checked only on the phone.</li>
+    <li><b>📸 Screenshots and 🔳 QR codes</b> — the text and QR code in the image you choose are read <b>on the phone</b> (Google ML Kit, without internet). The image is not sent anywhere and not stored; gallery access is not requested — only the image you choose is shared. The QR camera window is opened by Google Play services; Tekshir does not need camera permission. The recognised text goes through the normal check (if it is a link — only the link is sent to the server). The password in a Wi-Fi QR code is not read.</li>
+    <li><b>✈️ Telegram protection and 🎓 practice</b> — your ticks and practice results are stored only on the phone. Tekshir cannot access your Telegram account.</li>
+    <li><b>💻 Browser extension</b> (Chrome, Edge, Yandex) — the <b>address</b> of the open site and the text you check are checked only on your computer using built-in rules. The extension <b>sends nothing to the internet</b> and does not read page contents, passwords or what you type. In Telegram Web and WhatsApp Web only link addresses are checked. Settings and the "don't show on this site" list are stored only in your browser.</li>
+    <li><b>Alerts</b> — shown as Android notifications ("Notifications" permission).</li>
+  </ul>
+
+  <h2>2. What is stored on the server</h2>
+  <ul>
+    <li>The check <b>result</b>: risk level (✅/🟡/🔴), score and reason code — for general statistics. Who made the check is not recorded in the app.</li>
+    <li>From a link, only the <b>site name (domain)</b>, for example "c1ick-uz.com" — not the full address.</li>
+    <li><b>In the Telegram bot</b> — your Telegram ID, the chosen language and where you came to the bot from (for example "channel", "QR") — for settings and statistics. Names and usernames are not stored. The app has no ID at all.</li>
+    <li><b>Reports</b> about phone and card numbers are stored only in encrypted form (SHA-256 + secret key) — the number itself is not stored and cannot be recovered.</li>
+  </ul>
+
+  <h2>3. What is stored on your phone</h2>
+  <p>The check history and the chosen language — only on the phone itself (browser storage). Numbers are saved hidden. You can delete it at any time with "History → Clear history". If you delete the app, the history is deleted too.</p>
+
+  <h2>4. External services</h2>
+  <p>To detect threats, a link address may be sent as a request to <b>Google Safe Browsing</b>, and a site name or file hash to <b>VirusTotal</b>. Your message text, name or number are not sent to these services.</p>
+  <p>If <b>AI analysis</b> is turned on in the Telegram bot (it is currently off), the message text is sent to Anthropic (Claude) for analysis after card and phone numbers are hidden. The app does not use AI.</p>
+
+  <h2>5. What we don't do</h2>
+  <ul>
+    <li>No ads; data is not sold and not used for advertising.</li>
+    <li>No sign-up. We don't ask for access to contacts, SMS, call log or location. Reading notifications — only if you turn it on, and only on the phone.</li>
+    <li>The app does not open links or run files by itself.</li>
+  </ul>
+
+  <h2>6. Children</h2>
+  <p>The app is not specifically designed for children and does not collect personal information from children.</p>
+
+  <h2>7. No guarantee</h2>
+  <p>Tekshir is a helper tool: the result is not a 100% guarantee. If in doubt, contact the official source (bank, service) yourself.</p>
+
+  <h2>8. Contact</h2>
+  <p>Questions or data deletion requests: <a href="https://t.me/Abdulkhamid_2905">Telegram: @Abdulkhamid_2905</a> · <a href="https://www.ah-digital.uz">ah-digital.uz</a></p>
 </main>
 </body>
 </html>

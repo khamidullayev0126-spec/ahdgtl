@@ -53,3 +53,11 @@ test("maslahatlar: 70 ta inglizcha maslahat va 7 yo'nalish nomi", () => {
   assert.equal(W.TIP_CATS_EN.length, W.TIP_CATS.length);
   assert.ok(W.TIPS_EN.every(x => x.length === 2 && x[0] && x[1]));
 });
+
+test("maxfiylik sahifasi: o'zbek, rus va ingliz bo'limlari", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "app", "maxfiylik.html"), "utf8");
+  for (const id of ["uz", "ru", "en"]) assert.match(html, new RegExp(`<h1 id="${id}">`));
+  assert.match(html, /Privacy Policy/);
+  const en = html.slice(html.indexOf('<h1 id="en">'));
+  for (const n of ["1. What is sent", "1a. Tekshir Android app", "2. What is stored on the server", "8. Contact"]) assert.ok(en.includes(n), n);
+});
