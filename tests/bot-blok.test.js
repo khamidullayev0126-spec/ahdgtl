@@ -91,3 +91,25 @@ test("/blok_ID — xabarga reply qilmasdan ham bloklash (ID xabar ichida ko'rsat
   await bot.handleUpdate(msg(OWNER, `/blok_${STRANGER}`));
   assert.ok(store.get("bot-bloklar", {})[STRANGER]);
 });
+
+test("server qayta ishga tushsa ham eski xabarga reply ishlaydi (forwardlar bazada)", async () => {
+  const mem = new Map();
+  const store = { get: (k, d) => (mem.has(k) ? mem.get(k) : d), set: (k, v) => mem.set(k, v), snapshot: () => ({ olingan: "", data: {} }) };
+  const mk = () => createBot({ token: "1:T", ownerChatId: String(OWNER), publicUrl: "", services: [], readOrders: () => [], writeOrders: () => {}, store });
+  calls.length = 0;
+  const bot1 = mk();
+  await bot1.handleUpdate(msg(STRANGER, "salom"));
+  const fwdId = lastFwdId();
+  const bot2 = mk();                                   // «qayta ishga tushgan» bot — xotirasi bo'sh, baza o'sha
+  await bot2.handleUpdate(msg(OWNER, "Javobim", fwdId));
+  assert.match(sent(STRANGER).pop(), /Abdulhamid: Javobim/);
+  await bot2.handleUpdate(msg(OWNER, "/blok", fwdId));
+  assert.match(sent(OWNER).pop(), /🚫 Bloklandi: Yorjany/);
+});
+
+test("forwardlar ro'yxati 500 tadan oshmaydi", async () => {
+  const { bot, store } = make();
+  for (let i = 0; i < 520; i++) store.set("bot-forwardlar", { ...store.get("bot-forwardlar", {}), [i + 1]: { c: STRANGER, w: "x" } });
+  await bot.handleUpdate(msg(STRANGER, "salom"));
+  assert.ok(Object.keys(store.get("bot-forwardlar", {})).length <= 500);
+});

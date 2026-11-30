@@ -70,7 +70,18 @@ function createBot({ token, ownerChatId, publicUrl, services, readOrders, writeO
   const secret = process.env.TELEGRAM_WEBHOOK_SECRET || crypto.createHash("sha256").update(token).digest("hex").slice(0, 32);
   let username = "";
   const timers = new Map();      // buyurtma kodi -> setTimeout
-  const forwards = new Map();    // egasiga yuborilgan xabar id -> mijoz chat id
+  // Egasiga yuborilgan xabar id -> { c: mijoz chat id, w: ismi }. Bazada saqlanadi — server qayta ishga tushsa ham
+  // eski xabarga reply ishlayveradi. Faqat oxirgi 500 tasi saqlanadi.
+  const FWD_KEEP = 500;
+  const forwards = {
+    get: id => { const v = store.get("bot-forwardlar", {})[id]; return v ? v.c : undefined; },
+    set: (id, chatId, who) => {
+      const all = { ...store.get("bot-forwardlar", {}), [id]: { c: chatId, w: who || "" } };
+      const keys = Object.keys(all);
+      if (keys.length > FWD_KEEP) keys.sort((a, b) => a - b).slice(0, keys.length - FWD_KEEP).forEach(k => delete all[k]);
+      store.set("bot-forwardlar", all);
+    }
+  };
   const chats = new Map();       // mijoz chat id -> Claude suhbat tarixi
   // Kunlik hisoblagichlar: "YYYY-MM-DD:chatId" -> son (xotirada; har kuni yangilanadi)
   const daily = new Map();
@@ -82,7 +93,12 @@ function createBot({ token, ownerChatId, publicUrl, services, readOrders, writeO
   // Bloklanganlar: chatId -> { who, at }. Bloklangan odamning xabari na sizga, na AI'ga boradi.
   const blocked = () => store.get("bot-bloklar", {});
   const setBlocked = (chatId, info) => { const all = { ...blocked() }; if (info) all[chatId] = info; else delete all[chatId]; store.set("bot-bloklar", all); };
-  const whoOf = new Map();       // mijoz chat id -> ko'rinadigan ism (bloklash xabari uchun)
+  // Mijoz chat id -> ko'rinadigan ism (bloklash xabari uchun). Xotirada yo'q bo'lsa — saqlangan forwardlardan olinadi.
+  const whoMem = new Map();
+  const whoOf = {
+    set: (id, w) => whoMem.set(String(id), w),
+    get: id => whoMem.get(String(id)) || (Object.values(store.get("bot-forwardlar", {})).find(v => String(v.c) === String(id)) || {}).w
+  };
 
   // ---------- Claude ----------
   const claude = process.env.ANTHROPIC_API_KEY ? new Anthropic() : null;
@@ -470,7 +486,7 @@ Javob uchun menga yozing, masalan: "${msg.chat.first_name || "unga"}ga yoz: ..."
         const list = Object.entries(blocked());
         await send(chatId, list.length ? "🚫 Bloklanganlar:\n" + list.map(([id, b]) => `• ${b.who} (${id}) — ${String(b.at).slice(0, 10)}`).join("\n") + "\n\nBlokdan chiqarish: /blokdan_ID (masalan /blokdan_" + list[0][0] + ")" : "Bloklangan odam yo'q.");
       } else if (/^\/blok_-?\d+$/.test(text)) {
-        const id = text.slice(6); setBlocked(id, { who: whoOf.get(Number(id)) || whoOf.get(id) || "?", at: new Date().toISOString() });
+        const id = text.slice(6); setBlocked(id, { who: whoOf.get(id) || "?", at: new Date().toISOString() });
         await send(chatId, `🚫 Bloklandi: ${id}`);
       } else if (text.startsWith("/blokdan_")) {
         const id = text.slice(9); setBlocked(id, null);
@@ -515,10 +531,10 @@ Javob uchun menga yozing, masalan: "${msg.chat.first_name || "unga"}ga yoz: ..."
     const nf = bump("fwd", chatId);
     if (ownerChatId && nf <= FWD_DAILY_PER_CHAT) {
       const fwd = await send(ownerChatId, `💬 ${who}:\n${text}\n\n↩️ Javob berish uchun shu xabarga reply qiling.\n🚫 Bloklash: reply qilib /blok yoki /blok_${chatId}`);
-      if (fwd.ok) forwards.set(fwd.result.message_id, chatId);
+      if (fwd.ok) forwards.set(fwd.result.message_id, chatId, who);
     } else if (ownerChatId && nf === FWD_DAILY_PER_CHAT + 1) {
       const fwd = await send(ownerChatId, `⚠️ ${who} bugun ${FWD_DAILY_PER_CHAT} tadan ko'p xabar yozdi — qolganlarini ertagacha sizga yubormayman.\n🚫 Bloklash: shu xabarga reply qilib /blok`);
-      if (fwd.ok) forwards.set(fwd.result.message_id, chatId);
+      if (fwd.ok) forwards.set(fwd.result.message_id, chatId, who);
     }
     if (claude && bump("ai", chatId) <= AI_DAILY_PER_CHAT) {
       await api("sendChatAction", { chat_id: chatId, action: "typing" });
