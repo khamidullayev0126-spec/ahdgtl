@@ -1,0 +1,222 @@
+{
+ "_izoh": "Seriya «Men va BUDDY», 3-qism. Vaqtlar mix.py dan.",
+ "end": 41.6,
+ "talk": [
+  [
+   0.2,
+   3.6
+  ],
+  [
+   4.5,
+   7.08
+  ],
+  [
+   18.5,
+   19.98
+  ],
+  [
+   26.2,
+   27.14
+  ],
+  [
+   30.4,
+   33.53
+  ],
+  [
+   35.8,
+   38.42
+  ]
+ ],
+ "otalk": [
+  [
+   7.4,
+   10.52
+  ],
+  [
+   11.9,
+   14.03
+  ],
+  [
+   20.6,
+   25.76
+  ],
+  [
+   27.4,
+   29.99
+  ]
+ ],
+ "utalk": [
+  [
+   15.1,
+   18.15
+  ],
+  [
+   34.0,
+   35.45
+  ]
+ ],
+ "subs": [
+  {
+   "t": 0.2,
+   "e": 3.75,
+   "text": "Ustoz 10 soniyada bildi… 😳"
+  },
+  {
+   "t": 4.5,
+   "e": 7.23,
+   "text": "BUDDY, insho yoz. Ustoz bilmasin!"
+  },
+  {
+   "t": 7.4,
+   "e": 10.67,
+   "text": "Oson! So'zlarini almashtiraman 😎",
+   "who": "o"
+  },
+  {
+   "t": 11.9,
+   "e": 14.18,
+   "text": "Tayyor! Endi bu — sening inshong",
+   "who": "o"
+  },
+  {
+   "t": 15.1,
+   "e": 18.3,
+   "text": "«Nafosatli» degani nima?",
+   "who": "u"
+  },
+  {
+   "t": 18.5,
+   "e": 20.13,
+   "text": "Ee… bu… 😶"
+  },
+  {
+   "t": 20.6,
+   "e": 25.91,
+   "text": "Ustoz detektor bilan emas — tushuntirishni so'rab bildi",
+   "who": "o"
+  },
+  {
+   "t": 26.2,
+   "e": 27.29,
+   "text": "Unda boshqacha qilamiz"
+  },
+  {
+   "t": 27.4,
+   "e": 30.14,
+   "text": "Kuz haqida nima his qilasan? 3 ta so'z",
+   "who": "o"
+  },
+  {
+   "t": 30.4,
+   "e": 33.68,
+   "text": "Sovuq choy… sariq barg… yomg'ir 🍂"
+  },
+  {
+   "t": 34.0,
+   "e": 35.6,
+   "text": "Buni AI yozdimi?",
+   "who": "u"
+  },
+  {
+   "t": 35.8,
+   "e": 38.57,
+   "text": "Yo'q, ustoz. AI faqat savol berdi"
+  }
+ ],
+ "scenes": {
+  "hook": 0.0,
+  "kecha": 3.7,
+  "term1": 7.2,
+  "swap": 10.6,
+  "done": 11.9,
+  "sinf": 14.2,
+  "class1": 15.0,
+  "shock": 18.2,
+  "sad": 20.4,
+  "lesson": 22.6,
+  "term2": 26.0,
+  "q": 27.4,
+  "w1": 30.45,
+  "w2": 31.55,
+  "w3": 32.8,
+  "class2": 33.8,
+  "grade": 37.6,
+  "end": 38.9
+ },
+ "shots": [
+  {
+   "t": 0,
+   "pos": [
+    0.5,
+    2.3,
+    5.0
+   ],
+   "look": [
+    0.15,
+    2.05,
+    0
+   ],
+   "push": 0.1
+  },
+  {
+   "t": 3.6,
+   "pos": [
+    1.15,
+    2.6,
+    11.8
+   ],
+   "look": [
+    1.15,
+    1.4,
+    -0.2
+   ],
+   "cut": true,
+   "push": 0.03
+  },
+  {
+   "t": 18.2,
+   "pos": [
+    0.5,
+    2.3,
+    5.0
+   ],
+   "look": [
+    0.15,
+    2.05,
+    0
+   ],
+   "cut": true,
+   "push": 0.14
+  },
+  {
+   "t": 20.4,
+   "pos": [
+    1.6,
+    2.0,
+    5.6
+   ],
+   "look": [
+    2.35,
+    1.5,
+    -0.4
+   ],
+   "cut": true,
+   "push": 0.1
+  },
+  {
+   "t": 25.9,
+   "pos": [
+    1.15,
+    2.6,
+    11.8
+   ],
+   "look": [
+    1.15,
+    1.4,
+    -0.2
+   ],
+   "cut": true,
+   "push": 0.03
+  }
+ ]
+}

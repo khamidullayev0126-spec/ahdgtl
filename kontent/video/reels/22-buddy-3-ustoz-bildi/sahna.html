@@ -1,0 +1,286 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Figtree;font-weight:600;src:url(/f/Figtree-600.ttf)}
+@font-face{font-family:Figtree;font-weight:800;src:url(/f/Figtree-800.ttf)}
+@font-face{font-family:Mono;src:url(/f/JetBrainsMono-Regular.ttf)}
+@font-face{font-family:Capra;src:url(/f/Caprasimo.ttf)}
+/* AHdigital brend ranglari: krem #f5ead8, to'q sariq #c67139, shaftoli #ffc6a5, to'q jigarrang #201e1d, zaytun #ccdbb2 */
+*{margin:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#f5ead8;font-family:Figtree}
+#gl{position:absolute;inset:0}
+#sub{position:absolute;left:90px;right:90px;top:1475px;text-align:center}
+#sub span{display:inline-block;font:800 50px/1.25 Figtree;color:#f5ead8;background:#201e1d;padding:14px 30px;border-radius:26px;box-shadow:0 10px 30px rgba(32,30,29,.35)}
+#sub.o span{background:#c67139;color:#fff}
+.ui{position:absolute;left:50%;top:41%;transform:translate(-50%,-50%);opacity:0}
+.paper{width:760px;height:980px;background:#fffdf8;border-radius:28px;box-shadow:0 0 0 5px #201e1d,16px 20px 0 5px rgba(32,30,29,.85);padding:60px 64px;position:relative;
+  background-image:repeating-linear-gradient(to bottom,transparent 0 69px,#e7d6bf 69px 71px);background-position:0 150px}
+.paper.ui{position:absolute}
+.paper h3{font:800 54px Figtree;color:#201e1d}
+.paper .ln{font:600 40px/70px Figtree;color:#3b342c;margin-top:30px}
+.paper .ln div{height:70px;white-space:nowrap}
+.grade{position:absolute;right:-30px;top:-50px;width:170px;height:170px;background:#fffdf8;border-radius:50%;display:grid;place-items:center;font:400 120px Capra;transform:rotate(-8deg)}
+.note{position:absolute;left:60px;right:60px;bottom:70px;font:700 52px Figtree;transform:rotate(-3deg);text-align:center}
+.term{width:900px;border-radius:30px;background:#201e1d;box-shadow:0 0 0 5px #c67139,16px 20px 0 5px rgba(32,30,29,.85);overflow:hidden}
+.term .bar{height:62px;background:#2c2822;display:flex;align-items:center;gap:14px;padding:0 26px;font:600 26px Figtree;color:#a89c88}
+.term .bar i{width:18px;height:18px;border-radius:50%;display:inline-block}
+.term pre{font:400 36px/1.6 Mono;color:#f5ead8;padding:30px 36px 40px;white-space:pre-wrap;min-height:330px}
+.ok{color:#9ed98a}.or{color:#ffc6a5}.dim{color:#8a7f70}
+.mark{position:relative}
+.mark::after{content:"";position:absolute;left:-6px;right:-6px;bottom:6px;height:8px;background:#e5484d;border-radius:4px;transform-origin:left;transform:scaleX(var(--m,0))}
+.fix{position:absolute;left:0;top:-40px;font:800 32px Figtree;color:#2e8b57;opacity:var(--f,0)}
+.strike{position:absolute;left:-4px;right:-4px;top:50%;height:5px;background:#201e1d;transform-origin:left;transform:scaleX(var(--s,0))}
+#day{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0}
+#day span{font:400 104px Capra;color:#201e1d;background:#ffc6a5;padding:24px 56px;border-radius:30px;box-shadow:0 0 0 6px #201e1d,14px 16px 0 6px #201e1d;transform:rotate(-3deg)}
+#end{position:absolute;left:70px;right:70px;top:330px;text-align:center;opacity:0;background:rgba(245,234,216,.94);border-radius:40px;padding:44px 30px 40px;box-shadow:0 0 0 5px #201e1d,14px 16px 0 5px #201e1d}
+#end .t0{display:inline-block;font:800 34px Figtree;color:#fff;background:#c67139;padding:10px 26px;border-radius:999px}
+#end .t1{margin-top:30px;font:400 96px/1.04 Capra;color:#201e1d}
+#end .t1 b{color:#c67139;font-weight:400}
+#end .t2{margin-top:40px;display:inline-block;background:#201e1d;color:#f5ead8;font:800 46px Figtree;padding:20px 44px;border-radius:999px}
+#end .t3{margin-top:26px;font:600 38px Figtree;color:#645c50}
+
+/* 3-qism */
+#sub.u span{background:#56633f;color:#f5ead8}
+.paper .ln .nf{position:relative;color:#201e1d}
+.paper .ln .nf::after{content:"";position:absolute;left:-14px;right:-14px;top:-8px;bottom:-8px;border:6px solid #e5484d;border-radius:50%;transform:rotate(-4deg) scale(var(--c,0))}
+.qmark{position:absolute;right:-20px;top:-60px;font:400 150px Capra;color:#e5484d;transform:rotate(12deg) scale(var(--q,0))}
+.card{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0}
+.card span{font:400 80px Capra;white-space:nowrap;color:#201e1d;background:#ffc6a5;padding:24px 56px;border-radius:30px;box-shadow:0 0 0 6px #201e1d,14px 16px 0 6px #201e1d;transform:rotate(-3deg)}
+.swap{display:inline}
+.swap s{color:#8a7f70;text-decoration-color:#e5484d;text-decoration-thickness:4px}
+.board{width:900px;min-height:700px;background:#2f4a3a;border:22px solid #8a5a35;border-radius:26px;box-shadow:16px 20px 0 rgba(32,30,29,.85);padding:56px 54px;color:#f5ead8}
+.board .who{font:800 40px Figtree;color:#ffc6a5}
+.board .say{font:400 66px/1.15 Capra;margin-top:18px}
+.board .say em{font-style:normal;color:#ffd84d}
+.board .me{margin-top:50px;font:800 44px Figtree;color:#ccdbb2;opacity:var(--m,0)}
+.board .essay{font:600 38px/1.5 Figtree;color:#f5ead8;border-left:8px solid #ffd84d;padding-left:24px;margin-top:6px}
+.stamp{position:absolute;right:-50px;top:-70px;background:#2f4a3a;width:170px;height:170px;border-radius:50%;border:9px solid #9ed98a;color:#9ed98a;display:grid;place-items:center;font:400 120px Capra;transform:rotate(-10deg) scale(var(--g,0));opacity:var(--go,0)}
+.chips{display:flex;gap:18px;flex-wrap:wrap;margin-top:24px}
+.chips b{font:800 40px Figtree;background:#c67139;color:#fff;padding:12px 26px;border-radius:999px;opacity:var(--o,0);transform:scale(var(--o,0))}
+.lesson{position:absolute;left:80px;right:80px;top:300px;text-align:center;opacity:0}
+.lesson span{display:inline-block;font:400 74px/1.1 Capra;color:#f5ead8;background:#201e1d;padding:30px 44px;border-radius:34px;box-shadow:12px 14px 0 #c67139}
+
+</style>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js"}}</script>
+</head><body>
+<div id="gl"></div>
+
+<div class="ui paper" id="hook">
+  <h3>Insho: «Kuz» 🍂</h3>
+  <div class="ln"><div>Kuz — <span class="nf" id="nf">nafosatli</span> fasl.</div><div>Barglar hayratlanarli tusda…</div><div>Tabiat zarg'aldoq libos kiyadi.</div></div>
+  <div class="qmark" id="qm">?</div>
+</div>
+<div class="card" id="kecha"><span>Bir kun oldin…</span></div>
+<div class="ui term" id="term1"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>&nbsp; BUDDY</div><pre id="t1"></pre></div>
+<div class="card" id="sinf"><span>Ertasi kuni · sinfda 🏫</span></div>
+<div class="ui board" id="class1"><div class="who">👩‍🏫 Ustoz:</div><div class="say">«<em>Nafosatli</em>» degani nima? Sinfga tushuntirib ber.</div><div class="me" id="me1">🙋‍♂️ Men: … 😶</div></div>
+<div class="lesson" id="lesson"><span>Ustoz detektor bilan emas —<br>tushuntirishni so'rab biladi</span></div>
+<div class="ui term" id="term2"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>&nbsp; BUDDY</div><pre id="t2"></pre>
+  <div class="chips" style="padding:0 36px 36px"><b id="c1">Sovuq choy ☕</b><b id="c2">Sariq barg 🍂</b><b id="c3">Yomg'ir 🌧</b></div></div>
+<div class="ui board" id="class2" style="position:absolute">
+  <div class="who">📄 Yangi insho</div>
+  <div class="essay">Kuzda sovuq choy ichaman.<br>Sariq barglar oyog'im ostida shitirlaydi.<br>Yomg'irda uyga yugurib qaytaman.</div>
+  <div class="who" style="margin-top:34px">👩‍🏫 Ustoz:</div><div class="say">Buni AI yozdimi?</div>
+  <div class="me" id="me2">🙋‍♂️ Men: Yo'q, ustoz. AI faqat savol berdi.</div>
+  <div class="stamp" id="stamp">5</div>
+</div>
+<div id="end"><div class="t0">«Men va BUDDY» · 3-qism</div><div class="t1">4-qismda:<br><b>BUDDY parol so'raydi…</b> 👀</div><div class="t2">Obuna bo'ling, o'tkazib yubormang</div><div class="t3">@ahdigital_01</div></div>
+<div id="sub"><span></span></div>
+
+<script type="module">
+import * as THREE from "three";
+const W = 1080, H = 1920;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+const glEl = document.getElementById("gl"); glEl.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(34, W / H, 0.1, 100);
+
+// Orqa devor: AHdigital ranglaridagi iliq xona — krem devor, javon, «AH» ramka, o'simlik, kunduzgi deraza
+function bgTex() {
+  const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 1024;
+  const x = cv.getContext("2d");
+  const g = x.createLinearGradient(0, 0, 0, 1024); g.addColorStop(0, "#f8efe1"); g.addColorStop(1, "#ecdcc4");
+  x.fillStyle = g; x.fillRect(0, 0, 1024, 1024);
+  // devor naqshi — shaftoli doiralar (brend)
+  x.fillStyle = "#ffc6a5"; x.beginPath(); x.arc(860, 170, 230, 0, 7); x.fill();
+  x.fillStyle = "#ccdbb2"; x.beginPath(); x.arc(120, 900, 200, 0, 7); x.fill();
+  // deraza
+  x.fillStyle = "#201e1d"; x.fillRect(110, 150, 330, 380);
+  const sky = x.createLinearGradient(0, 160, 0, 520); sky.addColorStop(0, "#ffd9b8"); sky.addColorStop(1, "#ffefdc");
+  x.fillStyle = sky; x.fillRect(124, 164, 302, 352);
+  x.fillStyle = "#201e1d"; x.fillRect(268, 164, 14, 352); x.fillRect(124, 330, 302, 14);
+  x.fillStyle = "rgba(255,255,255,.7)"; x.beginPath(); x.arc(200, 240, 34, 0, 7); x.fill();
+  // «AH» ramka
+  x.fillStyle = "#201e1d"; x.fillRect(560, 200, 230, 230); x.fillStyle = "#c67139"; x.fillRect(574, 214, 202, 202);
+  x.fillStyle = "#f5ead8"; x.font = "bold 110px Figtree"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("AH", 675, 322);
+  // javon va kitoblar
+  x.fillStyle = "#201e1d"; x.fillRect(520, 560, 380, 18);
+  [["#c67139", 46], ["#ccdbb2", 38], ["#ffc6a5", 52], ["#56633f", 34], ["#c67139", 40]].reduce((px, [c, w]) => { x.fillStyle = c; x.fillRect(px, 470, w, 90); return px + w + 8; }, 540);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const bg = new THREE.Mesh(new THREE.PlaneGeometry(26, 26), new THREE.MeshBasicMaterial({ map: bgTex() }));
+bg.position.set(0, 4, -9); scene.add(bg);
+
+scene.add(new THREE.HemisphereLight("#fff3e2", "#5a3a26", 1.4));
+const key = new THREE.DirectionalLight("#ffe4c8", 2.4); key.position.set(4, 5, 4); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 5; key.shadow.camera.left = -6; key.shadow.camera.right = 6; key.shadow.camera.top = 6; key.shadow.camera.bottom = -6;
+scene.add(key);
+const rim = new THREE.DirectionalLight("#ffc6a5", 1.4); rim.position.set(-5, 3, -4); scene.add(rim);
+const warm = new THREE.PointLight("#ff9a5a", 4, 8, 2); warm.position.set(1.5, 1.8, 1.5); scene.add(warm);
+
+const mat = (c, r = .8) => new THREE.MeshStandardMaterial({ color: c, roughness: r, flatShading: true });
+const mesh = (g, m) => { const o = new THREE.Mesh(g, m); o.castShadow = true; o.receiveShadow = true; return o; };
+const floor = mesh(new THREE.PlaneGeometry(40, 40), mat("#3a2c22", 1)); floor.rotation.x = -Math.PI / 2; scene.add(floor);
+const rug = mesh(new THREE.CircleGeometry(2.6, 8), mat("#c67139", 1)); rug.rotation.x = -Math.PI / 2; rug.position.set(1.3, .01, -.1); scene.add(rug);
+
+// Bola (low-poly) — zaytun sviter, brend ranglariga mos
+const boy = new THREE.Group(); scene.add(boy);
+const skin = mat("#f2c9a6", .7), hairM = mat("#5a2f1a", .8), sweater = mat("#56633f", .85), pants = mat("#201e1d", .9);
+const torso = mesh(new THREE.BoxGeometry(1.15, 1.2, .7), sweater); torso.position.y = 1.05; boy.add(torso);
+const neck = mesh(new THREE.BoxGeometry(.35, .2, .35), skin); neck.position.y = 1.72; boy.add(neck);
+const headG = new THREE.IcosahedronGeometry(.52, 1); headG.scale(1, 1.08, .95);
+const head = mesh(headG, skin); head.position.y = 2.25; boy.add(head);
+for (let i = 0; i < 9; i++) {
+  const a = (i / 9) * Math.PI * 1.6 - Math.PI * .8;
+  const sp = mesh(new THREE.ConeGeometry(.16, .5, 4), hairM);
+  sp.position.set(Math.sin(a) * .32, .42 + Math.cos(i) * .03, Math.cos(a) * .18 - .1); sp.rotation.set(-.3 + Math.cos(a) * .3, 0, -Math.sin(a) * .7); head.add(sp);
+}
+const capM = mesh(new THREE.IcosahedronGeometry(.5, 0), hairM); capM.scale.set(1.02, .45, 1); capM.position.set(0, .3, -.05); head.add(capM);
+const eyeM = new THREE.MeshStandardMaterial({ color: "#111", roughness: .2 });
+const eyes = [-.19, .19].map(x => { const e = new THREE.Mesh(new THREE.SphereGeometry(.07, 10, 10), eyeM); e.position.set(x, .05, .46); head.add(e); return e; });
+const nose = mesh(new THREE.ConeGeometry(.07, .16, 4), skin); nose.rotation.x = Math.PI / 2; nose.position.set(0, -.08, .5); head.add(nose);
+const mouth = new THREE.Mesh(new THREE.BoxGeometry(.2, .05, .04), mat("#5a2a1a")); mouth.position.set(0, -.25, .45); head.add(mouth);
+[-.52, .52].forEach(x => { const e = mesh(new THREE.BoxGeometry(.1, .2, .14), skin); e.position.set(x, 0, 0); head.add(e); });
+const armL = new THREE.Group(), armR = new THREE.Group();
+const armGeo = new THREE.BoxGeometry(.3, 1.05, .3); armGeo.translate(0, -.45, 0);
+armL.add(mesh(armGeo, sweater)); armR.add(mesh(armGeo, sweater));
+armL.position.set(-.74, 1.5, 0); armR.position.set(.74, 1.5, 0); boy.add(armL, armR);
+const legL = mesh(new THREE.BoxGeometry(.38, .5, .38), pants), legR = legL.clone();
+legL.position.set(-.25, .25, 0); legR.position.set(.25, .25, 0); boy.add(legL, legR);
+
+// BUDDY: brend to'q sariq quti, yuzi — terminal
+function faceTex(kind, glow, fg, body) {
+  const cv = document.createElement("canvas"); cv.width = 512; cv.height = 512;
+  const x = cv.getContext("2d"); x.fillStyle = body; x.fillRect(0, 0, 512, 512);
+  x.fillStyle = glow; x.beginPath(); x.roundRect(46, 54, 420, 380, 36); x.fill();
+  x.fillStyle = fg; x.textAlign = "center"; x.textBaseline = "middle"; x.font = "bold 150px Mono";
+  const F = { calm: ["▮", "▮"], sad: ["╥", "╥"], happy: ["^", "^"], hmm: ["•", "•"], q: ["?", "?"], err: ["×", "×"] }[kind];
+  x.fillText(F[0], 160, 230); x.fillText(F[1], 352, 230);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function buddy(body, glow, fg, kinds) {
+  const g = new THREE.Group();
+  const faces = {}; kinds.forEach(k => (faces[k] = faceTex(k, glow, fg, body)));
+  const bm = mat(body, .75);
+  const faceM = new THREE.MeshStandardMaterial({ map: faces[kinds[0]], emissive: "#ffffff", emissiveMap: faces[kinds[0]], emissiveIntensity: .35, roughness: .6 });
+  const box = mesh(new THREE.BoxGeometry(1.9, 1.6, 1.5), [bm, bm, bm, bm, faceM, bm]); box.position.y = 1.35; g.add(box);
+  [-.55, .55].forEach(x => { const l = mesh(new THREE.BoxGeometry(.28, .55, .28), bm); l.position.set(x, .28, .1); g.add(l); });
+  // tepadagi «printer» tirqishi
+  const slot = mesh(new THREE.BoxGeometry(1.0, .06, .3), mat("#201e1d", .5)); slot.position.set(0, 2.16, 0); g.add(slot);
+  g.userData = { faceM, box };
+  g.setFace = k => { if (faceM.map !== faces[k]) { faceM.map = faces[k]; faceM.emissiveMap = faces[k]; faceM.needsUpdate = true; } };
+  return g;
+}
+const orange = buddy("#c67139", "#201e1d", "#ffc6a5", ["calm", "sad", "happy", "hmm", "q", "err"]);
+scene.add(orange);
+// uchib chiqadigan varaq
+const sheet = mesh(new THREE.BoxGeometry(.62, .84, .02), mat("#fffdf8", .9)); scene.add(sheet);
+
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lin = (t, a, b) => cl((t - a) / (b - a));
+const ease = x => 1 - Math.pow(1 - x, 3);
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+let B = {}; window.setBeats = b => (B = b);
+const $ = id => document.getElementById(id);
+
+function typeText(t, t0, lines, cps = 34) {
+  let n = Math.max(0, Math.floor((t - t0) * cps)), out = "";
+  for (const l of lines) { const plain = l.replace(/<[^>]+>/g, ""); if (n <= 0) break; if (n >= plain.length) { out += l + "\n"; n -= plain.length; } else { out += plain.slice(0, n) + "▍"; n = 0; } }
+  return out;
+}
+function panel(el, t, a, b) {
+  const p = ease(lin(t, a, a + .45)) * (1 - ease(lin(t, b - .35, b)));
+  el.style.opacity = p; el.style.transform = `translate(-50%,-50%) translateY(${(1 - p) * 90}px) rotate(${(1 - p) * -4}deg) scale(${.94 + .06 * p})`;
+  return p;
+}
+
+window.render = function (t) {
+  const b = B, S = b.scenes;
+  orange.position.set(2.35, 0, -.4); orange.rotation.y = -.45;
+  const breathe = Math.sin(t * 2.2) * .02;
+  torso.scale.y = 1 + breathe; head.position.y = 2.25 + breathe * 1.2;
+  head.rotation.y = .35; head.rotation.x = Math.sin(t * 1.3) * .03;
+  const talking = (b.talk || []).some(([a, e]) => t >= a && t < e);
+  mouth.scale.y = talking ? 1 + Math.abs(Math.sin(t * 18)) * 2.2 : 1;
+  // vahima: hook va sinfdagi savoldan keyin
+  const panic = Math.max(1 - ease(lin(t, S.kecha - .2, S.kecha + .2)), ease(lin(t, S.shock, S.shock + .3)) * (1 - ease(lin(t, S.sad - .2, S.sad + .2))));
+  const blink = (t % 3.7) < .12 ? .15 : 1; eyes.forEach(e => e.scale.set(1 + panic * .5, blink * (1 + panic * .5), 1));
+  if (!talking) mouth.scale.y = 1 + panic * 3;
+  const cheer = ease(lin(t, S.grade, S.grade + .3)) * (1 - ease(lin(t, S.end - .2, S.end + .2)));
+  armL.rotation.z = -panic * .4; armR.rotation.z = panic * 2.7 + cheer * 2.6;
+  const okt = (b.otalk || []).some(([a, e]) => t >= a && t < e);
+  const face = t < S.term1 ? "calm" : t < S.sinf ? "happy" : t < S.sad ? "hmm" : t < S.term2 ? "sad" : t < S.w1 ? "q" : "happy";
+  orange.setFace(face);
+  const hop = k => Math.max(0, Math.sin(lin(t, k, k + .5) * Math.PI)) * .35;
+  orange.position.y = hop(S.done) + hop(S.done + .55) + hop(S.grade);
+  const sadP = t >= S.sad && t < S.term2;
+  orange.userData.box.rotation.z = sadP ? -.07 : 0; orange.userData.box.scale.y = sadP ? .92 : 1;
+  orange.userData.box.position.x = okt ? Math.sin(t * 40) * .012 : 0;
+  orange.userData.faceM.emissiveIntensity = face === "happy" ? .8 : sadP ? .2 : .4;
+  sheet.visible = false;
+
+  const shots = b.shots; let k = 0; while (k < shots.length - 1 && t >= shots[k + 1].t) k++;
+  const C = shots[k];
+  const P = new THREE.Vector3(...C.pos), L = new THREE.Vector3(...C.look);
+  P.addScaledVector(L.clone().sub(P).normalize(), (t - C.t) * (C.push ?? .06));
+  P.x += Math.sin(t * .7) * .03; P.y += Math.sin(t * .9) * .02;
+  if (t < .6) P.x += Math.sin(t * 70) * .05 * (1 - t / .6);
+  cam.position.copy(P); cam.lookAt(L);
+  renderer.render(scene, cam);
+
+  let blur = 0;
+  // 1) Hook: insho, «nafosatli» qizil doira, «?»
+  blur = Math.max(blur, panel($("hook"), t, -1, S.kecha) * .9);
+  $("nf").style.setProperty("--c", ease(lin(t, .5, .8)));
+  $("qm").style.setProperty("--q", ease(lin(t, .9, 1.15)));
+  // 2) «Bir kun oldin…»
+  const kp = ease(lin(t, S.kecha, S.kecha + .2)) * (1 - ease(lin(t, S.term1 - 3.0, S.term1 - 2.7)));
+  $("kecha").style.opacity = kp; $("kecha").style.transform = `scale(${.85 + .15 * kp})`; blur = Math.max(blur, kp);
+  // 3) Terminal: so'z almashtirish
+  blur = Math.max(blur, panel($("term1"), t, S.term1, S.sinf));
+  const sw = (w0, w1, a) => t < a ? `  ${w0}` : `  <span class=swap><s>${w0}</s> → <span class=ok>${w1}</span></span>`.replace(/\n/g, "");
+  $("t1").innerHTML = typeText(t, S.term1 + .2, ["<span class=or>&gt;</span> Insho yoz. Ustoz bilmasin!", "", "<span class=dim>BUDDY: so'zlarni almashtiryapman…</span>"], 34)
+    + (t > S.swap ? [sw("chiroyli", "nafosatli", S.swap), sw("ajoyib", "hayratlanarli", S.swap + .45), sw("sariq", "zarg'aldoq", S.swap + .9)].join("\n") : "")
+    + (t > S.done ? "\n\n<span class=ok>✅ Tayyor! Endi bu — sening inshong.</span>" : "");
+  // 4) «Ertasi kuni · sinfda»
+  const sp = ease(lin(t, S.sinf, S.sinf + .2)) * (1 - ease(lin(t, S.class1 - .1, S.class1 + .15)));
+  $("sinf").style.opacity = sp; $("sinf").style.transform = `scale(${.85 + .15 * sp})`; blur = Math.max(blur, sp);
+  // 5) Sinf: ustoz savoli, bola jim
+  blur = Math.max(blur, panel($("class1"), t, S.class1, S.shock + 2.0) * .9);
+  $("me1").style.setProperty("--m", ease(lin(t, S.shock + .2, S.shock + .5)));
+  // 6) Saboq kartasi (BUDDY xafa)
+  const lp = ease(lin(t, S.lesson, S.lesson + .4)) * (1 - ease(lin(t, S.term2 - .3, S.term2)));
+  $("lesson").style.opacity = lp; $("lesson").style.transform = `translateY(${(1 - lp) * 40}px)`;
+  // 7) Terminal: to'g'ri yo'l — savol beruvchi AI
+  blur = Math.max(blur, panel($("term2"), t, S.term2, S.class2));
+  $("t2").innerHTML = typeText(t, S.term2 + .2, ["<span class=or>&gt;</span> Insho yozma.", "<span class=or>&gt;</span> Mendan savol so'ra.", ""], 30)
+    + (t > S.q ? typeText(t, S.q, ["<span class=dim>BUDDY:</span> Kuz haqida nima his qilasan?", "3 ta so'z ayt 🙂"], 30) : "");
+  ["c1", "c2", "c3"].forEach((id, i) => $(id).style.setProperty("--o", ease(lin(t, S["w" + (i + 1)], S["w" + (i + 1)] + .3))));
+  // 8) Sinf: yangi insho, «AI yozdimi?» → «faqat savol berdi» → 5
+  blur = Math.max(blur, panel($("class2"), t, S.class2, S.end) * .9);
+  $("me2").style.setProperty("--m", ease(lin(t, 35.8, 36.1)));
+  const g = ease(lin(t, S.grade, S.grade + .3)); $("stamp").style.setProperty("--g", 2 - g); $("stamp").style.setProperty("--go", g);
+  // 9) Oxirgi karta
+  const ep = ease(lin(t, S.end, S.end + .6)); $("end").style.opacity = ep; $("end").style.transform = `translateY(${(1 - ep) * 50}px)`;
+  blur = Math.max(blur, ep * .85);
+  glEl.style.filter = blur > .01 ? `blur(${(blur * 10).toFixed(1)}px) brightness(${(1 + blur * .05).toFixed(2)})` : "none";
+
+  const s = (b.subs || []).filter(x => t >= x.t && t < x.e).pop();
+  const sub = $("sub"); sub.firstChild.textContent = s ? s.text : ""; sub.className = s ? (s.who || "") : "";
+  sub.style.opacity = s && ep < .5 && lp < .5 ? ease(lin(t, s.t, s.t + .2)) : 0;
+};
+window.ready = document.fonts.ready.then(() => true);
+</script></body></html>
