@@ -1,0 +1,172 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Reels 24 — «Google Play'ga chiqaryapman». Play Console ekranlari skrinshot emas, soddalashtirilgan kartochkalar:
+     akkaunt ID, ism, email, pasport hech qayerda ko'rinmaydi. Android Studio xabari — haqiqiy skrinshotdan qirqilgan (yo'lsiz). -->
+<style>
+@font-face{font-family:Figtree;font-weight:600;src:url(/f/Figtree-600.ttf)}
+@font-face{font-family:Figtree;font-weight:800;src:url(/f/Figtree-800.ttf)}
+@font-face{font-family:Mono;src:url(/f/JetBrainsMono-Regular.ttf)}
+@font-face{font-family:Capra;src:url(/f/Caprasimo.ttf)}
+*{margin:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#f5ead8;font-family:Figtree,"Noto Color Emoji",sans-serif;color:#201e1d}
+#bg{position:absolute;inset:0;background-image:radial-gradient(circle at 92% 8%,#ffc6a5 0 230px,transparent 231px),radial-gradient(circle at 6% 92%,#ccdbb2 0 260px,transparent 261px),
+  linear-gradient(rgba(32,30,29,.05) 2px,transparent 2px),linear-gradient(90deg,rgba(32,30,29,.05) 2px,transparent 2px);background-size:auto,auto,60px 60px,60px 60px}
+.p{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);opacity:0}
+.chip{position:absolute;left:50%;top:150px;transform:translateX(-50%);font:800 40px Figtree;background:#201e1d;color:#f5ead8;padding:14px 34px;border-radius:999px;opacity:0;white-space:nowrap}
+.card{background:#fffaf2;border:6px solid #201e1d;border-radius:40px;box-shadow:14px 16px 0 #201e1d}
+/* 1 · Hook */
+#hook{width:960px;text-align:center}
+#hook .row{display:flex;gap:40px;justify-content:center;align-items:center}
+#hook .age{width:400px;padding:44px 20px}
+#hook .age b{display:block;font:400 190px/1 Capra}
+#hook .age span{display:block;font:800 40px Figtree;margin-top:12px;color:#4a3f38}
+#hook .vs{font:400 90px Capra;color:#c67139}
+#hook .age.r{background:#201e1d;color:#f5ead8}#hook .age.r span{color:#ffc6a5}
+#hook h1{font:400 84px/1.08 Capra;margin-top:70px}
+#hook h1 em{font-style:normal;color:#c67139}
+/* 2 · Tayyor */
+#ready{width:960px;text-align:center}
+#ready img.ic{width:300px;height:300px;border-radius:70px;box-shadow:12px 14px 0 #201e1d;border:6px solid #201e1d}
+#ready .ticks{margin-top:44px;display:flex;flex-direction:column;gap:22px;align-items:center}
+#ready .t{font:800 46px Figtree;background:#fffaf2;border:5px solid #201e1d;border-radius:24px;padding:16px 30px;opacity:0}
+#ready .shot{margin-top:40px;width:960px;border-radius:24px;border:6px solid #201e1d;box-shadow:12px 14px 0 #56633f;opacity:0}
+/* 3 · 18+ */
+#rule{width:940px;padding:56px 50px;text-align:center;position:relative}
+#rule .k{font:800 40px Figtree;color:#645c50}
+#rule .big{font:400 260px/1 Capra;margin-top:10px}
+#rule .stamp{position:absolute;right:-34px;top:-46px;transform:rotate(12deg) scale(var(--s,0));font:400 54px Capra;background:#e5484d;color:#fff;padding:10px 26px;border-radius:18px;border:5px solid #201e1d}
+#rule .mom{margin-top:34px;display:inline-flex;gap:20px;align-items:center;font:800 54px Figtree;background:#56633f;color:#fff;padding:22px 40px;border-radius:999px;opacity:0}
+#rule .me{margin-top:26px;font:600 40px Figtree;color:#4a3f38;opacity:0}
+/* 4 · Hujjat va xat */
+#doc{width:940px}
+#doc .up{padding:40px 44px}
+#doc .up .r{display:flex;align-items:center;gap:26px;font:800 50px Figtree}
+#doc .up .bar{margin-top:26px;height:34px;border-radius:999px;background:#ead9bf;overflow:hidden;border:4px solid #201e1d}
+#doc .up .bar i{display:block;height:100%;width:var(--w,0%);background:#56633f}
+#doc .up .st{margin-top:18px;font:800 40px Figtree;color:#56633f;opacity:0}
+#doc .mail{margin-top:44px;padding:36px 44px;opacity:0;border-color:#201e1d;box-shadow:14px 16px 0 #e5484d}
+#doc .mail .from{font:800 36px Figtree;color:#645c50}
+#doc .mail .sb{font:800 48px Figtree;margin-top:8px}
+#doc .mail .no{margin-top:26px;font:800 50px/1.25 Figtree;background:#fde3e1;color:#b3261e;border-radius:22px;padding:22px 26px}
+#doc .mail .tm{font:600 32px Figtree;color:#8a7f70;margin-top:16px}
+/* 5 · 12 × 14 */
+#test{width:960px;text-align:center}
+#test .ppl{display:grid;grid-template-columns:repeat(6,1fr);gap:20px;padding:44px 40px}
+#test .ppl i{font-style:normal;font-size:96px;filter:grayscale(1);opacity:.35}
+#test .ppl i.on{filter:none;opacity:1}
+#test .nums{display:flex;gap:30px;justify-content:center;margin-top:40px}
+#test .nums div{width:440px;padding:30px 20px}
+#test .nums b{display:block;font:400 130px/1 Capra;color:#c67139}
+#test .nums span{display:block;font:800 40px Figtree;margin-top:8px}
+/* 6 · Yarmi */
+#half{width:960px;text-align:center}
+#half .bar{display:flex;height:430px;border:6px solid #201e1d;border-radius:44px;overflow:hidden;box-shadow:14px 16px 0 #201e1d}
+#half .bar div{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px;text-align:center}
+#half .a{width:50%;background:#fffaf2}
+#half .b{width:50%;background:#201e1d;color:#f5ead8;clip-path:inset(0 calc(100% - var(--w,0%)) 0 0)}
+#half .bar em{font-style:normal;font-size:110px}
+#half .bar b{font:400 58px/1.1 Capra;margin-top:14px}
+#half .bar span{font:800 74px Figtree;margin-top:8px;color:#c67139}
+#half .bar .b span{color:#ffc6a5}
+#half .w{margin-top:40px;display:flex;gap:16px;justify-content:center}
+#half .w span{font:800 44px Figtree;background:#56633f;color:#fff;padding:14px 28px;border-radius:999px;opacity:0}
+/* 7 · CTA */
+#end{width:940px;text-align:center;padding:60px 40px}
+#end .ph{font-size:150px}
+#end .qq{font:400 96px/1.04 Capra;margin-top:10px}#end .qq em{font-style:normal;color:#c67139}
+#end .h{margin-top:36px;display:inline-block;background:#201e1d;color:#f5ead8;font:800 52px Figtree;padding:22px 48px;border-radius:999px}
+#end .tg{margin-top:28px;font:800 46px Figtree;color:#56633f}
+#end .tg code{font:400 44px Mono;background:#201e1d;color:#9ed98a;padding:6px 18px;border-radius:12px}
+#end .a{margin-top:22px;font:600 32px Figtree;color:#645c50}
+#sub{position:absolute;left:80px;right:80px;top:1580px;text-align:center}
+#sub span{display:inline-block;font:800 50px/1.25 Figtree;color:#f5ead8;background:#201e1d;padding:14px 30px;border-radius:26px;box-shadow:0 10px 30px rgba(32,30,29,.3)}
+</style></head><body>
+<div id="bg"></div>
+<div class="chip" id="chip"></div>
+
+<div class="p" id="hook"><div class="row">
+  <div class="card age"><b>12</b><span>mening yoshim 🧒</span></div><div class="vs">vs</div>
+  <div class="card age r"><b>18+</b><span>Google Play qoidasi</span></div></div>
+  <h1>Google Play'ga ilova <em>chiqara olamanmi?</em> 🤔</h1></div>
+
+<div class="p" id="ready"><img class="ic" src="/f/tekshir-bot/app/icon-512.png">
+  <div class="ticks"><div class="t" id="t1">✅ Telefonda sinaldi</div><div class="t" id="t2">✅ Play uchun fayl (AAB) tayyor</div></div>
+  <img class="shot" id="shot" src="ref/studio-ok.jpg"></div>
+
+<div class="p card" id="rule"><div class="k">Google Play · dasturchi akkaunti</div><div class="big">18+</div><div class="stamp" id="stamp">Men: 12 ❌</div>
+  <div class="mom" id="mom">👩 Akkaunt — oyimniki</div><div class="me" id="me">Men — ilovani yasovchi 👨‍💻</div></div>
+
+<div class="p" id="doc">
+  <div class="card up"><div class="r">🪪 Pasport yuklanmoqda…</div><div class="bar"><i id="pbar"></i></div><div class="st" id="pst">✅ Yuklandi — Google tekshiryapti</div></div>
+  <div class="card mail" id="mail"><div class="from">✉️ Google'dan xat</div><div class="sb">Shaxsni tasdiqlash</div>
+    <div class="no">❌ Manzil hujjati qabul qilinmadi</div><div class="tm">Bir necha soatdan keyin</div></div></div>
+
+<div class="p" id="test"><div class="card ppl" id="ppl"></div>
+  <div class="nums"><div class="card"><b id="n12">0</b><span>sinovchi</span></div><div class="card"><b id="n14">0</b><span>kun</span></div></div></div>
+
+<div class="p" id="half"><div class="bar"><div class="a"><em>💻</em><b>Ilova yasash</b><span>50%</span></div>
+  <div class="b" id="hb"><em>📋</em><b>Qoidalar, hujjatlar, sabr</b><span>50%</span></div></div>
+  <div class="w"><span id="w1">Qoidalar</span><span id="w2">Hujjatlar</span><span id="w3">Sabr ⏳</span></div></div>
+
+<div class="p card" id="end"><div class="ph">📱</div><div class="qq">Android telefoningiz <em>bormi?</em></div><div class="h">Sinovchi bo'ling 🛡</div>
+  <div class="tg">Gmail'ingizni lichkaga: <code>@Abdulkhamid_2905</code></div><div class="a">@ah.digital_01 · ovoz: AI</div></div>
+<div id="sub"><span></span></div>
+
+<script>
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lin = (t, a, b) => cl((t - a) / (b - a));
+const ease = x => 1 - Math.pow(1 - x, 3);
+const back = x => { const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const $ = id => document.getElementById(id);
+let B = {}; window.setBeats = b => (B = b);
+$("ppl").innerHTML = Array.from({ length: 12 }, () => "<i>🧑</i>").join("");
+function panel(el, t, a, b, rot = 0) {
+  const p = ease(lin(t, a, a + .4)) * (1 - ease(lin(t, b - .3, b)));
+  el.style.opacity = p; el.style.transform = `translate(-50%,-50%) translateY(${(1 - p) * 110}px) rotate(${(1 - p) * rot}deg) scale(${.92 + .08 * p})`;
+  return p;
+}
+const pop = (el, t, a, from = 30) => { const p = lin(t, a, a + .3); el.style.opacity = ease(p); el.style.transform = `translateY(${(1 - ease(p)) * from}px) scale(${.9 + .1 * back(p)})`; };
+window.render = function (t) {
+  const S = B.seg;
+  // 1 · Hook
+  const hk = $("hook"); const hp = panel(hk, t, -1, S.a1.t - .05);
+  hk.querySelector(".r").style.transform = `rotate(${Math.sin(t * 18) * 3 * lin(t, S.h1.t + .6, S.h1.t + .8) * (1 - lin(t, S.h1.t + 1.3, S.h1.t + 1.5))}deg)`;
+  hk.querySelector("h1").style.opacity = ease(lin(t, S.h2.t, S.h2.t + .3));
+  // Bosqich yorlig'i
+  let c = 0;
+  const chip = (txt, a, b) => { if (t >= a && t < b) { $("chip").textContent = txt; c = ease(lin(t, a, a + .3)) * (1 - ease(lin(t, b - .25, b))); } };
+  chip("1 · Ilova tayyor 💻", S.a1.t, S.q1.t); chip("2 · Qoida 🔞", S.q1.t, S.d1.t); chip("3 · Hujjatlar 🪪", S.d1.t, S.s1.t);
+  chip("4 · Sinovchilar 👥", S.s1.t, S.l1.t); chip("Saboq 💡", S.l1.t, S.c1.t);
+  $("chip").style.opacity = c;
+  // 2 · Tayyor
+  panel($("ready"), t, S.a1.t, S.q1.t);
+  pop($("t1"), t, S.a2.t); pop($("t2"), t, S.a3.t);
+  const sp = ease(lin(t, S.a3.t + .5, S.a3.t + .9)); $("shot").style.opacity = sp; $("shot").style.transform = `translateX(${(1 - sp) * 300}px) rotate(${(1 - sp) * 4}deg)`;
+  // 3 · 18+
+  panel($("rule"), t, S.q1.t, S.d1.t, -3);
+  $("stamp").style.setProperty("--s", back(lin(t, S.q2.t + 1.2, S.q2.t + 1.5)));
+  pop($("mom"), t, S.q3.t + .6); pop($("me"), t, S.q3.t + 1.3);
+  // 4 · Hujjat va xat
+  panel($("doc"), t, S.d1.t, S.s1.t);
+  $("pbar").style.setProperty("--w", (100 * ease(lin(t, S.d1.t + .2, S.d1.t + 1.2))).toFixed(1) + "%");
+  pop($("pst"), t, S.d1.t + 1.2);
+  const mp = lin(t, S.d2.t + .9, S.d2.t + 1.3); $("mail").style.opacity = ease(mp);
+  $("mail").style.transform = `translateY(${(1 - ease(mp)) * 80}px) scale(${.9 + .1 * back(mp)}) translateX(${t > S.d3.t && t < S.d3.t + .5 ? Math.sin(t * 60) * 10 * (1 - lin(t, S.d3.t, S.d3.t + .5)) : 0}px)`;
+  // 5 · 12 × 14
+  panel($("test"), t, S.s1.t, S.l1.t);
+  const k12 = Math.round(12 * ease(lin(t, S.s2.t, S.s2.t + 1.2))), k14 = Math.round(14 * ease(lin(t, S.s2.t + 1.2, S.s2.t + 2.3)));
+  $("n12").textContent = k12 + "/12"; $("n14").textContent = k14;
+  [...$("ppl").children].forEach((e, i) => e.classList.toggle("on", i < k12));
+  // 6 · Yarmi
+  panel($("half"), t, S.l1.t, S.c1.t);
+  $("hb").style.setProperty("--w", (100 * ease(lin(t, S.l2.t, S.l2.t + .6))).toFixed(1) + "%");
+  pop($("w1"), t, S.l3.t); pop($("w2"), t, S.l3.t + .45); pop($("w3"), t, S.l3.t + .95);
+  // 7 · CTA
+  const ep = ease(lin(t, S.c1.t, S.c1.t + .45));
+  $("end").style.opacity = ep; $("end").style.transform = `translate(-50%,-50%) translateY(${(1 - ep) * 80}px) scale(${.9 + .1 * back(lin(t, S.c1.t, S.c1.t + .45))})`;
+  // Subtitr (hook va oxirgi kartochkada matn ekranda bor — subtitr yo'q)
+  const s = (B.subs || []).filter(x => t >= x.t && t < x.e).pop();
+  const sub = $("sub"); sub.firstChild.textContent = s ? s.text : "";
+  sub.style.opacity = s && t >= S.a1.t && t < S.c1.t ? ease(lin(t, s.t, s.t + .2)) : 0;
+};
+window.ready = Promise.all([document.fonts.ready, ...[...document.images].map(i => i.complete ? 1 : new Promise(r => (i.onload = r)))]).then(() => true);
+</script></body></html>

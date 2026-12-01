@@ -1,0 +1,258 @@
+{
+ "_izoh": "Reels 24 — Google Play. mix.py yaratadi.",
+ "end": 36.31,
+ "seg": {
+  "h1": {
+   "t": 0.25,
+   "e": 2.363
+  },
+  "h2": {
+   "t": 2.483,
+   "e": 4.337
+  },
+  "a1": {
+   "t": 4.637,
+   "e": 6.051
+  },
+  "a2": {
+   "t": 6.151,
+   "e": 7.048
+  },
+  "a3": {
+   "t": 7.128,
+   "e": 8.89
+  },
+  "q1": {
+   "t": 9.19,
+   "e": 10.792
+  },
+  "q2": {
+   "t": 10.872,
+   "e": 13.142
+  },
+  "q3": {
+   "t": 13.262,
+   "e": 15.069
+  },
+  "d1": {
+   "t": 15.369,
+   "e": 16.581
+  },
+  "d2": {
+   "t": 16.681,
+   "e": 18.877
+  },
+  "d3": {
+   "t": 18.957,
+   "e": 20.674
+  },
+  "s1": {
+   "t": 20.974,
+   "e": 21.897
+  },
+  "s2": {
+   "t": 21.977,
+   "e": 24.729
+  },
+  "l1": {
+   "t": 25.079,
+   "e": 26.704
+  },
+  "l2": {
+   "t": 26.824,
+   "e": 28.297
+  },
+  "l3": {
+   "t": 28.357,
+   "e": 29.703
+  },
+  "c1": {
+   "t": 30.053,
+   "e": 31.402
+  },
+  "c2": {
+   "t": 31.482,
+   "e": 32.199
+  },
+  "c3": {
+   "t": 32.259,
+   "e": 33.913
+  }
+ },
+ "w": {},
+ "subs": [
+  {
+   "t": 0.25,
+   "e": 2.46,
+   "text": "Men hali 12 yoshga ham to'lmaganman"
+  },
+  {
+   "t": 2.48,
+   "e": 4.44,
+   "text": "Google Play'ga ilova chiqara olamanmi? 🤔"
+  },
+  {
+   "t": 4.64,
+   "e": 6.15,
+   "text": "Tekshir ilovasi tayyor ✅"
+  },
+  {
+   "t": 6.15,
+   "e": 7.15,
+   "text": "Telefonda sinadim,"
+  },
+  {
+   "t": 7.13,
+   "e": 8.99,
+   "text": "Google Play uchun faylini ham yasadim"
+  },
+  {
+   "t": 9.19,
+   "e": 10.89,
+   "text": "Lekin Google'ning qoidasi bor:"
+  },
+  {
+   "t": 10.87,
+   "e": 13.24,
+   "text": "dasturchi akkaunti faqat 18 yoshdan 🔞"
+  },
+  {
+   "t": 13.26,
+   "e": 15.17,
+   "text": "Shuning uchun akkaunt — oyimniki"
+  },
+  {
+   "t": 15.37,
+   "e": 16.68,
+   "text": "Oyim pasportini yukladi"
+  },
+  {
+   "t": 16.68,
+   "e": 18.98,
+   "text": "Bir necha soatdan keyin Google'dan xat keldi:"
+  },
+  {
+   "t": 18.96,
+   "e": 20.77,
+   "text": "manzil hujjati qabul qilinmadi ❌"
+  },
+  {
+   "t": 20.97,
+   "e": 22.0,
+   "text": "Yana bir shart bor:"
+  },
+  {
+   "t": 21.98,
+   "e": 24.83,
+   "text": "12 kishi ilovani 14 kun sinab ko'rishi kerak"
+  },
+  {
+   "t": 25.08,
+   "e": 26.8,
+   "text": "Ilova yasash — ishning yarmi"
+  },
+  {
+   "t": 26.82,
+   "e": 28.4,
+   "text": "Qolgan yarmi —"
+  },
+  {
+   "t": 28.36,
+   "e": 29.8,
+   "text": "qoidalar, hujjatlar va sabr"
+  },
+  {
+   "t": 30.05,
+   "e": 31.5,
+   "text": "Android telefoningiz bormi?"
+  },
+  {
+   "t": 31.48,
+   "e": 32.3,
+   "text": "Sinovchi bo'ling —"
+  },
+  {
+   "t": 32.26,
+   "e": 34.01,
+   "text": "Gmail'ingizni lichkamga yozing 👇"
+  }
+ ],
+ "talk": [
+  [
+   0.25,
+   2.36
+  ],
+  [
+   2.48,
+   4.34
+  ],
+  [
+   4.64,
+   6.05
+  ],
+  [
+   6.15,
+   7.05
+  ],
+  [
+   7.13,
+   8.89
+  ],
+  [
+   9.19,
+   10.79
+  ],
+  [
+   10.87,
+   13.14
+  ],
+  [
+   13.26,
+   15.07
+  ],
+  [
+   15.37,
+   16.58
+  ],
+  [
+   16.68,
+   18.88
+  ],
+  [
+   18.96,
+   20.67
+  ],
+  [
+   20.97,
+   21.9
+  ],
+  [
+   21.98,
+   24.73
+  ],
+  [
+   25.08,
+   26.7
+  ],
+  [
+   26.82,
+   28.3
+  ],
+  [
+   28.36,
+   29.7
+  ],
+  [
+   30.05,
+   31.4
+  ],
+  [
+   31.48,
+   32.2
+  ],
+  [
+   32.26,
+   33.91
+  ]
+ ]
+}
