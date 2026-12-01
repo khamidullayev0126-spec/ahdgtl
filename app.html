@@ -123,6 +123,11 @@
     .tool > span:nth-child(2) { flex: 1; min-width: 0; } .tool b { display: block; font-size: 16px; } .tool .s { font-size: 13px; color: var(--muted); }
     .tool-ic { flex: none; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-size: 24px; }
     .tip { background: var(--card); border: 1px solid var(--line); }
+    .calc-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+    .calc-row:first-of-type { border-top: 0; }
+    .stepper { display: flex; align-items: center; gap: 6px; flex: none; }
+    .stepper button { width: 40px; height: 40px; border-radius: 20px; border: 2px solid var(--field); background: transparent; font-size: 20px; font-weight: 800; cursor: pointer; color: inherit; }
+    .stepper output { min-width: 26px; text-align: center; font-weight: 800; }
     .chips.scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; } .chips.scroll::-webkit-scrollbar { display: none; } .chips.scroll .chip { flex: none; }
     .tk-list { margin: 6px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.45; } .tk-list.plain { list-style: none; padding-left: 0; }
     .qr-canvas { width: 100%; max-width: 360px; height: auto; align-self: center; border-radius: 18px; border: 1px solid var(--line); background: #fff; }
@@ -157,6 +162,7 @@
     .st.bekor { background: #eee; color: var(--muted); }
     .install { border: 2px dashed var(--accent); background: transparent; }
   </style>
+  <script src="/news.js?v=1"></script>
   <script src="/i18n-app.js"></script>
   <script src="/i18n.js"></script>
 </head>
@@ -203,6 +209,7 @@ const ICON = {
   dl: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>'
 };
 const REELS = [
+  { id: "21", t: "Claude bilan 36 GB" }, { id: "19", t: "Men va BUDDY" },
   { id: "01", t: "Siz bilmagan web saytlar" }, { id: "02", t: "60 soniyada CSS" },
   { id: "06", t: "AI va kod" }, { id: "12", t: "Men va loyihalarim" }
 ];
@@ -217,7 +224,7 @@ const FAQ = [
   ["Natija yoqmasa-chi?", "Har bir ishga 2 marta bepul tuzatish kiritiladi."]
 ];
 
-const state = { services: [], me: null, orders: [], filter: "all", pick: null, sent: null, group: "B", ba: 50, chat: [], chatSession: "", busy: false };
+const state = { calc: {}, calcNote: "", services: [], me: null, orders: [], filter: "all", pick: null, sent: null, group: "B", ba: 50, chat: [], chatSession: "", busy: false };
 
 // ================= Ekranlar =================
 const screens = {
@@ -237,6 +244,7 @@ const screens = {
       <a class="tool" href="#tekshir"><span class="tool-ic" style="background:#1f6f4a">🛡</span><span><b>Firibgarlikni tekshirish</b><span class="s">Shubhali SMS, havola yoki APK fayl</span></span><span aria-hidden="true">›</span></a>
       <a class="tool" href="#qr"><span class="tool-ic" style="background:#26283a">🔳</span><span><b>QR kod yasash</b><span class="s">Menyu, Wi-Fi, Instagram uchun</span></span><span aria-hidden="true">›</span></a>
       ${window.FOYDALI ? `<span class="kicker">💡 Kun maslahati</span>${window.FOYDALI.tipCard(window.FOYDALI.TIPS[window.FOYDALI.dayIndex()])}<a class="btn ghost sm" href="#maslahat">Barcha maslahatlar</a>` : ""}
+      ${newsCard()}
       <h2>Mashhur xizmatlar</h2>
       ${pop.map(serviceCard).join("")}
       <a class="btn ghost" href="#xizmatlar">Barcha xizmatlar</a>
@@ -250,6 +258,7 @@ const screens = {
       <p class="lead">Bir martalik buyurtma yoki oylik/yillik obuna — o'zingizga qulayini tanlang.</p>
       <div class="chips" role="group" aria-label="Turi bo'yicha saralash">${chips.map(([id, l]) => `<button class="chip" type="button" data-filter="${id}" aria-pressed="${state.filter === id}">${l}</button>`).join("")}</div>
       ${list.map(serviceCard).join("") || '<p class="small">Yuklanmoqda…</p>'}
+      ${calcCard()}
       <a class="li white" href="/shartlar.html"><span style="flex:1"><b>Xizmat shartlari</b></span><span aria-hidden="true">›</span></a>`;
   } },
 
@@ -272,7 +281,7 @@ const screens = {
         <div class="field"><label for="o-name">Ismingiz</label><input id="o-name" name="name" autocomplete="name" value="${esc(u.name || "")}" required></div>
         <div class="field"><label for="o-contact">Telefon yoki Telegram</label><input id="o-contact" name="contact" inputmode="tel" placeholder="+998 90 123 45 67 yoki @username" value="${esc(contact)}" required><span class="small">Shu raqam yoki username orqali bog'lanaman.</span></div>
         <div class="field"><label for="o-service">Xizmat</label><select id="o-service" name="serviceId">${state.services.map(x => `<option value="${x.id}" ${s && x.id === s.id ? "selected" : ""}>${esc(x.name)} — ${fmt(x.price)} so'm / ${esc(x.period)}</option>`).join("")}</select></div>
-        <div class="field"><label for="o-msg">Izoh <span style="font-weight:400;color:var(--muted)">(ixtiyoriy)</span></label><textarea id="o-msg" name="message" rows="4" maxlength="1000" placeholder="Nima kerakligini qisqacha yozing"></textarea></div>
+        <div class="field"><label for="o-msg">Izoh <span style="font-weight:400;color:var(--muted)">(ixtiyoriy)</span></label><textarea id="o-msg" name="message" rows="4" maxlength="1000" placeholder="Nima kerakligini qisqacha yozing">${esc(state.calcNote)}</textarea></div>
         <p class="err" id="o-err" role="alert" hidden></p>
         <button class="btn" type="submit" id="o-send">Buyurtmani yuborish</button>
         <p class="small" style="text-align:center">Yuborish bilan <a href="/shartlar.html">xizmat shartlariga</a> rozilik bildirasiz.</p>
@@ -365,6 +374,35 @@ function serviceCard(s) {
   </article>`;
 }
 
+// Yangiliklar (news.js): bosh ekranda eng yangi 2 tasi
+function newsCard() {
+  const list = (window.NEWS || []).slice(0, 2);
+  if (!list.length) return "";
+  return `<h2>Yangiliklar</h2>${list.map(n => `<a class="tool" href="${esc(n.link || "/#yangiliklar")}"${/^https?:/.test(n.link || "") ? ' target="_blank" rel="noopener"' : ""}><span class="tool-ic" style="background:var(--accent-soft)">${esc(n.icon || "📰")}</span><span><b>${esc(n.title)}</b><span class="s">${esc(n.date.split("-").reverse().join("."))}</span></span><span aria-hidden="true">›</span></a>`).join("")}
+    <a class="btn ghost sm" href="/#yangiliklar">Barcha yangiliklar</a>`;
+}
+
+// Narx kalkulyatori: faqat bir martalik xizmatlar (obunalar alohida kartada). Saytdagi kalkulyator bilan bir xil hisob.
+const CALC_IDS = ["video", "vizitka", "slayd", "katta-sayt"];
+function calcItems() { return CALC_IDS.map(id => state.services.find(s => s.id === id)).filter(Boolean); }
+function calcTotal() { return calcItems().reduce((a, s) => a + s.price * (state.calc[s.id] || 0), 0); }
+function calcCard() {
+  const items = calcItems();
+  if (!items.length) return "";
+  const total = calcTotal(), pro = state.services.find(s => s.id === "pro");
+  const media = (state.calc.video || 0) + (state.calc.slayd || 0);
+  const hint = pro && total > pro.price && media <= 15 ? `💡 Bu xizmatlar Pro obunaga kiradi — 1 oy ${fmt(pro.price)} so'm.` : "";
+  return `<section class="card" id="calc">
+    <h2>Hisoblab ko'ring</h2>
+    <p class="lead" style="font-size:14px">Kerakli xizmatlar sonini tanlang — umumiy narx darhol chiqadi.</p>
+    ${items.map(s => `<div class="calc-row"><span style="min-width:0"><b>${esc(s.name)}</b><span class="small" style="display:block">${fmt(s.price)} so'm / ${esc(s.period)}</span></span>
+      <span class="stepper"><button type="button" data-calc="${s.id}" data-d="-1" aria-label="${esc(s.name)} — kamaytirish">−</button><output aria-live="polite">${state.calc[s.id] || 0}</output><button type="button" data-calc="${s.id}" data-d="1" aria-label="${esc(s.name)} — ko'paytirish">+</button></span></div>`).join("")}
+    <div class="row" style="margin-top:12px"><span>Jami</span><b class="price" style="font-size:22px">${fmt(total)} so'm</b></div>
+    ${hint ? `<p class="small">${hint}</p>` : ""}
+    <a class="btn" style="width:100%;margin-top:12px" href="#buyurtma" data-act="calc-order" ${total ? "" : 'aria-disabled="true"'}>Shu buyurtmani yuborish</a>
+  </section>`;
+}
+
 function orderList(list) {
   return `<ul class="list">${list.map(o => `<li class="li white"><span style="flex:1;min-width:0"><b>${esc(o.serviceName)}</b><span class="s">#${esc(o.code)} · ${fmt(o.price)} so'm · ${new Date(o.createdAt).toLocaleDateString("uz-UZ")}</span></span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><span class="st ${esc(o.status)}">${STATUS[o.status] || esc(o.status)}</span>${o.due && !o.due.locked ? `<a class="btn sm" style="height:36px" href="/tolov.html?o=${esc(o.code)}">To'lash</a>` : ""}</span></li>`).join("")}</ul>`;
 }
@@ -391,10 +429,20 @@ document.getElementById("back").addEventListener("click", () => { if (history.le
 
 // ================= Harakatlar =================
 document.addEventListener("click", async e => {
-  const t = e.target.closest("[data-filter],[data-pick],[data-group],[data-reel],[data-act]");
+  const t = e.target.closest("[data-filter],[data-pick],[data-group],[data-reel],[data-act],[data-calc]");
   if (!t) return;
+  if (t.dataset.calc) {
+    const id = t.dataset.calc; state.calc[id] = Math.max(0, Math.min(20, (state.calc[id] || 0) + Number(t.dataset.d)));
+    const y = window.scrollY; render(); window.scrollTo(0, y); return;
+  }
+  if (t.dataset.act === "calc-order") {
+    const list = calcItems().filter(s => state.calc[s.id] > 0);
+    if (!list.length) { e.preventDefault(); return; }
+    state.pick = list[0].id; state.sent = null;
+    state.calcNote = "Kalkulyator: " + list.map(s => `${s.name} × ${state.calc[s.id]}`).join(", ") + ` — jami ${fmt(calcTotal())} so'm.`;
+  }
   if (t.dataset.filter) { state.filter = t.dataset.filter; render(); }
-  if (t.dataset.pick) { state.pick = t.dataset.pick; state.sent = null; }
+  if (t.dataset.pick) { state.pick = t.dataset.pick; state.sent = null; state.calcNote = ""; }
   if (t.dataset.group) { state.group = t.dataset.group; render(); }
   if (t.dataset.reel) openReel(t.dataset.reel);
   if (t.dataset.act === "again") { state.sent = null; render(); }
@@ -441,7 +489,7 @@ async function sendOrder(form) {
     const data = await r.json().catch(() => ({}));
     if (r.status === 401) { if (await signIn("/app.html#buyurtma")) { btn.disabled = false; btn.textContent = "Buyurtmani yuborish"; return sendOrder(form); } return; }
     if (!r.ok) throw new Error(data.error || "Buyurtma yuborilmadi.");
-    state.sent = data; loadMe(); render(); scrollTo(0, 0);
+    state.sent = data; state.calc = {}; state.calcNote = ""; loadMe(); render(); scrollTo(0, 0);
   } catch (x) {
     err.textContent = x.message === "Failed to fetch" ? "Internet bilan bog'lanib bo'lmadi." : x.message; err.hidden = false;
     btn.disabled = false; btn.textContent = "Buyurtmani yuborish";

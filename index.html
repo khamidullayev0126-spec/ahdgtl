@@ -37,6 +37,7 @@
     <div class="nav-links" id="nav-links">
       <a href="#xizmatlar">Xizmatlar</a>
       <a href="#ishlar">Ishlarim</a>
+      <a href="#yangiliklar">Yangiliklar</a>
       <a href="#savollar">Savollar</a>
       <a href="blog/">Blog</a>
       <a href="#aloqa">Aloqa</a>
@@ -160,11 +161,22 @@
     <h2 class="section-title">Claude bilan yasaganlarim</h2>
     <p class="section-lead">Instagram uchun Reels videolar — ssenariy, ovoz va montaj AI yordamida. Videoni bossangiz, to'xtaydi.</p>
     <div class="reels">
+      <figure class="reel"><video src="reel-21.mp4" poster="reel-21.webp" muted loop playsinline preload="none" aria-label="Reels: Claude bilan 36 GB joy bo'shatish"></video><figcaption>Claude bilan 36 GB</figcaption></figure>
+      <figure class="reel"><video src="reel-19.mp4" poster="reel-19.webp" muted loop playsinline preload="none" aria-label="Reels: Men va BUDDY — uy vazifasi"></video><figcaption>Men va BUDDY</figcaption></figure>
       <figure class="reel"><video src="reel-01.mp4" poster="reel-01.webp" muted loop playsinline preload="none" aria-label="Reels: dizaynerlar uchun 3 ta bepul sayt"></video><figcaption>Siz bilmagan web saytlar</figcaption></figure>
       <figure class="reel"><video src="reel-02.mp4" poster="reel-02.webp" muted loop playsinline preload="none" aria-label="Reels: flexbox bilan markazga qo'yish"></video><figcaption>60 soniyada CSS</figcaption></figure>
       <figure class="reel"><video src="reel-06.mp4" poster="reel-06.webp" muted loop playsinline preload="none" aria-label="Reels: AI limiti tugadi hazili"></video><figcaption>AI va kod</figcaption></figure>
       <figure class="reel"><video src="reel-12.mp4" poster="reel-12.webp" muted loop playsinline preload="none" aria-label="Reels: JavaScript yo'lim"></video><figcaption>Men va loyihalarim</figcaption></figure>
     </div>
+  </section>
+
+  <section id="yangiliklar">
+    <span class="tag tag-accent">Yangiliklar</span>
+    <h2 class="section-title">Nima yangi?</h2>
+    <p class="section-lead">AHdigital'da nima yangi — qisqa va sanasi bilan.</p>
+    <!-- Ro'yxat news.js dan chiziladi -->
+    <div class="news" id="news-list"></div>
+    <button class="btn btn-secondary news-more-btn" type="button" id="news-more" hidden>Yana ko'rsatish</button>
   </section>
 
   <section id="men-haqimda" class="about">
@@ -304,6 +316,7 @@
 <script src="contact.js"></script>
 <script src="script.js"></script>
 <script src="extras.js"></script>
+<script src="news.js"></script>
 <script src="yt-lite.js" defer></script>
 <script src="consent.js"></script>
 </body>

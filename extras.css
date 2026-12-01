@@ -70,7 +70,7 @@
 
 /* ---------- Ishlarim: Reels ---------- */
 #ishlar { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s3); }
-.reels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s4); width: 100%; margin-top: var(--s4); }
+.reels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 880px; gap: var(--s4); width: 100%; margin-top: var(--s4); }
 .reel { margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .reel video { width: 100%; max-width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 22px; background: var(--surface); cursor: pointer;
   box-shadow: var(--shadow); transition: transform .25s ease; display: block; }
@@ -154,3 +154,15 @@
   .reel video, .card, .m-cta { transition: none; }
   .reel video:hover, .card:hover { transform: none; }
 }
+
+/* ================= Yangiliklar (news.js) ================= */
+.news { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--s4); width: 100%; margin-top: var(--s4); }
+.news-card { display: flex; gap: 14px; align-items: flex-start; padding: 18px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow); min-width: 0; }
+.news-card[hidden] { display: none; }
+.news-ic { flex: none; width: 48px; height: 48px; border-radius: 16px; background: var(--accent-soft); display: grid; place-items: center; font-size: 24px; }
+.news-body { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.news-body time { font-size: 13px; font-weight: 700; color: var(--accent); }
+.news-body h3 { margin: 0; font-size: 17px; line-height: 1.3; text-wrap: balance; }
+.news-body p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.news-more { font-weight: 700; font-size: 14px; margin-top: 2px; }
+.news-more-btn { margin-top: var(--s4); }

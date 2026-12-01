@@ -24,21 +24,57 @@ window.WORKS = [
   {
     "slug": "tekshir",
     "cat": [
+      "ai",
+      "sayt"
+    ],
+    "status": "bot · ilova · kengaytma",
+    "title": "Tekshir — firibgarlikdan himoya",
+    "desc": "Shubhali xabar, havola, APK fayl, skrinshot va QR kodni tekshiradi: ✅ / 🟡 / 🔴. Telegram bot, Android ilova, brauzer kengaytmasi va iPhone veb-ilova; ota-onalar uchun oila himoyasi. 200+ avtomatik test.",
+    "tags": [
+      "Node.js",
+      "Kotlin",
+      "JavaScript",
+      "SQLite",
+      "Claude"
+    ],
+    "image": "images/ishlar/tekshir.webp",
+    "link": "https://tekshir.ah-digital.uz",
+    "linkText": "Ilovani ochish"
+  },
+  {
+    "slug": "parol-qalasi",
+    "cat": [
+      "sayt",
+      "dizayn"
+    ],
+    "status": "brauzer o'yini",
+    "title": "Parol qal'asi",
+    "desc": "Kamon bilan parol topish o'yini: o'z qal'angizni kuchli parol bilan qurasiz, boshqalarnikini buzasiz. Reyting, bonuslar, 3 til.",
+    "tags": [
+      "JavaScript",
+      "Canvas",
+      "Node.js"
+    ],
+    "image": "images/ishlar/parol-qalasi.webp",
+    "link": "https://tekshir.ah-digital.uz/qala",
+    "linkText": "O'ynash"
+  },
+  {
+    "slug": "admin-bot",
+    "cat": [
       "ai"
     ],
     "status": "telegram bot",
-    "title": "Tekshir — firibgarlikka qarshi bot",
-    "desc": "Shubhali havola, xabar, APK fayl yoki karta raqamini bir necha soniyada tekshiradi: ✅ / 🟡 / 🔴. 3 til, guruh rejimi, shikoyatlar, 100+ avtomatik test.",
+    "title": "AI admin bot",
+    "desc": "Mijozlarning savollariga AI javob beradi, rasm va videolarni qabul qiladi, spamni bloklaydi. Egasi esa javobni to'g'ridan-to'g'ri Telegram'dan qaytaradi.",
     "tags": [
       "Node.js",
-      "grammY",
-      "SQLite",
-      "VirusTotal",
+      "Telegram Bot API",
       "Claude"
     ],
-    "image": "images/ishlar/tekshir-bot.webp",
-    "link": "https://t.me/tekshirbot_bot?start=sayt",
-    "linkText": "Botni ochish"
+    "image": "",
+    "link": "ishlar/ahdigital.html",
+    "linkText": "Batafsil"
   },
   {
     "slug": "admin",
@@ -81,7 +117,7 @@ window.WORKS = [
     ],
     "status": "xizmat",
     "title": "Instagram Reels videolar",
-    "desc": "Ssenariy, ovoz va montaj — Claude va AI vositalari yordamida.",
+    "desc": "Ssenariy, ovoz va montaj — Claude va AI vositalari yordamida. «Men va BUDDY» seriyasi va AI darslari: har biri 1 800 — 2 200+ marta ko'rilgan.",
     "tags": [
       "Claude",
       "AI",

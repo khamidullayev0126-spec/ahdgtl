@@ -1,0 +1,84 @@
+// AHdigital yangiliklari — bosh sahifadagi «Yangiliklar» bo'limi va ilovadagi kartochka shu ro'yxatdan chiziladi.
+// Yangi xabar qo'shish: ro'yxat BOSHIGA obyekt qo'shing (eng yangisi birinchi). Faqat haqiqatan bo'lgan narsalar, sanasi bilan.
+// Tarjima: pastdagi I18N_EXTRA lug'atiga "O'zbekcha": ["Ruscha", "Inglizcha"] qo'shing.
+window.NEWS = [
+  { date: "2026-12-01", icon: "🧮", title: "Ilovada narx kalkulyatori va yangi portfolio",
+    text: "Ilovaning «Xizmatlar» bo'limida endi narxni o'zingiz hisoblaysiz. Portfolioga Tekshir, «Parol qal'asi» o'yini va AI admin bot qo'shildi.",
+    link: "/portfolio.html", linkText: "Portfolioni ko'rish" },
+  { date: "2026-11-30", icon: "🌍", title: "Tekshir va «Parol qal'asi» endi ingliz tilida",
+    text: "Tekshir veb-ilovasi, maxfiylik siyosati va «Parol qal'asi» o'yini — o'zbek, rus va ingliz tillarida.",
+    link: "https://tekshir.ah-digital.uz/?lang=en", linkText: "Tekshir'ni ochish" },
+  { date: "2026-11-30", icon: "🤖", title: "AI admin bot rasm va videolarni ham qabul qiladi",
+    text: "Telegram'dagi mijozlar boti endi rasm, video va fayllarni ham qabul qiladi, rasmdagi narsani tushunadi va spamni bloklaydi." },
+  { date: "2026-11-29", icon: "🛡", title: "Tekshir: skrinshot, QR kod va soxta «yordam» akkauntlari",
+    text: "Bot endi skrinshot va QR kodni ham tekshiradi, soxta bank «yordam» akkauntlarini taniydi va ota-onalarga haftalik oila hisobotini yuboradi.",
+    link: "https://t.me/tekshirbot_bot?start=sayt", linkText: "Botni ochish" },
+  { date: "2026-11-25", icon: "🧩", title: "Tekshir brauzer kengaytmasi va iPhone veb-ilovasi",
+    text: "Chrome, Edge va Yandex uchun kengaytma xavfli saytni ochishdan oldin ogohlantiradi. iPhone'da esa Tekshir'ni ekranga o'rnatish mumkin.",
+    link: "https://tekshir.ah-digital.uz", linkText: "Batafsil" },
+  { date: "2026-11-25", icon: "📝", title: "Blog: Firibgarlik SMS'ini qanday tanish mumkin",
+    text: "7 ta belgi, eng ko'p uchraydigan usullar va kodni yuborib qo'ysangiz nima qilish kerak.",
+    link: "/blog/firibgarlik-sms.html", linkText: "O'qish" },
+  { date: "2026-11-25", icon: "🚀", title: "Blog: Techstars Startup Week'da nimalarni o'rgandim",
+    text: "Uch kunlik Startup Week'dan saboqlar — yosh asoschi ko'zi bilan.",
+    link: "/blog/techstars-startup-week.html", linkText: "O'qish" },
+  { date: "2026-11-24", icon: "⚡", title: "Blog: Claude bilan 15 daqiqada sayt",
+    text: "Bitta sahifali biznes saytni AI bilan qanday tez yasash — qadam-baqadam.",
+    link: "/blog/claude-15-daqiqada-sayt.html", linkText: "O'qish" }
+];
+
+window.I18N_EXTRA = Object.assign(window.I18N_EXTRA || {}, {
+  "Yangiliklar": ["Новости", "News"],
+  "AHdigital'da nima yangi — qisqa va sanasi bilan.": ["Что нового в AHdigital — коротко и с датами.", "What's new at AHdigital — short and dated."],
+  "Yana ko'rsatish": ["Показать ещё", "Show more"],
+  "Barcha yangiliklar": ["Все новости", "All news"],
+  "Ilovada narx kalkulyatori va yangi portfolio": ["Калькулятор цен в приложении и новое портфолио", "Price calculator in the app and a new portfolio"],
+  "Ilovaning «Xizmatlar» bo'limida endi narxni o'zingiz hisoblaysiz. Portfolioga Tekshir, «Parol qal'asi» o'yini va AI admin bot qo'shildi.": ["В разделе «Услуги» приложения теперь можно самому рассчитать цену. В портфолио добавлены Tekshir, игра «Крепость паролей» и AI-админ-бот.", "You can now estimate the price yourself in the app's Services tab. Tekshir, the Password Castle game and the AI admin bot were added to the portfolio."],
+  "Portfolioni ko'rish": ["Смотреть портфолио", "View portfolio"],
+  "Tekshir va «Parol qal'asi» endi ingliz tilida": ["Tekshir и «Крепость паролей» теперь на английском", "Tekshir and Password Castle are now in English"],
+  "Tekshir veb-ilovasi, maxfiylik siyosati va «Parol qal'asi» o'yini — o'zbek, rus va ingliz tillarida.": ["Веб-приложение Tekshir, политика конфиденциальности и игра «Крепость паролей» — на узбекском, русском и английском.", "The Tekshir web app, its privacy policy and the Password Castle game — in Uzbek, Russian and English."],
+  "Tekshir'ni ochish": ["Открыть Tekshir", "Open Tekshir"],
+  "AI admin bot rasm va videolarni ham qabul qiladi": ["AI-админ-бот теперь принимает фото и видео", "The AI admin bot now accepts photos and videos"],
+  "Telegram'dagi mijozlar boti endi rasm, video va fayllarni ham qabul qiladi, rasmdagi narsani tushunadi va spamni bloklaydi.": ["Бот для клиентов в Telegram теперь принимает фото, видео и файлы, понимает, что на фото, и блокирует спам.", "The customer bot on Telegram now accepts photos, videos and files, understands what's in a photo and blocks spam."],
+  "Tekshir: skrinshot, QR kod va soxta «yordam» akkauntlari": ["Tekshir: скриншоты, QR-коды и фальшивые аккаунты «поддержки»", "Tekshir: screenshots, QR codes and fake “support” accounts"],
+  "Bot endi skrinshot va QR kodni ham tekshiradi, soxta bank «yordam» akkauntlarini taniydi va ota-onalarga haftalik oila hisobotini yuboradi.": ["Бот теперь проверяет скриншоты и QR-коды, распознаёт фальшивые аккаунты «поддержки» банков и отправляет родителям еженедельный семейный отчёт.", "The bot now checks screenshots and QR codes, recognises fake bank “support” accounts and sends parents a weekly family report."],
+  "Botni ochish": ["Открыть бота", "Open the bot"],
+  "Tekshir brauzer kengaytmasi va iPhone veb-ilovasi": ["Расширение Tekshir для браузера и веб-приложение для iPhone", "Tekshir browser extension and iPhone web app"],
+  "Chrome, Edge va Yandex uchun kengaytma xavfli saytni ochishdan oldin ogohlantiradi. iPhone'da esa Tekshir'ni ekranga o'rnatish mumkin.": ["Расширение для Chrome, Edge и Яндекса предупреждает до открытия опасного сайта. А на iPhone Tekshir можно установить на экран.", "The extension for Chrome, Edge and Yandex warns you before a dangerous site opens. On iPhone, you can add Tekshir to your home screen."],
+  "Batafsil": ["Подробнее", "Details"],
+  "Blog: Firibgarlik SMS'ini qanday tanish mumkin": ["Блог: как распознать мошенническое SMS", "Blog: how to spot a scam SMS"],
+  "7 ta belgi, eng ko'p uchraydigan usullar va kodni yuborib qo'ysangiz nima qilish kerak.": ["7 признаков, самые частые схемы и что делать, если вы уже отправили код.", "7 signs, the most common tricks and what to do if you've already sent the code."],
+  "O'qish": ["Читать", "Read"],
+  "Blog: Techstars Startup Week'da nimalarni o'rgandim": ["Блог: чему я научился на Techstars Startup Week", "Blog: what I learned at Techstars Startup Week"],
+  "Uch kunlik Startup Week'dan saboqlar — yosh asoschi ko'zi bilan.": ["Уроки трёх дней Startup Week — глазами юного основателя.", "Lessons from three days of Startup Week — through a young founder's eyes."],
+  "Blog: Claude bilan 15 daqiqada sayt": ["Блог: сайт за 15 минут с Claude", "Blog: a website in 15 minutes with Claude"],
+  "Bitta sahifali biznes saytni AI bilan qanday tez yasash — qadam-baqadam.": ["Как быстро сделать одностраничный сайт для бизнеса с AI — шаг за шагом.", "How to quickly build a one-page business site with AI — step by step."]
+});
+
+// Bosh sahifa: <div id="news-list"> bo'lsa — dastlab 3 ta, «Yana ko'rsatish» bilan hammasi
+(function () {
+  const box = typeof document !== "undefined" && document.getElementById("news-list");
+  if (!box) return;
+  const months = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
+  const day = d => { const [y, m, dd] = d.split("-").map(Number); return `${dd}-${months[m - 1]}, ${y}`; };
+  const card = n => {
+    const a = document.createElement("article"); a.className = "news-card";
+    a.innerHTML = `<div class="news-ic" aria-hidden="true"></div><div class="news-body"><time></time><h3></h3><p></p></div>`;
+    a.querySelector(".news-ic").textContent = n.icon || "📰";
+    const t = a.querySelector("time"); t.dateTime = n.date; t.textContent = day(n.date);
+    a.querySelector("h3").textContent = n.title; a.querySelector("p").textContent = n.text;
+    if (n.link) {
+      const l = document.createElement("a"); l.className = "news-more"; l.href = n.link; l.textContent = n.linkText + " →";
+      if (/^https?:/.test(n.link)) { l.target = "_blank"; l.rel = "noopener"; }
+      a.querySelector(".news-body").appendChild(l);
+    }
+    return a;
+  };
+  const list = window.NEWS || [];
+  list.forEach((n, i) => { const c = card(n); if (i >= 3) c.hidden = true; box.appendChild(c); });
+  const more = document.getElementById("news-more");
+  if (more) {
+    more.hidden = list.length <= 3;
+    more.addEventListener("click", () => { box.querySelectorAll(".news-card[hidden]").forEach(c => (c.hidden = false)); more.hidden = true; });
+  }
+})();

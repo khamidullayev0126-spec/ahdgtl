@@ -132,3 +132,16 @@ test("AI LEGENDS: darslar hali boshlanmagani yozilgan va tarjima qilingan", () =
   for (const t of [l.soon, l.cta, "Tez orada"]) assert.ok(i18n.includes(JSON.stringify(t) + ":"), `"${t}" i18n.js da yo'q`);
   assert.match(fs.readFileSync(path.join(ROOT, "chat.js"), "utf8"), /s\.soon/, "AI yordamchi ham bilishi kerak");
 });
+
+test("yangiliklar (news.js): sana tartibi, matnlar tarjimasi va ichki havolalar", () => {
+  const ctx = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, "news.js"), "utf8"), ctx);
+  const list = ctx.window.NEWS, dict = ctx.window.I18N_EXTRA;
+  assert.ok(list.length >= 3);
+  list.forEach((n, i) => {
+    assert.match(n.date, /^\d{4}-\d{2}-\d{2}$/);
+    if (i) assert.ok(n.date <= list[i - 1].date, "eng yangisi birinchi bo'lsin: " + n.title);
+    for (const k of ["title", "text", "linkText"]) if (n[k]) assert.ok(dict[n[k]], `tarjima yo'q: ${n[k]}`);
+    if (n.link && n.link.startsWith("/")) assert.ok(fs.existsSync(path.join(ROOT, n.link.split("#")[0])), "havola topilmadi: " + n.link);
+  });
+});

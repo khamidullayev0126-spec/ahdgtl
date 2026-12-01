@@ -131,5 +131,9 @@ window.I18N_EXTRA = Object.assign(window.I18N_EXTRA || {}, {
   "(Add to Home Screen).": ["(Add to Home Screen).", "."],
   "Til": ["Язык", "Language"],
   "Yuborilmoqda…": ["Отправляем…", "Sending…"],
-  "Videoni ko'rish: Siz bilmagan web saytlar": ["Смотреть видео: Сайты, о которых вы не знали", "Watch video: Websites you didn't know"]
+  "Videoni ko'rish: Siz bilmagan web saytlar": ["Смотреть видео: Сайты, о которых вы не знали", "Watch video: Websites you didn't know"],
+  "Claude bilan 36 GB": ["36 ГБ с Claude", "36 GB with Claude"],
+  "Men va BUDDY": ["Я и BUDDY", "Me and BUDDY"],
+  "Videoni ko'rish: Claude bilan 36 GB": ["Смотреть видео: 36 ГБ с Claude", "Watch video: 36 GB with Claude"],
+  "Videoni ko'rish: Men va BUDDY": ["Смотреть видео: Я и BUDDY", "Watch video: Me and BUDDY"]
 });

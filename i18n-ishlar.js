@@ -89,5 +89,17 @@ window.I18N_EXTRA = Object.assign(window.I18N_EXTRA || {}, {
   "Buyurtma berish": ["Заказать", "Order now"],
   "Telegram'da yozish": ["Написать в Telegram", "Message on Telegram"],
   "← Portfolio": ["← Портфолио", "← Portfolio"],
-  "Barcha ishlar": ["Все работы", "All work"]
+  "Barcha ishlar": ["Все работы", "All work"],
+  "bot · ilova · kengaytma": ["бот · приложение · расширение", "bot · app · extension"],
+  "Tekshir — firibgarlikdan himoya": ["Tekshir — защита от мошенников", "Tekshir — anti-scam protection"],
+  "Shubhali xabar, havola, APK fayl, skrinshot va QR kodni tekshiradi: ✅ / 🟡 / 🔴. Telegram bot, Android ilova, brauzer kengaytmasi va iPhone veb-ilova; ota-onalar uchun oila himoyasi. 200+ avtomatik test.": ["Проверяет подозрительные сообщения, ссылки, APK-файлы, скриншоты и QR-коды: ✅ / 🟡 / 🔴. Telegram-бот, Android-приложение, расширение для браузера и веб-приложение для iPhone; защита семьи для родителей. 200+ автотестов.", "Checks suspicious messages, links, APK files, screenshots and QR codes: ✅ / 🟡 / 🔴. Telegram bot, Android app, browser extension and iPhone web app; family protection for parents. 200+ automated tests."],
+  "Ilovani ochish": ["Открыть приложение", "Open the app"],
+  "brauzer o'yini": ["браузерная игра", "browser game"],
+  "Parol qal'asi": ["Крепость паролей", "Password Castle"],
+  "Kamon bilan parol topish o'yini: o'z qal'angizni kuchli parol bilan qurasiz, boshqalarnikini buzasiz. Reyting, bonuslar, 3 til.": ["Игра, где пароль угадывают с помощью лука: стройте свою крепость с сильным паролем и взламывайте чужие. Рейтинг, бонусы, 3 языка.", "A bow-and-arrow password guessing game: build your castle with a strong password and break the others. Leaderboard, bonuses, 3 languages."],
+  "O'ynash": ["Играть", "Play"],
+  "AI admin bot": ["AI-админ-бот", "AI admin bot"],
+  "Mijozlarning savollariga AI javob beradi, rasm va videolarni qabul qiladi, spamni bloklaydi. Egasi esa javobni to'g'ridan-to'g'ri Telegram'dan qaytaradi.": ["AI отвечает на вопросы клиентов, принимает фото и видео, блокирует спам. А владелец отвечает прямо из Telegram.", "AI answers customers' questions, accepts photos and videos and blocks spam, while the owner replies straight from Telegram."],
+  "Ssenariy, ovoz va montaj — Claude va AI vositalari yordamida. «Men va BUDDY» seriyasi va AI darslari: har biri 1 800 — 2 200+ marta ko'rilgan.": ["Сценарий, озвучка и монтаж — с помощью Claude и AI-инструментов. Серия «Я и BUDDY» и уроки по AI: каждое видео — 1 800 – 2 200+ просмотров.", "Script, voice-over and editing — made with Claude and AI tools. The “Me and BUDDY” series and AI lessons: 1,800 – 2,200+ views each."],
+  "Telegram Bot API": ["Telegram Bot API", "Telegram Bot API"]
 });
