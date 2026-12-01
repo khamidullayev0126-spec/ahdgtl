@@ -109,6 +109,8 @@ test("kreditlar: faqat kirgan oladi, to'langach qo'shiladi (bir marta), bepul tu
   assert.equal((await post(`/api/orders/${o.body.id}/paid`, admin, { part: 1, method: "naqd" })).status, 200);
   assert.equal((await get("/api/studio", u)).body.credits, 10);
   assert.equal((await post(`/api/orders/${o.body.id}/paid`, admin, { part: 1, method: "naqd" })).status, 409);
+  const list = (await get("/api/orders", admin)).body;
+  assert.equal((Array.isArray(list) ? list : list.orders).find(x => x.id === o.body.id).status, "bajarildi", "kredit berilgach buyurtma yopiladi");
   const r = await post("/api/studio/post", u, { prompt: "Yangi shokoladli tort chiqdi" });
   assert.equal(r.status, 200); assert.equal(r.body.source, "credit"); assert.equal(r.body.credits, 9);
   const v = await post("/api/studio/vizitka", u, { prompt: "Samarqanddagi uy tortlari" });

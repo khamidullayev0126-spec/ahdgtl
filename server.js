@@ -88,7 +88,12 @@ let studio = null;   // AI studiya (studio.js) — pastda, auth bilan birga yoqi
 function creditOrder(order) {
   const s = SERVICES.find(x => x.id === order.serviceId);
   if (!studio || !s || s.group !== "credit" || !order.tgUserId || payments.dueOf(order)) return false;
-  return studio.addCredits(String(order.tgUserId), s.credits, order.id);
+  const added = studio.addCredits(String(order.tgUserId), s.credits, order.id);
+  if (added) {   // kreditlar berildi — buyurtma bajarildi (admin ro'yxatida ochiq turmasin)
+    const orders = readOrders(), o = orders.find(x => x.id === order.id);
+    if (o && o.status !== "bajarildi") { o.status = "bajarildi"; writeOrders(orders); }
+  }
+  return added;
 }
 const payments = createPayments({
   store, readOrders, writeOrders, services: SERVICES,
@@ -354,7 +359,8 @@ app.post("/api/orders", rateLimit, async (req, res) => {
   const orders = readOrders();
   orders.unshift(order);
   writeOrders(orders);
-  if (bot) bot.onNewOrder(order).catch(err => console.error("Bot xatosi:", err.message));
+  // Kredit paketi: tanlaganda xabar yubormaymiz — egasiga faqat to'lov kelganda xabar boradi (onPaid)
+  if (bot && service.group !== "credit") bot.onNewOrder(order).catch(err => console.error("Bot xatosi:", err.message));
 
   res.status(201).json({ ok: true, id: order.id, telegramLink: bot ? bot.deepLink(order) : "", payUrl: PAY_ON() && payments.dueOf(order) ? "/tolov.html?o=" + order.code : "" });
 });
