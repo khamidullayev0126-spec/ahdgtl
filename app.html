@@ -123,9 +123,41 @@
     .tool > span:nth-child(2) { flex: 1; min-width: 0; } .tool b { display: block; font-size: 16px; } .tool .s { font-size: 13px; color: var(--muted); }
     .tool-ic { flex: none; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-size: 24px; }
     .tip { background: var(--card); border: 1px solid var(--line); }
-    .studio-frame { width: 100%; height: 520px; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
+    .st-hero { position: relative; overflow: hidden; border-radius: 26px; padding: 24px 20px; background: #1d1626; color: #fff; }
+    .st-hero .h1 { color: #fff; font-size: 28px; line-height: 1.15; margin-top: 6px; } .st-hero .lead { color: rgba(255,255,255,.78); }
+    .st-hero .kicker { color: #ffb37c; position: relative; } .st-hero > * { position: relative; }
+    .aurora { position: absolute !important; inset: -40%; background: conic-gradient(from 0deg, #8e3b78, #c4622d, #2b5bb8, #138a7b, #8e3b78); filter: blur(60px); opacity: .55; animation: spin 14s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .grad { background: linear-gradient(90deg, #ffb37c, #ff7ac8, #8fb6ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .studio-kind em { display: block; font-style: normal; font-size: 30px; margin-bottom: 4px; } .studio-kind small { display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); }
+    .opt { font-weight: 400; color: var(--muted); }
+    .inp { min-height: 52px; padding: 0 16px; border-radius: 16px; border: 1px solid var(--field); background: var(--card); font: 16px var(--b); color: var(--ink); width: 100%; }
+    .up-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .up { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 104px; padding: 12px; border: 2px dashed var(--field); border-radius: 18px; background: var(--card); cursor: pointer; text-align: center; transition: border-color .2s, transform .2s; }
+    .up:hover { border-color: var(--accent); transform: translateY(-2px); } .up em { font-style: normal; font-size: 28px; } .up b { font-size: 15px; } .up span { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+    .up img { width: 40px; height: 40px; object-fit: cover; border-radius: 10px; }
+    .thumbs { display: flex; gap: 8px; overflow-x: auto; padding: 2px; }
+    .th { position: relative; flex: none; } .th img { width: 72px; height: 72px; object-fit: cover; border-radius: 14px; }
+    .th button { position: absolute; top: -6px; right: -6px; width: 24px; height: 24px; border-radius: 12px; border: 0; background: #201e1d; color: #fff; font-size: 16px; line-height: 1; cursor: pointer; }
+    .btn.magic { background: linear-gradient(90deg, #8e3b78, #c4622d, #e0a458); background-size: 200% 100%; animation: shine 4s ease infinite; box-shadow: 0 12px 28px rgba(142,59,120,.35); }
+    @keyframes shine { 50% { background-position: 100% 0; } }
+    .st-load, .st-busy { text-align: center; padding: 30px 10px; }
+    .orb { width: 64px; height: 64px; margin: 0 auto; border-radius: 50%; background: conic-gradient(#8e3b78, #c4622d, #2b5bb8, #138a7b, #8e3b78); animation: spin 2.4s linear infinite; filter: blur(.5px); }
+    .orb.big { width: 120px; height: 120px; display: grid; place-items: center; margin-bottom: 18px; box-shadow: 0 0 60px rgba(196,98,45,.45); }
+    .orb.big span { font-size: 44px; animation: spin 2.4s linear infinite reverse; }
+    .st-bar { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; margin: 18px 0; } .st-bar i { display: block; height: 100%; width: 4%; border-radius: 99px; background: linear-gradient(90deg, #8e3b78, #c4622d); transition: width .8s ease; }
+    .st-steps { list-style: none; margin: 0; padding: 0; text-align: left; display: flex; flex-direction: column; gap: 10px; }
+    .st-steps li { padding: 12px 14px; border-radius: 14px; background: var(--card); color: var(--muted); font-weight: 600; transition: all .3s; }
+    .st-steps li.now { color: var(--ink); box-shadow: 0 0 0 2px var(--accent) inset; } .st-steps li.done { color: var(--ink); } .st-steps li.done::after { content: " ✓"; color: #2f7a3a; font-weight: 800; }
+    .st-done { position: relative; overflow: hidden; text-align: center; padding: 20px 10px 4px; }
+    .confetti i { position: absolute; top: -10px; width: 8px; height: 14px; border-radius: 2px; animation: fall 2.6s ease-in forwards; opacity: 0; }
+    .confetti i:nth-child(1) { left: 5%; background: #8e3b78; animation-delay: 0.00s; } .confetti i:nth-child(2) { left: 10%; background: #c4622d; animation-delay: 0.12s; } .confetti i:nth-child(3) { left: 15%; background: #2b5bb8; animation-delay: 0.24s; } .confetti i:nth-child(4) { left: 21%; background: #138a7b; animation-delay: 0.36s; } .confetti i:nth-child(5) { left: 26%; background: #e0a458; animation-delay: 0.48s; } .confetti i:nth-child(6) { left: 31%; background: #ff7ac8; animation-delay: 0.60s; } .confetti i:nth-child(7) { left: 36%; background: #8e3b78; animation-delay: 0.00s; } .confetti i:nth-child(8) { left: 41%; background: #c4622d; animation-delay: 0.12s; } .confetti i:nth-child(9) { left: 47%; background: #2b5bb8; animation-delay: 0.24s; } .confetti i:nth-child(10) { left: 52%; background: #138a7b; animation-delay: 0.36s; } .confetti i:nth-child(11) { left: 57%; background: #e0a458; animation-delay: 0.48s; } .confetti i:nth-child(12) { left: 62%; background: #ff7ac8; animation-delay: 0.60s; } .confetti i:nth-child(13) { left: 67%; background: #8e3b78; animation-delay: 0.00s; } .confetti i:nth-child(14) { left: 73%; background: #c4622d; animation-delay: 0.12s; } .confetti i:nth-child(15) { left: 78%; background: #2b5bb8; animation-delay: 0.24s; } .confetti i:nth-child(16) { left: 83%; background: #138a7b; animation-delay: 0.36s; } .confetti i:nth-child(17) { left: 88%; background: #e0a458; animation-delay: 0.48s; } .confetti i:nth-child(18) { left: 93%; background: #ff7ac8; animation-delay: 0.60s; }
+    @keyframes fall { 0% { opacity: 1; transform: translateY(0) rotate(0); } 100% { opacity: 0; transform: translateY(260px) rotate(540deg); } }
+    .phone-mock { position: relative; margin: 0 auto; width: min(100%, 360px); padding: 14px 10px; border-radius: 40px; background: #1d1c1b; box-shadow: 0 24px 50px rgba(0,0,0,.25); }
+    .phone-mock .notch { width: 90px; height: 18px; border-radius: 0 0 12px 12px; background: #1d1c1b; margin: -14px auto 6px; position: relative; z-index: 1; }
+    .studio-frame { width: 100%; height: 600px; border: 0; border-radius: 28px; background: #fff; display: block; }
     .studio-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .studio-kind { text-align: left; padding: 14px; border-radius: 18px; border: 2px solid var(--field); background: var(--card); cursor: pointer; color: inherit; font: inherit; }
+    .studio-kind { text-align: left; padding: 16px 14px; border-radius: 18px; border: 2px solid var(--field); background: var(--card); cursor: pointer; color: inherit; font: inherit; }
     .studio-kind[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
     .studio-kind b { display: block; font-size: 16px; } .studio-kind span { font-size: 13px; color: var(--muted); }
     .calc-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
@@ -168,6 +200,7 @@
     .install { border: 2px dashed var(--accent); background: transparent; }
   </style>
   <script src="/news.js?v=1"></script>
+  <script src="/studio-template.js?v=2"></script>
   <script src="/i18n-app.js"></script>
   <script src="/i18n.js"></script>
 </head>
@@ -229,7 +262,7 @@ const FAQ = [
   ["Natija yoqmasa-chi?", "Har bir ishga 2 marta bepul tuzatish kiritiladi."]
 ];
 
-const state = { studio: { info: null, kind: "vizitka", busy: false, result: null, err: "", form: {} }, calc: {}, calcNote: "", services: [], me: null, orders: [], filter: "all", pick: null, sent: null, group: "B", ba: 50, chat: [], chatSession: "", busy: false };
+const state = { studio: { info: null, kind: "vizitka", busy: false, result: null, err: "", form: {}, media: { images: [], logo: "", video: "", videoName: "", file: "", fileName: "" } }, calc: {}, calcNote: "", services: [], me: null, orders: [], filter: "all", pick: null, sent: null, group: "B", ba: 50, chat: [], chatSession: "", busy: false };
 
 // ================= Ekranlar =================
 const screens = {
@@ -363,35 +396,60 @@ const screens = {
   } },
 
   studiya: { title: "AI studiya", back: true, render() {
-    const st = state.studio, f = st.form, info = st.info;
-    if (!info) { loadStudio(); return '<p class="small">Yuklanmoqda…</p>'; }
+    const st = state.studio, f = st.form, info = st.info, m = st.media;
+    if (!info) { loadStudio(); return '<div class="st-load"><div class="orb"></div></div>'; }
     const k = info.kinds[st.kind] || { left: 0, free: 3 };
-    if (st.busy) return `<section class="card" style="text-align:center"><p class="h1" style="font-size:22px">⏳ AI saytingizni yasayapti…</p><p class="lead">Odatda 20–40 soniya. Sahifani yopmang.</p></section>`;
+    if (st.busy) return `<section class="st-busy">
+        <div class="orb big"><span>✨</span></div>
+        <p class="h1" style="font-size:24px">AI saytingizni yasayapti</p>
+        <p class="lead" id="st-tip">Odatda 20–40 soniya. Sahifani yopmang.</p>
+        <div class="st-bar"><i id="st-prog"></i></div>
+        <ol class="st-steps" id="st-steps">${STUDIO_STEPS.map((x, i) => `<li data-i="${i}">${x}</li>`).join("")}</ol>
+      </section>`;
     if (st.result) {
       const r = st.result, text = encodeURIComponent(`Assalomu alaykum! AHdigital AI studiyasida «${r.data.name}» saytini yasadim. Domen olib, internetga joylamoqchiman.`);
-      return `<section class="card"><span class="kicker">Tayyor ✨</span><h2 style="margin-top:4px">${esc(r.data.name)}</h2><p class="lead" style="font-size:14px">Saytingiz tayyor. Faylni yuklab oling — u telefon va kompyuterda ochiladi. Internetga joylash uchun domen kerak bo'ladi.</p></section>
-        <iframe class="studio-frame" title="Sayt ko'rinishi" sandbox="allow-popups allow-popups-to-escape-sandbox" srcdoc="${esc(r.html)}"></iframe>
+      return `<section class="st-done"><div class="confetti" aria-hidden="true">${"<i></i>".repeat(18)}</div>
+          <span class="kicker">Tayyor 🎉</span><p class="h1" style="font-size:26px">${esc(r.data.name)}</p>
+          <p class="lead" style="font-size:14px">Saytingiz tayyor. Faylni yuklab oling — telefon va kompyuterda ochiladi. Internetga joylash uchun domen kerak bo'ladi.</p></section>
+        <div class="phone-mock"><div class="notch"></div><iframe class="studio-frame" title="Sayt ko'rinishi" sandbox="allow-popups allow-popups-to-escape-sandbox" srcdoc="${esc(r.full)}"></iframe></div>
         <button class="btn" type="button" data-act="studio-dl" style="width:100%">📥 HTML faylni yuklab olish</button>
         <a class="btn tg" style="width:100%" href="https://t.me/Abdulkhamid_2905?text=${text}" target="_blank" rel="noopener">🌐 Domen olish</a>
-        <p class="small">Bu turdan ${r.left} ta bepul imkoniyat qoldi.</p>
-        <button class="btn ghost" type="button" data-act="studio-new">Yana yasash</button>`;
+        <p class="small" style="text-align:center">Bu turdan ${r.left} ta bepul imkoniyat qoldi.</p>
+        <button class="btn ghost" type="button" data-act="studio-new">✨ Yana yasash</button>`;
     }
     const menu = st.kind === "menyu";
-    return `<section class="card dark"><span class="kicker">AI studiya · beta</span><p class="h1" style="font-size:24px">Bitta gap yozing — sayt tayyor</p><p class="lead">AI saytingiz matnini yozadi va chiroyli qilib beradi. Har bir turdan 3 ta bepul.</p></section>
+    const ex = menu ? STUDIO_EX.menyu : STUDIO_EX.vizitka;
+    const thumbs = m.images.map((u, i) => `<span class="th"><img src="${u}" alt=""><button type="button" data-rm="img" data-i="${i}" aria-label="O'chirish">×</button></span>`).join("");
+    return `<section class="st-hero"><div class="aurora" aria-hidden="true"></div>
+        <span class="kicker">AI studiya · beta</span>
+        <p class="h1">Bitta gap yozing —<br><span class="grad">sayt tayyor</span> ✨</p>
+        <p class="lead">AI matn yozadi, dizayn tanlaydi, rasmlaringizni joylaydi. Har bir turdan 3 ta bepul.</p>
+      </section>
       <div class="studio-kinds" role="group" aria-label="Sayt turi">
-        ${[["vizitka", "💳 Vizitka sayt"], ["menyu", "🍽 Menyu sayt"]].map(([id, l]) => `<button class="studio-kind" type="button" data-studio-kind="${id}" aria-pressed="${st.kind === id}"><b>${l}</b><span>${info.kinds[id].left}/${info.kinds[id].free} bepul qoldi</span></button>`).join("")}
+        ${[["vizitka", "💳", "Vizitka sayt", "Xizmatlar, rasmlar, aloqa"], ["menyu", "🍽", "Menyu sayt", "Taomlar va narxlar"]].map(([id, e, l, d]) => `<button class="studio-kind" type="button" data-studio-kind="${id}" aria-pressed="${st.kind === id}"><em>${e}</em><b>${l}</b><span>${d}</span><small>${info.kinds[id].left}/${info.kinds[id].free} bepul</small></button>`).join("")}
       </div>
       ${!info.enabled ? '<p class="err">AI studiya hozir ishlamayapti. Keyinroq urinib ko\'ring.</p>' : ""}
       ${k.left <= 0 ? `<section class="card"><b>Bepul imkoniyatlar tugadi</b><p class="small">Tez orada kreditlar va Pro/Max obunasi orqali davom ettirish mumkin bo'ladi. Hozir esa saytni men o'zim yasab beraman.</p><a class="btn sm" href="#buyurtma" data-pick="vizitka">Buyurtma berish</a></section>` : `
-      <form id="studio-form" class="screen" style="gap:14px" novalidate>
-        <div class="field"><label for="s-prompt">Biznesingiz haqida 1–2 gap</label><textarea id="s-prompt" name="prompt" rows="3" maxlength="400" required placeholder="${menu ? "Masalan: Chilonzordagi «Lazzat» kafesi, milliy taomlar va shashlik" : "Masalan: Samarqandda uyda tort pishiraman, tug'ilgan kun va to'y tortlari"}">${esc(f.prompt || "")}</textarea></div>
-        ${menu ? `<div class="field"><label for="s-items">Taomlar va narxlar <span style="font-weight:400;color:var(--muted)">(har qatorda bittadan, ixtiyoriy)</span></label><textarea id="s-items" name="items" rows="5" maxlength="3000" placeholder="Osh — 35 000 so'm&#10;Shashlik — 18 000 so'm&#10;Choy — 5 000 so'm">${esc(f.items || "")}</textarea></div>` : ""}
-        <div class="field"><label for="s-phone">Telefon</label><input id="s-phone" name="phone" inputmode="tel" maxlength="24" placeholder="+998 90 123 45 67" value="${esc(f.phone || "")}"></div>
-        <div class="field"><label for="s-tg">Telegram <span style="font-weight:400;color:var(--muted)">(ixtiyoriy)</span></label><input id="s-tg" name="telegram" maxlength="40" placeholder="@username" value="${esc(f.telegram || "")}"></div>
-        <div class="field"><label for="s-ig">Instagram <span style="font-weight:400;color:var(--muted)">(ixtiyoriy)</span></label><input id="s-ig" name="instagram" maxlength="60" placeholder="@sahifa" value="${esc(f.instagram || "")}"></div>
-        <div class="field"><label for="s-addr">Manzil <span style="font-weight:400;color:var(--muted)">(ixtiyoriy)</span></label><input id="s-addr" name="address" maxlength="140" placeholder="Toshkent, Chilonzor 9-kvartal" value="${esc(f.address || "")}"></div>
+      <form id="studio-form" class="screen" style="gap:16px" novalidate>
+        <div class="field"><label for="s-prompt">1. Biznesingiz haqida 1–2 gap</label><textarea id="s-prompt" name="prompt" rows="3" maxlength="400" required placeholder="${esc(ex[0][1])}">${esc(f.prompt || "")}</textarea>
+          <div class="chips scroll">${ex.map(([l, v]) => `<button class="chip" type="button" data-example="${esc(v)}">${l}</button>`).join("")}</div></div>
+        ${menu ? `<div class="field"><label for="s-items">Taomlar va narxlar <span class="opt">(har qatorda bittadan)</span></label><textarea id="s-items" name="items" rows="5" maxlength="3000" placeholder="Osh — 35 000 so'm&#10;Shashlik — 18 000 so'm&#10;Choy — 5 000 so'm">${esc(f.items || "")}</textarea></div>` : ""}
+        <div class="field"><label>2. Rasm, video va fayllar <span class="opt">(ixtiyoriy)</span></label>
+          <div class="up-grid">
+            <label class="up"><input type="file" accept="image/*" multiple data-up="images" hidden><em>📷</em><b>Rasmlar</b><span>${m.images.length}/${STUDIO_MAX.images}</span></label>
+            <label class="up"><input type="file" accept="image/*" data-up="logo" hidden>${m.logo ? `<img src="${m.logo}" alt="">` : "<em>🏷</em>"}<b>Logo</b><span>${m.logo ? "✓" : "1 ta"}</span></label>
+            <label class="up"><input type="file" accept="video/mp4,video/webm,video/quicktime" data-up="video" hidden><em>🎬</em><b>Video</b><span>${m.video ? "✓ " + esc(m.videoName || "") : STUDIO_MAX.videoMb + " MB gacha"}</span></label>
+            <label class="up"><input type="file" accept="application/pdf" data-up="file" hidden><em>📄</em><b>PDF fayl</b><span>${m.file ? "✓ " + esc(m.fileName) : "narxlar, katalog"}</span></label>
+          </div>
+          ${thumbs ? `<div class="thumbs">${thumbs}</div>` : ""}
+          ${m.logo || m.video || m.file ? `<div class="chips">${m.logo ? '<button class="chip" type="button" data-rm="logo">Logo ×</button>' : ""}${m.video ? '<button class="chip" type="button" data-rm="video">Video ×</button>' : ""}${m.file ? '<button class="chip" type="button" data-rm="file">PDF ×</button>' : ""}</div>` : ""}
+          <span class="small">Rasmlar telefoningizda kichraytiriladi va faqat sizning faylingizga joylanadi — serverga yuborilmaydi.</span></div>
+        <div class="field"><label for="s-phone">3. Aloqa</label><input id="s-phone" name="phone" inputmode="tel" maxlength="24" placeholder="📞 +998 90 123 45 67" value="${esc(f.phone || "")}"></div>
+        <input name="telegram" maxlength="40" placeholder="✈️ Telegram: @username" value="${esc(f.telegram || "")}" class="inp" aria-label="Telegram">
+        <input name="instagram" maxlength="60" placeholder="📸 Instagram: @sahifa" value="${esc(f.instagram || "")}" class="inp" aria-label="Instagram">
+        <input name="address" maxlength="140" placeholder="📍 Manzil: Toshkent, Chilonzor" value="${esc(f.address || "")}" class="inp" aria-label="Manzil">
         ${st.err ? `<p class="err" role="alert">${esc(st.err)}</p>` : ""}
-        <button class="btn" type="submit" ${info.enabled ? "" : "disabled"}>✨ Saytni yasash</button>
+        <button class="btn magic" type="submit" ${info.enabled ? "" : "disabled"}>✨ Saytni yasash</button>
         <p class="small" style="text-align:center">Telefon va manzilni AI o'ylab topmaydi — faqat siz yozganlari qo'yiladi.</p>
       </form>`}`;
   } },
@@ -415,6 +473,55 @@ function serviceCard(s) {
 }
 
 // ================= AI studiya (studio.js) =================
+const STUDIO_STEPS = ["📖 Biznesingizni o'qiyapman", "✍️ Matnlarni yozyapman", "🎨 Rang va uslub tanlayapman", "🖼 Rasmlaringizni joylayapman", "🚀 Saytni yig'yapman"];
+const STUDIO_MAX = { images: 6, videoMb: 8, fileMb: 3 };
+const STUDIO_EX = {
+  vizitka: [["🎂 Tort do'koni", "Samarqandda uyda tort pishiraman: tug'ilgan kun va to'y tortlari, buyurtma asosida"], ["💇 Sartaroshxona", "Chilonzordagi erkaklar sartaroshxonasi: soch olish, soqol, bolalar uchun"], ["🔧 Usta", "Uy ta'miri: santexnika, elektrika, kafel — Toshkent bo'yicha chaqiruv"], ["📚 O'quv markaz", "Ingliz tili va matematika kurslari, maktab o'quvchilari uchun"]],
+  menyu: [["🍲 Milliy kafe", "Chilonzordagi «Lazzat» kafesi: milliy taomlar va shashlik"], ["☕ Kofe shop", "Kichik kofe shop: kofe, choy, desertlar"], ["🍕 Pitsa", "Pitsa va fast-fud, yetkazib berish bor"]]
+};
+let studioTimer = null;
+function studioProgress(start) {
+  clearInterval(studioTimer);
+  studioTimer = setInterval(() => {
+    const steps = document.getElementById("st-steps"), bar = document.getElementById("st-prog");
+    if (!steps || !state.studio.busy) return clearInterval(studioTimer);
+    const sec = (Date.now() - start) / 1000, cur = Math.min(STUDIO_STEPS.length - 1, Math.floor(sec / 6));
+    [...steps.children].forEach((li, i) => { li.className = i < cur ? "done" : i === cur ? "now" : ""; });
+    bar.style.width = Math.min(94, 4 + sec * 2.6) + "%";
+  }, 400);
+}
+// Rasmni telefonda kichraytirish (eng katta tomoni max px, JPEG) — fayl yengil bo'lsin
+function shrinkImage(file, max, type = "image/jpeg") {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = Object.assign(document.createElement("canvas"), { width: Math.round(img.width * k), height: Math.round(img.height * k) });
+      const ctx = c.getContext("2d"); if (type === "image/jpeg") { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); }
+      ctx.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); resolve(c.toDataURL(type, .82));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Rasmni ochib bo'lmadi.")); };
+    img.src = url;
+  });
+}
+const readData = file => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(new Error("Faylni o'qib bo'lmadi.")); r.readAsDataURL(file); });
+async function studioUpload(kind, files) {
+  const m = state.studio.media; state.studio.err = "";
+  try {
+    if (kind === "images") for (const f of [...files].slice(0, STUDIO_MAX.images - m.images.length)) m.images.push(await shrinkImage(f, 1280));
+    if (kind === "logo" && files[0]) m.logo = await shrinkImage(files[0], 400, "image/png");
+    if (kind === "video" && files[0]) {
+      if (files[0].size > STUDIO_MAX.videoMb * 1048576) throw new Error(`Video ${STUDIO_MAX.videoMb} MB dan katta. Qisqaroq video tanlang.`);
+      m.video = await readData(files[0]); m.videoName = files[0].name.slice(0, 40);
+    }
+    if (kind === "file" && files[0]) {
+      if (files[0].type !== "application/pdf") throw new Error("Faqat PDF fayl.");
+      if (files[0].size > STUDIO_MAX.fileMb * 1048576) throw new Error(`PDF ${STUDIO_MAX.fileMb} MB dan katta.`);
+      m.file = await readData(files[0]); m.fileName = files[0].name.slice(0, 60);
+    }
+  } catch (e) { state.studio.err = e.message; }
+  render();
+}
 async function loadStudio() {
   try {
     const r = await fetch("/api/studio");
@@ -427,12 +534,14 @@ async function sendStudio(form) {
   const st = state.studio;
   st.form = Object.fromEntries(new FormData(form));
   if ((st.form.prompt || "").trim().length < 8) { st.err = "Biznesingizni bir-ikki gap bilan yozing."; return render(); }
-  st.err = ""; st.busy = true; render(); scrollTo(0, 0);
+  st.err = ""; st.busy = true; render(); scrollTo(0, 0); studioProgress(Date.now());
   try {
     const r = await fetch("/api/studio/" + st.kind, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(st.form) });
     const data = await r.json().catch(() => ({}));
     if (r.status === 401) { st.busy = false; await signIn("/app.html#studiya"); return; }
     if (!r.ok) throw new Error(data.error || "Sayt chiqmadi. Qayta urinib ko'ring.");
+    const m = st.media;
+    data.full = window.StudioTemplate ? StudioTemplate.buildSite(st.kind, data.data, data.contacts, { media: { images: m.images, logo: m.logo, video: m.video, file: m.file, fileName: m.fileName } }) : data.html;
     st.result = data;
     st.info.kinds[st.kind].left = data.left;
   } catch (e) { st.err = e.message; }
@@ -494,12 +603,14 @@ document.getElementById("back").addEventListener("click", () => { if (history.le
 
 // ================= Harakatlar =================
 document.addEventListener("click", async e => {
-  const t = e.target.closest("[data-filter],[data-pick],[data-group],[data-reel],[data-act],[data-calc],[data-studio-kind]");
+  const t = e.target.closest("[data-filter],[data-pick],[data-group],[data-reel],[data-act],[data-calc],[data-studio-kind],[data-example],[data-rm]");
   if (!t) return;
+  if (t.dataset.example) { state.studio.form.prompt = t.dataset.example; render(); return; }
+  if (t.dataset.rm) { const m = state.studio.media; if (t.dataset.rm === "img") m.images.splice(Number(t.dataset.i), 1); else { m[t.dataset.rm] = ""; if (t.dataset.rm === "file") m.fileName = ""; if (t.dataset.rm === "video") m.videoName = ""; } render(); return; }
   if (t.dataset.studioKind) { state.studio.kind = t.dataset.studioKind; state.studio.err = ""; render(); return; }
   if (t.dataset.act === "studio-new") { state.studio.result = null; render(); scrollTo(0, 0); return; }
   if (t.dataset.act === "studio-dl" && state.studio.result) {
-    const r = state.studio.result, url = URL.createObjectURL(new Blob([r.html], { type: "text/html" }));
+    const r = state.studio.result, url = URL.createObjectURL(new Blob([r.full || r.html], { type: "text/html" }));
     const a = Object.assign(document.createElement("a"), { href: url, download: r.filename });
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000); return;
   }
@@ -522,7 +633,11 @@ document.addEventListener("click", async e => {
   if (t.dataset.act === "install" && deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; showInstall(); }
 });
 
+document.addEventListener("change", e => {
+  if (e.target.dataset && e.target.dataset.up) studioUpload(e.target.dataset.up, e.target.files);
+});
 document.addEventListener("input", e => {
+  if (e.target.form && e.target.form.id === "studio-form" && e.target.name) { state.studio.form[e.target.name] = e.target.value; return; }
   if (e.target.id !== "ba") return;
   state.ba = Number(e.target.value);
   document.getElementById("ba-old").style.clipPath = `inset(0 ${100 - state.ba}% 0 0)`;

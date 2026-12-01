@@ -53,6 +53,17 @@ test("menyu: taomlar va narxlar; 3 tadan keyin — limit (402)", async () => {
   assert.equal((await get("/api/studio", me)).body.kinds.vizitka.left, 2, "turlar alohida hisoblanadi");
 });
 
+test("shablon: faqat to'g'ri data: URL media qo'yiladi", () => {
+  const img = "data:image/png;base64,iVBORw0KGgo=";
+  const html = buildSite("vizitka", { lang: "uz", name: "A", tagline: "B", emoji: "x", palette: "teal", style: "elegant", about: "C", services: [], highlights: [] }, {},
+    { media: { images: [img, "javascript:alert(1)", img], logo: "https://evil.example/x.png", video: "data:text/html;base64,AAAA", file: "data:application/pdf;base64,JVBERi0=", fileName: "narx<x>.pdf" } });
+  assert.equal((html.match(/data:image\/png/g) || []).length >= 2, true);
+  assert.doesNotMatch(html, /javascript:|evil\.example|data:text\/html/);
+  assert.match(html, /data:application\/pdf/);
+  assert.match(html, /narx&lt;x&gt;\.pdf/);
+  assert.match(html, /Playfair\+Display|Playfair%20Display/);
+});
+
 test("shablon va tozalash: skript yo'q, aloqa ma'lumoti tekshiriladi", () => {
   const html = buildSite("vizitka", { lang: "ru", name: "<script>x</script>", tagline: "\" onload=\"x", emoji: "🍰", palette: "nope", about: "", services: [] }, { address: "Toshkent, Chilonzor" });
   assert.doesNotMatch(html, /<script>x/);
@@ -63,5 +74,6 @@ test("shablon va tozalash: skript yo'q, aloqa ma'lumoti tekshiriladi", () => {
 });
 
 test("studio fayllari brauzerga berilmaydi", async () => {
-  for (const f of ["/studio.js", "/studio-template.js", "/docs/ai-studiya-reja.md"]) assert.equal((await fetch(base + f)).status, 404, f);
+  for (const f of ["/studio.js", "/docs/ai-studiya-reja.md"]) assert.equal((await fetch(base + f)).status, 404, f);
+  assert.equal((await fetch(base + "/studio-template.js")).status, 200, "shablon brauzerda ham ishlaydi (rasmlarni joylash uchun)");
 });
