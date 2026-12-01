@@ -1,0 +1,41 @@
+# AHdigital AI studiya — kelishilgan qarorlar (2026-12-01)
+
+> Abdulhamid tasdiqlagan. 2-bosqichdan boshlab shu fayl bo'yicha qilinadi.
+
+## G'oya
+Mijoz bitta gap yozadi → sayt o'zi tayyorlaydi (Claude mazmunni yozadi, sayt AHdigital dizaynida natijaga aylantiradi).
+Studiyada: 🎬 video · 📊 slayd · 🖼 post · 💳 vizitka sayt · 🍽 menyu sayt.
+**Katta haqiqiy sayt studiyada YO'Q** — avvalgidek buyurtma, Abdulhamid o'zi qiladi.
+
+## Bepul limit
+- Har bir turdan **bir umrga 3 tadan** (5 tur × 3 = 15 ta).
+- Faqat Telegram orqali kirgan akkauntga (kabinet / auth.js).
+- Ekranda hisoblagich: «Vizitka: 2/3 qoldi».
+- Bepul natijada kichik belgi: «AHdigital AI bilan yasalgan».
+
+## Vizitka va menyu sayt — qanday beriladi
+- Sayt serverda **saqlanmaydi** va internetga joylanmaydi: mijozga tayyor **HTML fayl** beriladi (yuklab oladi).
+- Sayt pastida **«Domen olish»** tugmasi → Abdulhamidga bog'lanadi (domen va joylash — alohida pullik xizmat).
+- Shuning uchun «30 kundan keyin o'chirish» kerak emas.
+
+## Limit tugagach
+1. **Pro va Max obunachilari** (plans.js): avtomat yaratish obuna ichida.
+   - Pro — oyiga **50 ta**
+   - Max — oyiga **200 ta**
+2. **Kredit paketlar** (Click/Payme, payments.js):
+   - 10 kredit — **20 000 so'm**
+   - 30 kredit — **50 000 so'm** (chegirma)
+   - 100 kredit — **180 000 so'm**
+   - ⚠️ Eslatma: 100 talik paketda 1 kredit = 1 800 so'm — 30 talikdan (1 667) qimmat. Abdulhamid hozircha shunday qoldirdi; o'zgartirsa — shu yerda yangilansin.
+   - Taklif (tasdiqlanmagan): post/slayd/vizitka/menyu — 1 kredit, video — 2 kredit.
+
+## Xarajat va himoya
+- Har yaratish Claude'ga ~1–5 sent, video (ovoz bilan) ~15–30 sent.
+- Oylik umumiy byudjet chegarasi (masalan $20) — oshsa, bepul yaratish vaqtincha to'xtaydi. Admin → «AI xarajatlari» (ai-usage.js).
+- Firibgarlik, soxta bank/brend sahifalari va taqiqlangan kontent yaratilmaydi.
+
+## Bosqichlar
+1. ✅ Narx kalkulyatori (ilova), portfolio, «Yangiliklar» — 2026-12-01
+2. ⬜ Vizitka sayt + menyu sayt (HTML yuklab olish, «Domen olish» tugmasi), bepul limit va hisoblagich
+3. ⬜ Post + slayd, kredit paketlar, Pro/Max bilan ulash
+4. ⬜ Video (server quvvatini tekshirish kerak)
