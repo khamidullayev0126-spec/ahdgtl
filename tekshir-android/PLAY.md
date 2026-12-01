@@ -53,10 +53,14 @@ Telefonda: ekran tugmasi + ovoz pasaytirish. Skrinshotlarda shaxsiy xabar va raq
 - [ ] Maxfiylik siyosati ochiladi (Sozlama → Maxfiylik siyosati)
 - [x] 1.0 (versionCode 1) imzolangan AAB yaratildi, kalit fleshkada zaxirada — 2026-11-19
 - [ ] Keyingi versiyalarda versionCode oshiriladi (1.0 hali yuklanmagan — 9-bosqich bilan AAB'ni **qayta yarating**, versionCode 1 qolaveradi; Play'ga yuklangandan keyingi har yangilanishda +1)
-- [ ] 9-bosqich telefonda sinaldi: 📸 skrinshot, 🔳 QR, 🆘, ✈️, 🎓
+- [x] 9-bosqich telefonda sinaldi: 📸 skrinshot, 🔳 QR, 🆘, ✈️, 🎓 — 2026-12-01
+- [x] 1.0 (versionCode 1) AAB **qayta yaratildi** (9-bosqich + yangi firibgarlik turlari, soxta «yordam», ovozli xabar) — 2026-12-01
 - [ ] Sinovdan keyin telefonda **USB debugging o'chirildi** va **Auto Blocker yoqildi**
 
-## 8. Holat (2026-11-19)
+## 8. Holat (2026-12-01)
+- Oyimning pasporti Play Console'ga yuklandi (2026-12-01), Google tekshiryapti. Keyin: telefon raqamini tasdiqlash → Users and permissions → AAB yuklash → 12 sinovchi × 14 kun.
+
+## 8a. Oldingi holat (2026-11-19)
 - Birinchi Play hisobi xato bilan voyaga yetmagan akkauntda ochilgan → Google support'ga yopish va $25 qaytarish so'rovi yuborildi.
 - Yangi hisob — oyimning (hisob egasi) Google akkauntida, to'lov profili ham o'zida. To'lov eski $25 qaytgach qilinadi.
 - Hisob tasdiqlangach: Users and permissions → meni qo'shish → ilovani yuklash → 12 sinovchi × 14 kun.
