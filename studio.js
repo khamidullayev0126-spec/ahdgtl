@@ -27,7 +27,7 @@ const PLAN_LIMIT = { pro: 50, max: 200 };     // oyiga, hamma turlar birga
 // AI yordamchilar (chat.js, bot.js) uchun qisqa ma'lumot — narxlar services.js dan olinadi
 function studioInfo(services = []) {
   const packs = services.filter(s => s.group === "credit").map(s => `${s.credits} kredit — ${s.price.toLocaleString("ru-RU")} so'm`).join(", ");
-  return `AI studiya (ilovada: ah-digital.uz/app.html#studiya): bitta gap yozilsa, AI o'zi vizitka sayt, menyu sayt, Instagram post, taqdimot slaydlari yoki qisqa Reels video (diktor ovozi, matn va animatsiya bilan) yasaydi. Saytga kirish kerak. Har turdan 3 tadan bepul, keyin Pro obunasida oyiga ${PLAN_LIMIT.pro} ta, Max obunasida oyiga ${PLAN_LIMIT.max} ta yoki kreditlar (1 kredit = 1 ta natija${packs ? "; paketlar: " + packs : ""}). Natija fayl bo'lib beriladi; saytni internetga joylash (domen) — Abdulhamid orqali alohida. Kredit uchun to'lov avtomatik qaytarilmaydi; kerak bo'lmasa, ilovadagi «Men» sahifasi pastida «Kreditlarni bekor qilish» tugmasi bor — so'rov Abdulhamidga boradi.`;
+  return `AI studiya (ilovada: ah-digital.uz/app.html#studiya): bitta gap yozilsa, AI o'zi vizitka sayt, menyu sayt, Instagram post, taqdimot slaydlari yoki qisqa Reels video (diktor ovozi, subtitr, fon musiqasi va animatsiya bilan) yasaydi. Saytga kirish kerak. Har turdan 3 tadan bepul, keyin Pro obunasida oyiga ${PLAN_LIMIT.pro} ta, Max obunasida oyiga ${PLAN_LIMIT.max} ta yoki kreditlar (1 kredit = 1 ta natija${packs ? "; paketlar: " + packs : ""}). Natija fayl bo'lib beriladi; saytni internetga joylash (domen) — Abdulhamid orqali alohida. Kredit uchun to'lov avtomatik qaytarilmaydi; kerak bo'lmasa, ilovadagi «Men» sahifasi pastida «Kreditlarni bekor qilish» tugmasi bor — so'rov Abdulhamidga boradi.`;
 }
 const MODEL = "claude-opus-5-5";
 const LANGS = ["uz", "ru", "en"];
@@ -193,8 +193,11 @@ async function elevenTts(lines) {
   if (r.ok) {
     const j = await r.json();
     const t = (j.alignment && j.alignment.character_start_times_seconds) || [];
-    const marks = t.length >= text.length - 2 ? starts.map(i => t[Math.min(i, t.length - 1)]) : null;
-    return { audio: j.audio_base64, mime: "audio/mpeg", marks };
+    const ok = t.length >= text.length - 2;
+    const marks = ok ? starts.map(i => t[Math.min(i, t.length - 1)]) : null;
+    // so'z vaqtlari — videodagi karaoke subtitr uchun
+    const words = []; if (ok) { const re = /\S+/g; let m; while ((m = re.exec(text))) { let line = 0; while (line + 1 < starts.length && starts[line + 1] <= m.index) line++; words.push({ w: m[0], line, t: Math.round(t[Math.min(m.index, t.length - 1)] * 1000) / 1000 }); } }
+    return { audio: j.audio_base64, mime: "audio/mpeg", marks, words: words.length ? words : null };
   }
   console.error("ElevenLabs (timestamps):", r.status, (await r.text()).slice(0, 200));
   // 2) Oddiy — vaqtlarni telefon gap uzunligiga qarab taqsimlaydi
@@ -208,7 +211,8 @@ function fakeTts(lines) {
   buf.write("RIFF", 0); buf.writeUInt32LE(36 + n * 2, 4); buf.write("WAVEfmt ", 8); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(1, 22);
   buf.writeUInt32LE(rate, 24); buf.writeUInt32LE(rate * 2, 28); buf.writeUInt16LE(2, 32); buf.writeUInt16LE(16, 34); buf.write("data", 36); buf.writeUInt32LE(n * 2, 40);
   for (let i = 0; i < n; i++) { const t = i / rate, k = t % per; buf.writeInt16LE(k < .5 ? Math.round(6000 * Math.sin(2 * Math.PI * 330 * t)) : 0, 44 + i * 2); }
-  return { audio: buf.toString("base64"), mime: "audio/wav", marks: lines.map((_, i) => i * per) };
+  const words = []; lines.forEach((l, i) => l.split(/\s+/).forEach((w, k) => words.push({ w, line: i, t: Math.round((i * per + k * .1) * 1000) / 1000 })));
+  return { audio: buf.toString("base64"), mime: "audio/wav", marks: lines.map((_, i) => i * per), words };
 }
 
 function createStudio({ store, claude, budgetUsd, plans, services, notifyOwner = () => {}, tts } = {}) {

@@ -266,5 +266,8 @@ window.I18N_EXTRA = Object.assign(window.I18N_EXTRA || {}, {
   "Bu oy diktor ovozi chegarasiga yetildi — video ovozsiz tayyorlandi.": ["В этом месяце лимит голоса диктора исчерпан — видео сделано без голоса.", "The voice-over limit for this month has been reached — the video was made without a voice."],
   "Diktor ovozi hozir ishlamayapti — video ovozsiz tayyorlandi.": ["Голос диктора сейчас недоступен — видео сделано без голоса.", "The voice-over isn't working right now — the video was made without a voice."],
   "Diktor ovozini qo'shib bo'lmadi. «Videoni qayta yozish» bilan yana urinib ko'ring.": ["Не удалось добавить голос диктора. Попробуйте «Записать видео заново».", "Couldn't add the voice-over. Try “Record the video again”."],
-  "🎙 Diktor ovozi — AI": ["🎙 Голос диктора — AI", "🎙 Voice-over — AI"]
+  "🎙 Diktor ovozi — AI": ["🎙 Голос диктора — AI", "🎙 Voice-over — AI"],
+  "15–30 soniyalik vertikal video: diktor, subtitr, musiqa, animatsiya, rasmlaringiz": ["Вертикальное видео на 15–30 сек: диктор, субтитры, музыка, анимация, ваши фото", "A 15–30 second vertical video: voice-over, subtitles, music, animation, your photos"],
+  "🎵 Fon musiqasi (AI o'zi yaratadi)": ["🎵 Фоновая музыка (AI создаёт сам)", "🎵 Background music (made by AI)"],
+  "Video tayyor: yuklab oling va Reels, TikTok yoki Stories'ga joylang.": ["Видео готово: скачайте и опубликуйте в Reels, TikTok или Stories.", "Your video is ready: download it and post it to Reels, TikTok or Stories."]
 });

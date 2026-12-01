@@ -217,7 +217,9 @@
     .install { border: 2px dashed var(--accent); background: transparent; }
   </style>
   <script src="/news.js?v=4"></script>
-  <script src="/studio-template.js?v=5"></script>
+  <script src="/studio-template.js?v=6"></script>
+  <script src="/vendor/mp4-muxer.js?v=1" defer></script>
+  <script src="/studio-video.js?v=1" defer></script>
   <script src="/i18n-app.js"></script>
   <script src="/i18n.js"></script>
 </head>
@@ -459,6 +461,7 @@ const screens = {
         <input name="instagram" maxlength="60" placeholder="📸 Instagram: @sahifa" value="${esc(f.instagram || "")}" class="inp" aria-label="Instagram">
         ${site ? `<input name="address" maxlength="140" placeholder="📍 Manzil: Toshkent, Chilonzor" value="${esc(f.address || "")}" class="inp" aria-label="Manzil">` : ""}`}
         ${vid ? `<label class="tgl"><input type="checkbox" data-voice ${st.voice === false ? "" : "checked"}> 🎙 Diktor ovozi (AI o'qib beradi)</label>
+        <label class="tgl"><input type="checkbox" data-music ${st.music === false ? "" : "checked"}> 🎵 Fon musiqasi (AI o'zi yaratadi)</label>
         <label class="tgl"><input type="checkbox" data-sound ${st.sound === false ? "" : "checked"}> 🔊 Effekt tovushlari (vush, pop)</label>` : ""}
         ${st.err ? `<p class="err" role="alert">${esc(st.err)}</p>` : ""}
         <button class="btn magic" type="submit" ${info.enabled ? "" : "disabled"}>✨ ${K.go}</button>
@@ -487,7 +490,7 @@ function serviceCard(s) {
 // ================= AI studiya (studio.js) =================
 const STUDIO_MAX = { images: 6, videoMb: 8, fileMb: 3 };
 const STUDIO_KINDS = {
-  video: { e: "🎬", l: "Reels video", d: "15–30 soniyalik vertikal video: diktor ovozi, matn, animatsiya, rasmlaringiz", wide: true, isNew: true, q: "Video nima haqida?", go: "Videoni yasash", busy: "AI videongizni yasayapti", done: "Video tayyor: yuklab oling va Reels, TikTok yoki Stories'ga joylang. Fon musiqasini xohlasangiz, Instagram'ning o'zida qo'shasiz.",
+  video: { e: "🎬", l: "Reels video", d: "15–30 soniyalik vertikal video: diktor, subtitr, musiqa, animatsiya, rasmlaringiz", wide: true, isNew: true, q: "Video nima haqida?", go: "Videoni yasash", busy: "AI videongizni yasayapti", done: "Video tayyor: yuklab oling va Reels, TikTok yoki Stories'ga joylang.",
     steps: ["📖 G'oyani o'qiyapman", "🎬 Ssenariy yozyapman", "🎙 Diktor ovozini yozyapman", "🎞 Sahnalarni chizyapman", "📼 Videoni yozyapman"],
     ex: [["🎂 Tort do'koni", "Samarqanddagi uy tortlari: ismingiz yozilgan tort, yetkazib berish bor"], ["💇 Sartaroshxona", "Chilonzordagi sartaroshxonamizda dushanba kunlari bolalarga 20% chegirma"], ["📚 O'quv markaz", "Yangi ingliz tili guruhiga qabul: 3 oyda gapirishni boshlaysiz"], ["🍕 Pitsa", "Yangi pitsa menyusi: 30 daqiqada yetkazamiz"]] },
   vizitka: { e: "💳", l: "Vizitka sayt", d: "Xizmatlar, rasmlar, aloqa", q: "Biznesingiz haqida 1–2 gap", go: "Saytni yasash", busy: "AI saytingizni yasayapti", done: "Saytingiz tayyor. Faylni yuklab oling — telefon va kompyuterda ochiladi. Internetga joylash uchun domen kerak bo'ladi.",
@@ -557,7 +560,7 @@ async function studioRecord(data) {
   const steps = document.getElementById("st-steps"), bar = document.getElementById("st-prog"), tip = document.getElementById("st-tip");
   if (steps) [...steps.children].forEach((li, i, a) => { li.className = i < a.length - 1 ? "done" : "now"; });
   try {
-    const v = await StudioTemplate.renderVideo(data.data, data.contacts, { sound: data.sound, voice: data.voice && data.voice.audio ? data.voice : null, audioContext: ac, media: { images: m.images, logo: m.logo }, onProgress: f => {
+    const v = await StudioVideo.renderVideo(data.data, data.contacts, { sound: data.sound, music: data.music, voice: data.voice && data.voice.audio ? data.voice : null, audioContext: ac, media: { images: m.images, logo: m.logo }, onProgress: f => {
       if (bar) bar.style.width = (60 + 40 * f).toFixed(1) + "%";
       if (tip) tip.textContent = `Video yozilyapti: ${Math.round(f * 100)}% — ekranni yopmang.`;
     } });
@@ -675,7 +678,7 @@ async function sendStudio(form) {
   const st = state.studio;
   st.form = Object.fromEntries(new FormData(form));
   if ((st.form.prompt || "").trim().length < 8) { st.err = "Bir-ikki gap bilan batafsilroq yozing."; return render(); }
-  if (st.kind === "video" && !(window.StudioTemplate && StudioTemplate.videoSupported())) { st.err = "Bu brauzer video yozishni qo'llamaydi. Chrome yoki Safari'ning yangi versiyasida oching — imkoniyat sarflanmadi."; return render(); }
+  if (st.kind === "video" && !(window.StudioVideo && StudioVideo.videoSupported())) { st.err = "Bu brauzer video yozishni qo'llamaydi. Chrome yoki Safari'ning yangi versiyasida oching — imkoniyat sarflanmadi."; return render(); }
   if (st.kind === "video") studioAudio();
   st.err = ""; st.busy = true; render(); scrollTo(0, 0); studioProgress(Date.now());
   try {
@@ -685,7 +688,7 @@ async function sendStudio(form) {
     if (!r.ok) throw new Error(data.error || "Sayt chiqmadi. Qayta urinib ko'ring.");
     const m = st.media, T = window.StudioTemplate, media = { images: m.images, logo: m.logo, video: m.video, file: m.file, fileName: m.fileName };
     data.kind = st.kind;
-    if (st.kind === "video") { data.sound = st.sound !== false; await studioRecord(data); }
+    if (st.kind === "video") { data.sound = st.sound !== false; data.music = st.music !== false; await studioRecord(data); }
     else if (st.kind === "post") data.png = T ? await T.drawPost(data.data, { media }) : "";
     else if (st.kind === "slayd") data.full = T ? T.buildSlides(data.data, data.contacts, { media }) : "";
     else data.full = T ? T.buildSite(st.kind, data.data, data.contacts, { media }) : data.html;
@@ -791,6 +794,7 @@ document.addEventListener("change", e => {
   if (e.target.dataset && e.target.dataset.up) studioUpload(e.target.dataset.up, e.target.files);
   if (e.target.dataset && e.target.dataset.sound !== undefined) state.studio.sound = e.target.checked;
   if (e.target.dataset && e.target.dataset.voice !== undefined) state.studio.voice = e.target.checked;
+  if (e.target.dataset && e.target.dataset.music !== undefined) state.studio.music = e.target.checked;
 });
 document.addEventListener("input", e => {
   if (e.target.form && e.target.form.id === "studio-form" && e.target.name) { state.studio.form[e.target.name] = e.target.value; return; }

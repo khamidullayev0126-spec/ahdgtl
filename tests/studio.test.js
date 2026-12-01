@@ -76,6 +76,7 @@ test("shablon va tozalash: skript yo'q, aloqa ma'lumoti tekshiriladi", () => {
 test("studio fayllari brauzerga berilmaydi", async () => {
   for (const f of ["/studio.js", "/docs/ai-studiya-reja.md"]) assert.equal((await fetch(base + f)).status, 404, f);
   assert.equal((await fetch(base + "/studio-template.js")).status, 200, "shablon brauzerda ham ishlaydi (rasmlarni joylash uchun)");
+  for (const f of ["/studio-video.js", "/vendor/mp4-muxer.js"]) assert.equal((await fetch(base + f)).status, 200, f);
 });
 
 // ---------- 3-bosqich: post, slayd, kreditlar, Pro/Max ----------
@@ -183,6 +184,7 @@ test("video diktor ovozi: ovoz va gap vaqtlari qaytadi; voice=false bo'lsa — o
   assert.equal(r.body.voice.mime, "audio/wav"); assert.ok(r.body.voice.audio.length > 100);
   assert.equal(r.body.voice.marks.length, r.body.data.scenes.length + 2, "har sahna + kirish + yakun");
   assert.equal(r.body.voice.lines[0], "Shirin Tort sizni kutmoqda.");
+  assert.ok(r.body.voice.words.length > 5 && r.body.voice.words.every(w => typeof w.t === "number" && w.w), "so'z vaqtlari — subtitr uchun");
   assert.equal(r.body.data.scenes[1].say, "Ismingiz yozilgan tortni bir kun oldin buyurtma qiling.");
   await new Promise(res => setTimeout(res, 20));
   const q = await post("/api/studio/video", u, { prompt: "Tort do'konimiz uchun Reels", voice: false });
@@ -204,7 +206,7 @@ test("diktor ovozi: oylik chegara oshsa yoki xizmat ishlamasa — video ovozsiz,
     const s2 = createStudio({ store: { get: (k, dd) => dd, set() {} }, claude: {}, tts: async () => { throw new Error("401"); } });
     assert.match((await s2.voiceFor(d)).error, /ishlamayapti/);
   } finally { if (prev === undefined) delete process.env.STUDIO_TTS_CHARS; else process.env.STUDIO_TTS_CHARS = prev; }
-  const { voiceTiming, videoPlan } = require("../studio-template");
+  const { voiceTiming, videoPlan } = require("../studio-video");
   const tm = voiceTiming([0, 1, 1.5, 6], 8);
   assert.equal(tm.starts[0], 0); assert.ok(tm.starts[2] - tm.starts[1] >= 1.8, "sahna kamida 1.8 s"); assert.ok(tm.total >= 8.5);
   const plan = videoPlan({ scenes: [{}, {}] }, tm);
