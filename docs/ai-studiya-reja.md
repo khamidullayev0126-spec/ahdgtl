@@ -27,7 +27,8 @@ Studiyada: 🎬 video · 📊 slayd · 🖼 post · 💳 vizitka sayt · 🍽 me
    - 30 kredit — **50 000 so'm** (chegirma)
    - 100 kredit — **180 000 so'm**
    - ⚠️ Eslatma: 100 talik paketda 1 kredit = 1 800 so'm — 30 talikdan (1 667) qimmat. Abdulhamid hozircha shunday qoldirdi; o'zgartirsa — shu yerda yangilansin.
-   - Post/slayd/vizitka/menyu — 1 kredit (studio.js → COST). Video — keyin (taklif: 2 kredit).
+   - Video/post/slayd/vizitka/menyu — 1 kredit (studio.js → COST).
+   - Qaytarish: pul avtomatik qaytarilmaydi. «Men» sahifasi pastida «Kreditlarni bekor qilish» tugmasi: qolgan kreditlar o'chadi, so'rov Abdulhamidga Telegram'da boradi, qarorni u qiladi.
    - Tartib: avval bepul (har turdan 3) → Pro/Max oylik limiti (Toshkent vaqti bo'yicha oy) → kreditlar.
    - Kredit paketini faqat kirgan foydalanuvchi oladi; to'liq to'langach (Click/Payme yoki admin «to'landi») kreditlar avtomatik qo'shiladi, bir buyurtma — bir marta.
 
@@ -40,4 +41,4 @@ Studiyada: 🎬 video · 📊 slayd · 🖼 post · 💳 vizitka sayt · 🍽 me
 1. ✅ Narx kalkulyatori (ilova), portfolio, «Yangiliklar» — 2026-12-01
 2. ✅ Vizitka sayt + menyu sayt (HTML yuklab olish, «Domen olish» tugmasi), bepul limit va hisoblagich — 2026-12-01 (studio.js, studio-template.js, ilova #studiya; model: claude-opus-5-5, effort low, fallback)
 3. ✅ Post (1080×1350 PNG brauzerda chiziladi + matn va heshteglar) + slayd (HTML taqdimot, ← →, P — PDF), kredit paketlar, Pro/Max bilan ulash — 2026-12-01
-4. ⬜ Video (server quvvatini tekshirish kerak)
+4. ✅ Video — 2026-12-01: Claude ssenariy yozadi (4–5 sahna, CTA, matn, heshteg), video telefonning o'zida canvas + MediaRecorder bilan yoziladi (720×1280, 13–20 s, MP4 yoki WebM, sintez effekt tovushlari). Server yuklanmaydi, ElevenLabs ishlatilmaydi. 1 kredit. Ovozli (diktorli) video — keyin, alohida narx bilan.

@@ -325,17 +325,20 @@ go(0);})();
   }
   const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
   function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
-  async function drawPost(d, opts = {}) {
-    const m = opts.media || {}, W = 1080, H = 1350, P = 84;
-    const p = PALETTES[d.palette] || PALETTES.plum, st = STYLES[d.style] || STYLES.bold;
-    // Shriftni yuklash (bo'lmasa — tizim shrifti)
+  // Shriftni yuklash (bo'lmasa — tizim shrifti)
+  async function loadFont(st) {
     try {
       if (!document.querySelector(`link[data-stf="${st.font}"]`)) {
         const l = document.createElement("link"); l.rel = "stylesheet"; l.dataset.stf = st.font;
-        l.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(st.font)}:wght@${st.w}&family=Inter:wght@500;700&display=swap`; document.head.append(l);
+        l.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(st.font)}:wght@${st.w}&family=Inter:wght@500;700;800&display=swap`; document.head.append(l);
       }
-      await Promise.race([Promise.all([document.fonts.load(`${st.w} 80px "${st.font}"`), document.fonts.load(`700 40px Inter`)]), new Promise(r => setTimeout(r, 2500))]);
+      await Promise.race([Promise.all([document.fonts.load(`${st.w} 80px "${st.font}"`), document.fonts.load(`700 40px Inter`), document.fonts.load(`800 40px Inter`)]), new Promise(r => setTimeout(r, 2500))]);
     } catch (e) {}
+  }
+  async function drawPost(d, opts = {}) {
+    const m = opts.media || {}, W = 1080, H = 1350, P = 84;
+    const p = PALETTES[d.palette] || PALETTES.plum, st = STYLES[d.style] || STYLES.bold;
+    await loadFont(st);
     const F = `"${st.font}", Inter, system-ui, sans-serif`, I = `Inter, system-ui, sans-serif`;
     const c = Object.assign(document.createElement("canvas"), { width: W, height: H }), ctx = c.getContext("2d");
     const photo = (m.images || []).filter(okImg)[0];
@@ -382,7 +385,170 @@ go(0);})();
     return c.toDataURL("image/png");
   }
 
-  const api = { buildSite, buildSlides, drawPost, PALETTES, STYLES, esc };
+  // ================= Reels video: 720×1280, ovozsiz matn + animatsiya + yengil effekt tovushlari =================
+  // Har kadr faqat vaqtga (t) bog'liq — shuning uchun bir xil ma'lumotdan har doim bir xil video chiqadi.
+  const VW = 720, VH = 1280, INTRO = 2.6, SCENE = 3.2, OUTRO = 3.6;
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const easeOut = x => 1 - Math.pow(1 - clamp(x), 3);
+  const easeBack = x => { x = clamp(x); const c = 1.70158; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+  function videoPlan(d) {
+    const segs = [{ type: "intro", dur: INTRO }];
+    for (const sc of d.scenes || []) segs.push({ type: "scene", dur: SCENE, sc });
+    segs.push({ type: "outro", dur: OUTRO });
+    let t = 0; for (const g of segs) { g.start = t; t += g.dur; }
+    return { segs, total: t };
+  }
+  function videoFrame(ctx, t, V) {
+    const { d, c, p, st, imgs, logo, plan } = V, P = 56;
+    const F = `"${st.font}", Inter, system-ui, sans-serif`, I = `Inter, system-ui, sans-serif`;
+    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.globalAlpha = 1;
+    const i = Math.max(0, plan.segs.findIndex(g => t >= g.start && t < g.start + g.dur)), g = plan.segs[i] || plan.segs[plan.segs.length - 1];
+    const lt = t - g.start, k = lt / g.dur;
+    // --- fon
+    const bg = (n, local, alpha) => {
+      ctx.globalAlpha = alpha;
+      const im = imgs.length ? imgs[n % imgs.length] : null;
+      if (im) {
+        const sc = Math.max(VW / im.width, VH / im.height) * (1.06 + 0.1 * clamp(local)), dx = (n % 2 ? -1 : 1) * 30 * clamp(local);
+        ctx.drawImage(im, (VW - im.width * sc) / 2 + dx, (VH - im.height * sc) / 2, im.width * sc, im.height * sc);
+        const gr = ctx.createLinearGradient(0, 0, 0, VH); gr.addColorStop(0, "rgba(0,0,0,.45)"); gr.addColorStop(.4, "rgba(0,0,0,.15)"); gr.addColorStop(.65, "rgba(0,0,0,.55)"); gr.addColorStop(1, "rgba(0,0,0,.9)");
+        ctx.fillStyle = gr; ctx.fillRect(0, 0, VW, VH);
+      } else {
+        const gr = ctx.createLinearGradient(0, 0, VW * .4, VH); gr.addColorStop(0, p.dark); gr.addColorStop(1, n % 2 ? p.accent : p.dark); ctx.fillStyle = gr; ctx.fillRect(0, 0, VW, VH);
+        if (!(n % 2)) { const g2 = ctx.createLinearGradient(0, VH, VW, 0); g2.addColorStop(0, p.accent); g2.addColorStop(1, "rgba(0,0,0,0)"); ctx.globalAlpha = alpha * .8; ctx.fillStyle = g2; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = alpha; }
+        const T = t * .6;
+        ctx.save(); ctx.filter = "blur(70px)"; ctx.globalAlpha = alpha * .55;
+        ctx.fillStyle = p.accent2; ctx.beginPath(); ctx.arc(VW * (.75 + .12 * Math.sin(T)), VH * (.2 + .06 * Math.cos(T * 1.3)), 260, 0, 7); ctx.fill();
+        ctx.fillStyle = p.accent; ctx.beginPath(); ctx.arc(VW * (.2 + .1 * Math.cos(T * .8)), VH * (.75 + .05 * Math.sin(T)), 240, 0, 7); ctx.fill(); ctx.restore();
+        // katta, xira emoji — sahnaga jon kiradi
+        const sg = V.plan.segs[n], em = sg && sg.sc ? sg.sc.emoji : V.d.emoji;
+        if (em && sg && sg.type !== "intro") { ctx.save(); ctx.globalAlpha = alpha * .16; ctx.fillStyle = "#fff"; ctx.translate(VW * .72, VH * .3); ctx.rotate(-.18 + .08 * clamp(local)); ctx.scale(1 + .08 * clamp(local), 1 + .08 * clamp(local)); ctx.font = `420px ${I}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(em, 0, 0); ctx.restore(); }
+      }
+      ctx.globalAlpha = 1;
+    };
+    bg(i, k, 1);
+    if (i > 0 && lt < .35) bg(i - 1, 1, 1 - lt / .35);
+    // --- yuqori: hikoya chiziqlari, logo va nom
+    const n = plan.segs.length, gap = 8, bw = (VW - 2 * 32 - gap * (n - 1)) / n;
+    for (let j = 0; j < n; j++) {
+      const x = 32 + j * (bw + gap), f = j < i ? 1 : j > i ? 0 : clamp(k);
+      ctx.fillStyle = "rgba(255,255,255,.3)"; rr(ctx, x, 28, bw, 6, 3); ctx.fill();
+      if (f > 0) { ctx.fillStyle = "#fff"; rr(ctx, x, 28, Math.max(6, bw * f), 6, 3); ctx.fill(); }
+    }
+    let nx = 32;
+    if (logo) { ctx.save(); rr(ctx, 32, 54, 56, 56, 16); ctx.fillStyle = "#fff"; ctx.fill(); ctx.clip(); const s2 = Math.min(46 / logo.width, 46 / logo.height); ctx.drawImage(logo, 32 + (56 - logo.width * s2) / 2, 54 + (56 - logo.height * s2) / 2, logo.width * s2, logo.height * s2); ctx.restore(); nx = 102; }
+    if (g.type !== "intro") { ctx.fillStyle = "#fff"; ctx.font = `700 26px ${I}`; ctx.textBaseline = "middle"; ctx.textAlign = "left"; ctx.fillText(String(d.name || "").slice(0, 30), nx, 82); }
+    ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+    const fadeOut = g.type === "outro" ? 1 : 1 - clamp((lt - (g.dur - .22)) / .22);
+    const appear = (delay, dur = .45) => easeOut((lt - delay) / dur) * fadeOut;
+    // so'zma-so'z chiqadigan katta matn
+    const words = (text, font, w, maxW, maxLines, startPx, minPx, x, yBottom, align, delay) => {
+      const fit = fitText(ctx, text, font, w, maxW, maxLines, startPx, minPx), lh = fit.px * 1.08;
+      let y = yBottom - (fit.lines.length - 1) * lh, wi = 0;
+      for (const line of fit.lines) {
+        const ws = line.split(" "), total = ctx.measureText(line).width;
+        let cx = align === "center" ? x - total / 2 : x;
+        for (const wd of ws) {
+          const a = appear(delay + wi * .09, .4), ww = ctx.measureText(wd + " ").width;
+          ctx.globalAlpha = a; ctx.fillStyle = "#fff"; ctx.fillText(wd, cx, y + (1 - a) * 40);
+          cx += ww; wi++;
+        }
+        y += lh;
+      }
+      ctx.globalAlpha = 1;
+      return { top: yBottom - (fit.lines.length - 1) * lh - fit.px, px: fit.px };
+    };
+    if (g.type === "intro") {
+      const e = easeBack((lt - .1) / .6);
+      ctx.save(); ctx.translate(VW / 2, 470); ctx.scale(e, e); ctx.font = `200px ${I}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.globalAlpha = fadeOut; ctx.fillText(d.emoji || "✨", 0, 0); ctx.restore();
+      ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+      ctx.font = `${st.w} 80px ${F}`;
+      words(d.name, F, st.w, VW - 2 * P, 3, 96, 54, VW / 2, 760, "center", .45);
+      if (d.tagline) { const a = appear(1.1); ctx.globalAlpha = a; ctx.font = `600 32px ${I}`; ctx.fillStyle = "rgba(255,255,255,.88)"; const ls = wrap(ctx, d.tagline, VW - 2 * P).slice(0, 3); ls.forEach((l, j) => { ctx.textAlign = "center"; ctx.fillText(l, VW / 2, 840 + j * 44 + (1 - a) * 20); }); ctx.textAlign = "left"; ctx.globalAlpha = 1; }
+    } else if (g.type === "scene") {
+      const sc = g.sc, e = easeBack((lt - .05) / .5);
+      ctx.save(); ctx.translate(P + 56, 760); ctx.scale(e, e); ctx.globalAlpha = fadeOut;
+      ctx.fillStyle = "rgba(255,255,255,.16)"; ctx.beginPath(); ctx.arc(0, 0, 56, 0, 7); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = `64px ${I}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(sc.emoji, 0, 4); ctx.restore();
+      ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+      const yb = sc.text ? 1010 : 1080;
+      words(sc.title, F, st.w, VW - 2 * P, 3, 84, 50, P, yb, "left", .25);
+      ctx.globalAlpha = appear(.3); ctx.fillStyle = p.accent2; rr(ctx, P, yb + 34, 110 * appear(.3), 10, 5); ctx.fill(); ctx.globalAlpha = 1;
+      if (sc.text) { const a = appear(.75); ctx.globalAlpha = a; ctx.font = `500 32px ${I}`; ctx.fillStyle = "rgba(255,255,255,.9)"; wrap(ctx, sc.text, VW - 2 * P).slice(0, 3).forEach((l, j) => ctx.fillText(l, P, yb + 100 + j * 44 + (1 - a) * 16)); ctx.globalAlpha = 1; }
+    } else {
+      words(d.name, F, st.w, VW - 2 * P, 2, 76, 48, VW / 2, 520, "center", .1);
+      if (d.cta) {
+        const a = appear(.5), pulse = 1 + .04 * Math.sin(Math.max(0, lt - 1) * 6);
+        ctx.font = `800 40px ${I}`; const tw = ctx.measureText(d.cta).width, bw2 = tw + 100, bh = 96;
+        ctx.save(); ctx.globalAlpha = a; ctx.translate(VW / 2, 650); ctx.scale(pulse * (.8 + .2 * a), pulse * (.8 + .2 * a));
+        rr(ctx, -bw2 / 2, -bh / 2, bw2, bh, 48); ctx.fillStyle = p.accent2; ctx.fill();
+        ctx.fillStyle = p.dark; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(d.cta, 0, 3); ctx.restore();
+      }
+      const lines = [c.phone && `📞 ${c.phone}`, c.telegram && `✈️ @${c.telegram}`, c.instagram && `📸 @${c.instagram}`, c.address && `📍 ${c.address}`].filter(Boolean);
+      ctx.textAlign = "center"; ctx.font = `600 34px ${I}`;
+      lines.forEach((l, j) => { const a = appear(.9 + j * .15); ctx.globalAlpha = a; ctx.fillStyle = "#fff"; ctx.fillText(l, VW / 2, 800 + j * 58 + (1 - a) * 20); });
+      ctx.globalAlpha = 1; ctx.textAlign = "left";
+    }
+    if (V.badge) { ctx.font = `600 20px ${I}`; ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.textAlign = "right"; ctx.fillText(g.type === "outro" ? "AHdigital AI studiyasida yasalgan" : "AHdigital AI", VW - 32, VH - 34); ctx.textAlign = "left"; }
+  }
+  // Effekt tovushlari (WebAudio sintez): sahna almashganda «vush», emoji chiqqanda «pop»
+  function videoSounds(ac, dest, plan, t0) {
+    const noise = ac.createBuffer(1, ac.sampleRate * .5, ac.sampleRate), ch = noise.getChannelData(0);
+    for (let j = 0; j < ch.length; j++) ch[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / ch.length, 2);
+    for (const g of plan.segs) {
+      const at = t0 + g.start;
+      if (g.start > 0) {
+        const src = ac.createBufferSource(), f = ac.createBiquadFilter(), v = ac.createGain();
+        src.buffer = noise; f.type = "bandpass"; f.Q.value = .8; f.frequency.setValueAtTime(400, at); f.frequency.exponentialRampToValueAtTime(3000, at + .3);
+        v.gain.setValueAtTime(0, at); v.gain.linearRampToValueAtTime(.22, at + .06); v.gain.exponentialRampToValueAtTime(.001, at + .4);
+        src.connect(f).connect(v).connect(dest); src.start(at); src.stop(at + .5);
+      }
+      const pt = at + (g.type === "intro" ? .15 : g.type === "scene" ? .1 : .5), o = ac.createOscillator(), v = ac.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(g.type === "outro" ? 520 : 380, pt); o.frequency.exponentialRampToValueAtTime(g.type === "outro" ? 1040 : 760, pt + .09);
+      v.gain.setValueAtTime(0, pt); v.gain.linearRampToValueAtTime(.18, pt + .01); v.gain.exponentialRampToValueAtTime(.001, pt + .18);
+      o.connect(v).connect(dest); o.start(pt); o.stop(pt + .2);
+    }
+  }
+  const VIDEO_TYPES = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4;codecs=avc1,mp4a", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+  function videoSupported() { return typeof MediaRecorder !== "undefined" && !!HTMLCanvasElement.prototype.captureStream && VIDEO_TYPES.some(t => MediaRecorder.isTypeSupported(t)); }
+  // d — Claude mazmuni, c — aloqa; opts: { media, sound, badge, onProgress } → { blob, ext, mime, duration }
+  async function renderVideo(d, c = {}, opts = {}) {
+    if (!videoSupported()) throw new Error("Bu brauzer video yozishni qo'llamaydi. Chrome yoki Safari'ning yangi versiyasida oching.");
+    const m = opts.media || {}, p = PALETTES[d.palette] || PALETTES.plum, st = STYLES[d.style] || STYLES.bold;
+    await loadFont(st);
+    const imgs = []; for (const u of (m.images || []).filter(okImg)) { try { imgs.push(await loadImg(u)); } catch (e) {} }
+    const logo = okImg(m.logo) ? await loadImg(m.logo).catch(() => null) : null;
+    const plan = videoPlan(d), V = { d, c, p, st, imgs, logo, plan, badge: opts.badge !== false };
+    const cv = Object.assign(document.createElement("canvas"), { width: VW, height: VH }), ctx = cv.getContext("2d");
+    videoFrame(ctx, 0, V);
+    const stream = cv.captureStream(30);
+    let ac = null;
+    if (opts.sound !== false && (window.AudioContext || window.webkitAudioContext)) {
+      try { ac = new (window.AudioContext || window.webkitAudioContext)(); await ac.resume(); const dest = ac.createMediaStreamDestination(); videoSounds(ac, dest, plan, ac.currentTime + .05); dest.stream.getAudioTracks().forEach(tr => stream.addTrack(tr)); } catch (e) { ac = null; }
+    }
+    const mime = VIDEO_TYPES.find(t => MediaRecorder.isTypeSupported(t));
+    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6_000_000 }), chunks = [];
+    rec.ondataavailable = e => e.data && e.data.size && chunks.push(e.data);
+    const done = new Promise(res => { rec.onstop = res; });
+    rec.start(250);
+    const t0 = performance.now();
+    await new Promise(resolve => {
+      const tick = () => {
+        const t = (performance.now() - t0) / 1000;
+        videoFrame(ctx, Math.min(t, plan.total - .001), V);
+        if (opts.onProgress) opts.onProgress(clamp(t / plan.total));
+        if (t >= plan.total) return resolve();
+        if (document.hidden) setTimeout(tick, 33); else requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    rec.stop(); await done;
+    stream.getTracks().forEach(tr => tr.stop()); if (ac) ac.close().catch(() => {});
+    const type = mime.split(";")[0];
+    return { blob: new Blob(chunks, { type }), ext: type === "video/mp4" ? "mp4" : "webm", mime: type, duration: plan.total };
+  }
+
+  const api = { buildSite, buildSlides, drawPost, renderVideo, videoFrame, videoPlan, videoSupported, PALETTES, STYLES, esc };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.StudioTemplate = api;
 })(typeof window !== "undefined" ? window : globalThis);

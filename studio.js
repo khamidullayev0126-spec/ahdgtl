@@ -19,12 +19,12 @@ const { buildSite, PALETTES, STYLES } = require("./studio-template");
 
 const FREE = 3;
 const KEY = "studio-limit";                  // store: { [userId]: { vizitka: n, menyu: n, post: n, slayd: n, credits: n, plan: { "YYYY-MM": n }, orders: [id] } }
-const COST = { vizitka: 1, menyu: 1, post: 1, slayd: 1 };
+const COST = { vizitka: 1, menyu: 1, post: 1, slayd: 1, video: 1 };
 const PLAN_LIMIT = { pro: 50, max: 200 };     // oyiga, hamma turlar birga
 // AI yordamchilar (chat.js, bot.js) uchun qisqa ma'lumot — narxlar services.js dan olinadi
 function studioInfo(services = []) {
   const packs = services.filter(s => s.group === "credit").map(s => `${s.credits} kredit — ${s.price.toLocaleString("ru-RU")} so'm`).join(", ");
-  return `AI studiya (ilovada: ah-digital.uz/app.html#studiya): bitta gap yozilsa, AI o'zi vizitka sayt, menyu sayt, Instagram post yoki taqdimot slaydlarini yasaydi. Saytga kirish kerak. Har turdan 3 tadan bepul, keyin Pro obunasida oyiga ${PLAN_LIMIT.pro} ta, Max obunasida oyiga ${PLAN_LIMIT.max} ta yoki kreditlar (1 kredit = 1 ta natija${packs ? "; paketlar: " + packs : ""}). Natija fayl bo'lib beriladi; saytni internetga joylash (domen) — Abdulhamid orqali alohida.`;
+  return `AI studiya (ilovada: ah-digital.uz/app.html#studiya): bitta gap yozilsa, AI o'zi vizitka sayt, menyu sayt, Instagram post, taqdimot slaydlari yoki qisqa Reels video (ovozsiz, matn va animatsiya) yasaydi. Saytga kirish kerak. Har turdan 3 tadan bepul, keyin Pro obunasida oyiga ${PLAN_LIMIT.pro} ta, Max obunasida oyiga ${PLAN_LIMIT.max} ta yoki kreditlar (1 kredit = 1 ta natija${packs ? "; paketlar: " + packs : ""}). Natija fayl bo'lib beriladi; saytni internetga joylash (domen) — Abdulhamid orqali alohida. Kredit uchun to'lov avtomatik qaytarilmaydi; kerak bo'lmasa, ilovadagi «Men» sahifasi pastida «Kreditlarni bekor qilish» tugmasi bor — so'rov Abdulhamidga boradi.`;
 }
 const MODEL = "claude-opus-5-5";
 const LANGS = ["uz", "ru", "en"];
@@ -72,6 +72,13 @@ const SCHEMAS = {
       cta: { type: "string" }, caption: { type: "string" }, hashtags: { type: "array", items: { type: "string" } } },
     required: [...Object.keys(common), "headline", "sub", "bullets", "cta", "caption", "hashtags"]
   },
+  video: {
+    type: "object", additionalProperties: false,
+    properties: { ...common, scenes: { type: "array", items: { type: "object", additionalProperties: false, properties: {
+      emoji: { type: "string" }, title: { type: "string" }, text: { type: "string" } }, required: ["emoji", "title", "text"] } },
+      cta: { type: "string" }, caption: { type: "string" }, hashtags: { type: "array", items: { type: "string" } } },
+    required: [...Object.keys(common), "scenes", "cta", "caption", "hashtags"]
+  },
   slayd: {
     type: "object", additionalProperties: false,
     properties: { ...common, slides: { type: "array", items: { type: "object", additionalProperties: false, properties: {
@@ -81,6 +88,7 @@ const SCHEMAS = {
   }
 };
 const TASK = {
+  video: "Qisqa vertikal Reels video (15–25 soniya, ovozsiz — faqat ekrandagi matn va animatsiya): name — biznes yoki brend nomi, tagline — 1-sahnadagi kichik yozuv (3–8 so'z); scenes — 4–5 ta sahna, har birida title (2–6 so'z, katta harf bilan o'qiladigan zarbdor gap), text (4–12 so'z izoh, bo'sh bo'lishi mumkin) va bitta emoji. Birinchi sahna — diqqatni tortuvchi savol yoki muammo, oxirgisi — taklif. cta — oxirgi kadrdagi harakatga chaqiruv 2–4 so'z; caption — Reels ostidagi matn 2–4 qator; hashtags — 3–6 ta, # belgisisiz.",
   post: "Instagram post (1080×1350 rasm + matn): headline — rasm ustidagi asosiy gap, 3–7 so'z, diqqatni tortsin; sub — 6–14 so'z; bullets — 0–3 ta juda qisqa band (har biri 2–5 so'z); cta — harakatga chaqiruv 2–4 so'z; caption — post ostidagi matn 2–5 qator, emoji bilan; hashtags — 3–6 ta, # belgisisiz. name — biznes yoki brend nomi.",
   slayd: "Taqdimot slaydlari: name — taqdimot sarlavhasi, tagline — kichik sarlavha; slides — 5–8 ta slayd, har birida title (3–7 so'z), 2–4 ta qisqa band (har biri 3–10 so'z) va bitta emoji; closing — oxirgi slayd uchun 1 gap (rahmat yoki aloqa). Faktlarni o'ylab topma: raqam, foiz va manba faqat mijoz aytgan bo'lsa.",
   vizitka: "Vizitka sayt: 3–6 ta xizmat (services). Narx yozma.",
@@ -118,6 +126,11 @@ function clean(kind, d) {
       caption: String(d.caption || "").slice(0, 1200).trim(), hashtags: strs(d.hashtags, 8, 40).map(h => h.replace(/^#+/, "").replace(/\s+/g, "")) });
     return out.headline ? out : null;
   }
+  if (kind === "video") {
+    out.scenes = (Array.isArray(d.scenes) ? d.scenes : []).slice(0, 6).map(x => ({ emoji: [...String(x.emoji || "✨")].slice(0, 2).join(""), title: cut(x.title, 60), text: cut(x.text, 110) })).filter(x => x.title);
+    Object.assign(out, { cta: cut(d.cta, 40), caption: String(d.caption || "").slice(0, 1200).trim(), hashtags: strs(d.hashtags, 8, 40).map(h => h.replace(/^#+/, "").replace(/\s+/g, "")) });
+    return out.scenes.length >= 2 ? out : null;
+  }
   if (kind === "slayd") {
     out.slides = (Array.isArray(d.slides) ? d.slides : []).slice(0, 10).map(x => ({ emoji: [...String(x.emoji || "✦")].slice(0, 2).join(""), title: cut(x.title, 80), bullets: strs(x.bullets, 5, 140) })).filter(x => x.title);
     out.closing = cut(d.closing, 160);
@@ -146,6 +159,7 @@ function fakeClaude() {
     const text = messages[0].content;
     if (/kazino/i.test(text)) return { model: MODEL, stop_reason: "end_turn", usage: {}, content: [{ type: "text", text: JSON.stringify({ ok: false, reason: "Bunday sayt yasay olmaymiz.", lang: "uz", name: "", tagline: "", emoji: "", palette: "olive", about: "", services: [], categories: [] }) }] };
     if (/Instagram post/.test(text)) return { model: MODEL, stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: "text", text: JSON.stringify({ ok: true, reason: "", lang: "uz", name: "Shirin Tort", tagline: "", emoji: "🎂", palette: "plum", style: "playful", headline: "Bayramingizga shirin tort", sub: "Ismingiz yozilgan tort — buyurtma bilan", bullets: ["Tabiiy mahsulot", "Yetkazib berish"], cta: "Hozir yozing", caption: "🎂 Tort kerakmi?\nYozing!", hashtags: ["#tort", "samarqand"] }) }] };
+    if (/Reels video/.test(text)) return { model: MODEL, stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: "text", text: JSON.stringify({ ok: true, reason: "", lang: "uz", name: "Shirin Tort", tagline: "Samarqanddagi uy tortlari", emoji: "🎂", palette: "plum", style: "playful", scenes: [{ emoji: "🎉", title: "Bayram yaqinmi?", text: "Tort hali tanlanmaganmi?" }, { emoji: "🎂", title: "Ismingiz bilan tort", text: "Buyurtma 1 kun oldin" }, { emoji: "🚗", title: "Uyingizgacha", text: "" }], cta: "Hozir yozing", caption: "🎂 Tort kerakmi?", hashtags: ["#tort"] }) }] };
     if (/Taqdimot slaydlari/.test(text)) return { model: MODEL, stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: "text", text: JSON.stringify({ ok: true, reason: "", lang: "uz", name: "Firibgarlikdan himoya", tagline: "Oila uchun 5 qoida", emoji: "🛡", palette: "navy", style: "bold", slides: [{ emoji: "🔐", title: "SMS kodni aytmang", bullets: ["Bank hech qachon so'ramaydi"] }, { emoji: "🔗", title: "Havolani tekshiring", bullets: ["Harfma-harf o'qing"] }], closing: "Rahmat!" }) }] };
     const menyu = /Menyu sayt/.test(text);
     const data = { ok: true, reason: "", lang: "uz", name: "Shirin <b>Tort</b>", tagline: "Uyda pishirilgan mazali tortlar", emoji: "🎂", palette: "plum", style: "playful",
@@ -157,7 +171,7 @@ function fakeClaude() {
   } } } };
 }
 
-function createStudio({ store, claude, budgetUsd, plans, services } = {}) {
+function createStudio({ store, claude, budgetUsd, plans, services, notifyOwner = () => {} } = {}) {
   const fake = process.env.AHD_TEST === "1" && process.env.STUDIO_FAKE === "1";
   const client = claude || (fake ? fakeClaude() : process.env.ANTHROPIC_API_KEY ? new Anthropic() : null);
   const BUDGET = budgetUsd != null ? budgetUsd : Number(process.env.STUDIO_BUDGET_USD) || 20;
@@ -207,6 +221,17 @@ function createStudio({ store, claude, budgetUsd, plans, services } = {}) {
     return true;
   }
 
+  // «Kreditlarni bekor qilish»: qolgan kreditlar to'xtatiladi, so'rov Abdulhamidga boradi (pul avtomatik qaytarilmaydi)
+  function cancelCredits(uid) {
+    const mine = usedOf(uid), n = mine.credits || 0;
+    if (n <= 0) return null;
+    const req = { credits: n, at: new Date().toISOString(), orders: (mine.orders || []).slice(-10) };
+    mine.cancels = [...(mine.cancels || []), req].slice(-20);
+    mine.credits = 0;
+    save(uid, mine);
+    return req;
+  }
+
   async function generate(kind, body) {
     const prompt = cut(body.prompt, 400);
     const items = kind === "menyu" ? String(body.items || "").split("\n").map(l => cut(l, 120)).filter(Boolean).slice(0, 60).join("\n") : "";
@@ -231,6 +256,15 @@ function createStudio({ store, claude, budgetUsd, plans, services } = {}) {
   }
 
   function install(app) {
+    app.post("/api/studio/cancel-credits", (req, res) => {
+      if (!req.user) return res.status(401).json({ error: "Avval kiring.", login: true });
+      const r = cancelCredits(req.user.id);
+      if (!r) return res.status(400).json({ error: "Bekor qilinadigan kredit yo'q." });
+      const u = req.user;
+      try { notifyOwner(`↩️ Kredit bekor qilish so'rovi\n👤 ${u.name || "—"}${u.username ? " (@" + u.username + ")" : ""}${u.email ? " · " + u.email : ""}\nID: ${u.id}\nKreditlar: ${r.credits} ta (o'chirildi)\nBuyurtmalar: ${r.orders.join(", ") || "—"}\nPul avtomatik qaytarilmaydi — qaror sizda.`); } catch (e) { console.error("notifyOwner:", e.message); }
+      res.json({ ok: true, cancelled: r.credits, credits: 0 });
+    });
+
     app.get("/api/studio", (req, res) => {
       if (!req.user) return res.status(401).json({ error: "Avval kiring.", login: true });
       res.json({ enabled: !!client, ...status(req.user.id) });
@@ -257,7 +291,7 @@ function createStudio({ store, claude, budgetUsd, plans, services } = {}) {
         spend(uid, kind, source);
         const c = contacts(req.body || {}), site = kind === "vizitka" || kind === "menyu";
         const st = status(uid);
-        res.json({ data: out.data, contacts: c, html: site ? buildSite(kind, out.data, c) : undefined, filename: `${slug(out.data.name)}.${site || kind === "slayd" ? "html" : "png"}`,
+        res.json({ data: out.data, contacts: c, html: site ? buildSite(kind, out.data, c) : undefined, filename: `${slug(out.data.name)}.${site || kind === "slayd" ? "html" : kind === "video" ? "mp4" : "png"}`,
           left: st.kinds[kind].left, credits: st.credits, plan: st.plan, source });
       } catch (e) {
         console.error("AI studiya:", e instanceof Anthropic.APIError ? `${e.status} ${e.message}` : e.message);
@@ -266,7 +300,7 @@ function createStudio({ store, claude, budgetUsd, plans, services } = {}) {
     });
   }
 
-  return { install, view, status, addCredits, generate, contacts, clean };
+  return { install, view, status, addCredits, cancelCredits, generate, contacts, clean };
 }
 
 module.exports = { createStudio, studioInfo, FREE, COST, PLAN_LIMIT, SCHEMAS, contacts, clean, slug };

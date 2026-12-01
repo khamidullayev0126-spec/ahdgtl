@@ -218,7 +218,7 @@ const auth = createAuth({ botToken: TELEGRAM_BOT_TOKEN, store, readOrders, publi
   orderExtra: o => ({ due: PAY_ON() ? payments.dueOf(o) : null, paid: (o.paid && Object.keys(o.paid).length) || 0, parts: payments.partsOf(o).length }), botUsername: () => (bot && bot.username()) || process.env.TELEGRAM_BOT_USERNAME || "" });
 tz.mount(app, { rateLimit });
 kp.mount(app, { rateLimit });   // mijoz kirmasdan ochadi — shuning uchun kirish tekshiruvidan oldin
-if (auth) { auth.install(app); app.use(auth.gate); teams.mount(app); plans.mount(app); studio = createStudio({ store, plans, services: SERVICES }); studio.install(app); }   // AI studiya — studio.js
+if (auth) { auth.install(app); app.use(auth.gate); teams.mount(app); plans.mount(app); studio = createStudio({ store, plans, services: SERVICES, notifyOwner: t => bot && bot.sendOwner(t) }); studio.install(app); }   // AI studiya — studio.js
 else app.get("/api/auth/config", (req, res) => res.json({ bot: "", google: "", email: false }));
 
 // Bosh sahifa: Google uchun JSON-LD (xizmatlar, narxlar, savol-javoblar) server o'zi qo'shadi — seo.js

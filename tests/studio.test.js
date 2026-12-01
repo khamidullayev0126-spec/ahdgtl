@@ -137,3 +137,39 @@ test("kredit qo'shish idempotent; slayd shabloni xavfsiz", () => {
   assert.doesNotMatch(html, /<img src=x|<\/script><script>alert|javascript:|evil\.example/);
   assert.match(html, /lang="en"/); assert.match(html, /data:image\/png/); assert.match(html, /Made in the AHdigital AI studio/);
 });
+
+// ---------- 4-bosqich: video; kreditlarni bekor qilish ----------
+test("video: ssenariy qaytadi (sahnalar, CTA, heshteglar), fayl .mp4, limit alohida", async () => {
+  const u = await login(base, 9305, { first_name: "Zarina" });
+  const r = await post("/api/studio/video", u, { prompt: "Tort do'konimiz uchun Reels", phone: "+998 90 111 22 33" });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.data.scenes.length, 3); assert.equal(r.body.data.cta, "Hozir yozing");
+  assert.deepEqual(r.body.data.hashtags, ["tort"]); assert.match(r.body.filename, /\.mp4$/); assert.equal(r.body.html, undefined);
+  assert.equal(r.body.contacts.phone, "+998 90 111 22 33");
+  const st = (await get("/api/studio", u)).body;
+  assert.equal(st.kinds.video.left, 2); assert.equal(st.kinds.post.left, 3);
+});
+
+test("kreditlarni bekor qilish: faqat kirgan, kreditlar o'chadi, egasiga xabar boradi", async () => {
+  assert.equal((await post("/api/studio/cancel-credits", null)).status, 401);
+  const u = await login(base, 9306, { first_name: "Olim" });
+  assert.equal((await post("/api/studio/cancel-credits", u)).status, 400, "kredit yo'q bo'lsa — xato");
+  const o = await order(u, { serviceId: "kredit-10" });
+  const admin = await login(base, OWNER_ID);
+  await post(`/api/orders/${o.body.id}/paid`, admin, { part: 1, method: "naqd" });
+  assert.equal((await get("/api/studio", u)).body.credits, 10);
+  const r = await post("/api/studio/cancel-credits", u);
+  assert.equal(r.status, 200); assert.equal(r.body.cancelled, 10);
+  assert.equal((await get("/api/studio", u)).body.credits, 0);
+});
+
+test("createStudio: bekor qilish egasiga xabar yuboradi", async () => {
+  const { createStudio } = require("../studio");
+  const mem = {}, sent = []; const store = { get: (k, d) => (k in mem ? mem[k] : d), set: (k, v) => { mem[k] = v; } };
+  const s = createStudio({ store, claude: {}, notifyOwner: t => sent.push(t) });
+  s.addCredits("5", 30, "ord-1");
+  const routes = {}; s.install({ get() {}, post: (p, h) => { routes[p] = h; } });
+  let out; await routes["/api/studio/cancel-credits"]({ user: { id: "5", name: "Ali", username: "ali_k" } }, { status() { return this; }, json(b) { out = b; } });
+  assert.equal(out.cancelled, 30); assert.equal(s.status("5").credits, 0);
+  assert.match(sent[0], /Kredit bekor qilish/); assert.match(sent[0], /30 ta/); assert.match(sent[0], /ord-1/);
+});
