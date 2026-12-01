@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compose ilova: ranglar Kotlin'dagi ui/theme ichida. Bu faqat oyna foni va status bar uchun. -->
+    <style name="Theme.Tekshir" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>
