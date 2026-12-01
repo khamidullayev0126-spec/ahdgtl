@@ -123,6 +123,11 @@
     .tool > span:nth-child(2) { flex: 1; min-width: 0; } .tool b { display: block; font-size: 16px; } .tool .s { font-size: 13px; color: var(--muted); }
     .tool-ic { flex: none; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-size: 24px; }
     .tip { background: var(--card); border: 1px solid var(--line); }
+    .studio-frame { width: 100%; height: 520px; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
+    .studio-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .studio-kind { text-align: left; padding: 14px; border-radius: 18px; border: 2px solid var(--field); background: var(--card); cursor: pointer; color: inherit; font: inherit; }
+    .studio-kind[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+    .studio-kind b { display: block; font-size: 16px; } .studio-kind span { font-size: 13px; color: var(--muted); }
     .calc-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
     .calc-row:first-of-type { border-top: 0; }
     .stepper { display: flex; align-items: center; gap: 6px; flex: none; }
@@ -224,7 +229,7 @@ const FAQ = [
   ["Natija yoqmasa-chi?", "Har bir ishga 2 marta bepul tuzatish kiritiladi."]
 ];
 
-const state = { calc: {}, calcNote: "", services: [], me: null, orders: [], filter: "all", pick: null, sent: null, group: "B", ba: 50, chat: [], chatSession: "", busy: false };
+const state = { studio: { info: null, kind: "vizitka", busy: false, result: null, err: "", form: {} }, calc: {}, calcNote: "", services: [], me: null, orders: [], filter: "all", pick: null, sent: null, group: "B", ba: 50, chat: [], chatSession: "", busy: false };
 
 // ================= Ekranlar =================
 const screens = {
@@ -241,6 +246,7 @@ const screens = {
       <div class="stats"><div class="stat"><b>7</b><span>xil xizmat</span></div><div class="stat"><b>30 000</b><span>so'mdan</span></div><div class="stat"><b>1 kun</b><span>kichik ishlar</span></div></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" style="flex:1" href="#buyurtma">Buyurtma berish</a><a class="btn ghost" style="flex:1" href="#chat">AI'dan so'rash</a></div>
       <h2>Bepul vositalar</h2>
+      <a class="tool" href="#studiya"><span class="tool-ic" style="background:#8e3b78">✨</span><span><b>AI studiya — sayt 1 daqiqada</b><span class="s">Vizitka yoki menyu sayt · 3 tadan bepul</span></span><span aria-hidden="true">›</span></a>
       <a class="tool" href="#tekshir"><span class="tool-ic" style="background:#1f6f4a">🛡</span><span><b>Firibgarlikni tekshirish</b><span class="s">Shubhali SMS, havola yoki APK fayl</span></span><span aria-hidden="true">›</span></a>
       <a class="tool" href="#qr"><span class="tool-ic" style="background:#26283a">🔳</span><span><b>QR kod yasash</b><span class="s">Menyu, Wi-Fi, Instagram uchun</span></span><span aria-hidden="true">›</span></a>
       ${window.FOYDALI ? `<span class="kicker">💡 Kun maslahati</span>${window.FOYDALI.tipCard(window.FOYDALI.TIPS[window.FOYDALI.dayIndex()])}<a class="btn ghost sm" href="#maslahat">Barcha maslahatlar</a>` : ""}
@@ -356,6 +362,40 @@ const screens = {
       ${u ? '<button class="btn ghost" type="button" data-act="logout">Chiqish</button>' : ""}`;
   } },
 
+  studiya: { title: "AI studiya", back: true, render() {
+    const st = state.studio, f = st.form, info = st.info;
+    if (!info) { loadStudio(); return '<p class="small">Yuklanmoqda…</p>'; }
+    const k = info.kinds[st.kind] || { left: 0, free: 3 };
+    if (st.busy) return `<section class="card" style="text-align:center"><p class="h1" style="font-size:22px">⏳ AI saytingizni yasayapti…</p><p class="lead">Odatda 20–40 soniya. Sahifani yopmang.</p></section>`;
+    if (st.result) {
+      const r = st.result, text = encodeURIComponent(`Assalomu alaykum! AHdigital AI studiyasida «${r.data.name}» saytini yasadim. Domen olib, internetga joylamoqchiman.`);
+      return `<section class="card"><span class="kicker">Tayyor ✨</span><h2 style="margin-top:4px">${esc(r.data.name)}</h2><p class="lead" style="font-size:14px">Saytingiz tayyor. Faylni yuklab oling — u telefon va kompyuterda ochiladi. Internetga joylash uchun domen kerak bo'ladi.</p></section>
+        <iframe class="studio-frame" title="Sayt ko'rinishi" sandbox="allow-popups allow-popups-to-escape-sandbox" srcdoc="${esc(r.html)}"></iframe>
+        <button class="btn" type="button" data-act="studio-dl" style="width:100%">📥 HTML faylni yuklab olish</button>
+        <a class="btn tg" style="width:100%" href="https://t.me/Abdulkhamid_2905?text=${text}" target="_blank" rel="noopener">🌐 Domen olish</a>
+        <p class="small">Bu turdan ${r.left} ta bepul imkoniyat qoldi.</p>
+        <button class="btn ghost" type="button" data-act="studio-new">Yana yasash</button>`;
+    }
+    const menu = st.kind === "menyu";
+    return `<section class="card dark"><span class="kicker">AI studiya · beta</span><p class="h1" style="font-size:24px">Bitta gap yozing — sayt tayyor</p><p class="lead">AI saytingiz matnini yozadi va chiroyli qilib beradi. Har bir turdan 3 ta bepul.</p></section>
+      <div class="studio-kinds" role="group" aria-label="Sayt turi">
+        ${[["vizitka", "💳 Vizitka sayt"], ["menyu", "🍽 Menyu sayt"]].map(([id, l]) => `<button class="studio-kind" type="button" data-studio-kind="${id}" aria-pressed="${st.kind === id}"><b>${l}</b><span>${info.kinds[id].left}/${info.kinds[id].free} bepul qoldi</span></button>`).join("")}
+      </div>
+      ${!info.enabled ? '<p class="err">AI studiya hozir ishlamayapti. Keyinroq urinib ko\'ring.</p>' : ""}
+      ${k.left <= 0 ? `<section class="card"><b>Bepul imkoniyatlar tugadi</b><p class="small">Tez orada kreditlar va Pro/Max obunasi orqali davom ettirish mumkin bo'ladi. Hozir esa saytni men o'zim yasab beraman.</p><a class="btn sm" href="#buyurtma" data-pick="vizitka">Buyurtma berish</a></section>` : `
+      <form id="studio-form" class="screen" style="gap:14px" novalidate>
+        <div class="field"><label for="s-prompt">Biznesingiz haqida 1–2 gap</label><textarea id="s-prompt" name="prompt" rows="3" maxlength="400" required placeholder="${menu ? "Masalan: Chilonzordagi «Lazzat» kafesi, milliy taomlar va shashlik" : "Masalan: Samarqandda uyda tort pishiraman, tug'ilgan kun va to'y tortlari"}">${esc(f.prompt || "")}</textarea></div>
+        ${menu ? `<div class="field"><label for="s-items">Taomlar va narxlar <span style="font-weight:400;color:var(--muted)">(har qatorda bittadan, ixtiyoriy)</span></label><textarea id="s-items" name="items" rows="5" maxlength="3000" placeholder="Osh — 35 000 so'm&#10;Shashlik — 18 000 so'm&#10;Choy — 5 000 so'm">${esc(f.items || "")}</textarea></div>` : ""}
+        <div class="field"><label for="s-phone">Telefon</label><input id="s-phone" name="phone" inputmode="tel" maxlength="24" placeholder="+998 90 123 45 67" value="${esc(f.phone || "")}"></div>
+        <div class="field"><label for="s-tg">Telegram <span style="font-weight:400;color:var(--muted)">(ixtiyoriy)</span></label><input id="s-tg" name="telegram" maxlength="40" placeholder="@username" value="${esc(f.telegram || "")}"></div>
+        <div class="field"><label for="s-ig">Instagram <span style="font-weight:400;color:var(--muted)">(ixtiyoriy)</span></label><input id="s-ig" name="instagram" maxlength="60" placeholder="@sahifa" value="${esc(f.instagram || "")}"></div>
+        <div class="field"><label for="s-addr">Manzil <span style="font-weight:400;color:var(--muted)">(ixtiyoriy)</span></label><input id="s-addr" name="address" maxlength="140" placeholder="Toshkent, Chilonzor 9-kvartal" value="${esc(f.address || "")}"></div>
+        ${st.err ? `<p class="err" role="alert">${esc(st.err)}</p>` : ""}
+        <button class="btn" type="submit" ${info.enabled ? "" : "disabled"}>✨ Saytni yasash</button>
+        <p class="small" style="text-align:center">Telefon va manzilni AI o'ylab topmaydi — faqat siz yozganlari qo'yiladi.</p>
+      </form>`}`;
+  } },
+
   chat: { title: "AI yordamchi", back: true, render() {
     const msgs = state.chat.length ? state.chat : [{ who: "bot", text: "Salom! Men AHdigital'ning AI yordamchisiman. Xizmatlar va narxlar haqida so'rang." }];
     return `<div class="msgs" id="msgs">${msgs.map(m => `<div class="msg ${m.who}">${esc(m.text)}</div>`).join("")}${state.busy ? '<div class="msg bot">…</div>' : ""}<p class="small" style="text-align:center;margin-top:8px"><a href="https://t.me/Abdulkhamid_2905?text=AI%20yordamchi%20noto%27g%27ri%20yoki%20nomaqbul%20javob%20berdi%3A%20" target="_blank" rel="noopener" style="color:inherit">⚑ Noto'g'ri yoki nomaqbul javob haqida xabar berish</a></p></div><div style="height:72px"></div>
@@ -372,6 +412,31 @@ function serviceCard(s) {
     ${s.time ? `<p class="small" style="font-weight:700"><span aria-hidden="true">⏱</span> ${esc(s.time)}</p>` : ""}
     <div class="row"><div><b class="price">${fmt(s.price)}</b> <span class="per">so'm / ${esc(s.period)}</span></div><a class="btn sm" href="#buyurtma" data-pick="${s.id}">${esc(s.cta || "Tanlash")}</a></div>
   </article>`;
+}
+
+// ================= AI studiya (studio.js) =================
+async function loadStudio() {
+  try {
+    const r = await fetch("/api/studio");
+    if (r.status === 401) { await signIn("/app.html#studiya"); return; }
+    state.studio.info = await r.json();
+  } catch { state.studio.info = { enabled: false, kinds: { vizitka: { left: 0, free: 3 }, menyu: { left: 0, free: 3 } } }; }
+  if (current() === "studiya") render();
+}
+async function sendStudio(form) {
+  const st = state.studio;
+  st.form = Object.fromEntries(new FormData(form));
+  if ((st.form.prompt || "").trim().length < 8) { st.err = "Biznesingizni bir-ikki gap bilan yozing."; return render(); }
+  st.err = ""; st.busy = true; render(); scrollTo(0, 0);
+  try {
+    const r = await fetch("/api/studio/" + st.kind, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(st.form) });
+    const data = await r.json().catch(() => ({}));
+    if (r.status === 401) { st.busy = false; await signIn("/app.html#studiya"); return; }
+    if (!r.ok) throw new Error(data.error || "Sayt chiqmadi. Qayta urinib ko'ring.");
+    st.result = data;
+    st.info.kinds[st.kind].left = data.left;
+  } catch (e) { st.err = e.message; }
+  st.busy = false; render(); scrollTo(0, 0);
 }
 
 // Yangiliklar (news.js): bosh ekranda eng yangi 2 tasi
@@ -429,8 +494,15 @@ document.getElementById("back").addEventListener("click", () => { if (history.le
 
 // ================= Harakatlar =================
 document.addEventListener("click", async e => {
-  const t = e.target.closest("[data-filter],[data-pick],[data-group],[data-reel],[data-act],[data-calc]");
+  const t = e.target.closest("[data-filter],[data-pick],[data-group],[data-reel],[data-act],[data-calc],[data-studio-kind]");
   if (!t) return;
+  if (t.dataset.studioKind) { state.studio.kind = t.dataset.studioKind; state.studio.err = ""; render(); return; }
+  if (t.dataset.act === "studio-new") { state.studio.result = null; render(); scrollTo(0, 0); return; }
+  if (t.dataset.act === "studio-dl" && state.studio.result) {
+    const r = state.studio.result, url = URL.createObjectURL(new Blob([r.html], { type: "text/html" }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: r.filename });
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000); return;
+  }
   if (t.dataset.calc) {
     const id = t.dataset.calc; state.calc[id] = Math.max(0, Math.min(20, (state.calc[id] || 0) + Number(t.dataset.d)));
     const y = window.scrollY; render(); window.scrollTo(0, y); return;
@@ -461,6 +533,7 @@ document.addEventListener("submit", async e => {
   e.preventDefault();
   if (e.target.id === "order") return sendOrder(e.target);
   if (e.target.id === "chat-form") return sendChat();
+  if (e.target.id === "studio-form") return sendStudio(e.target);
 });
 
 // Bot ichida (Telegram Mini App) — Google va oddiy Telegram kirishi ishlamaydi, shuning uchun Telegram ma'lumoti bilan avtomatik kiramiz
@@ -563,7 +636,7 @@ if ("serviceWorker" in navigator) addEventListener("load", () => navigator.servi
 </script>
 <script src="/vendor/qrcode-generator.js"></script>
 <script src="/app-maslahatlar.js?v=2"></script>
-<script src="/app-foydali.js?v=4"></script>
+<script src="/app-foydali.js?v=5"></script>
 <script>
   // Telegram bot ichida ochilganda (Mini App): to'liq ekranga yoyiladi va Telegram'ga "tayyor" deydi
   if (new URLSearchParams(location.search).get("tg") === "1") {

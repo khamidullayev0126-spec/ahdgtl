@@ -36,6 +36,6 @@ Studiyada: 🎬 video · 📊 slayd · 🖼 post · 💳 vizitka sayt · 🍽 me
 
 ## Bosqichlar
 1. ✅ Narx kalkulyatori (ilova), portfolio, «Yangiliklar» — 2026-12-01
-2. ⬜ Vizitka sayt + menyu sayt (HTML yuklab olish, «Domen olish» tugmasi), bepul limit va hisoblagich
+2. ✅ Vizitka sayt + menyu sayt (HTML yuklab olish, «Domen olish» tugmasi), bepul limit va hisoblagich — 2026-12-01 (studio.js, studio-template.js, ilova #studiya; model: claude-opus-5-5, effort low, fallback)
 3. ⬜ Post + slayd, kredit paketlar, Pro/Max bilan ulash
 4. ⬜ Video (server quvvatini tekshirish kerak)

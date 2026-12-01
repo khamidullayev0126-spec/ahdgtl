@@ -20,7 +20,7 @@ const WEB_SEARCH_USD = 10 / 1000;    // veb-qidiruv: 1000 ta so'rov uchun $10
 const UNKNOWN = PRICES["claude-opus-5-5"];   // ro'yxatda yo'q model — ehtiyot uchun eng qimmat narx bilan hisoblanadi
 const KEY = "ai-xarajat";
 const KEEP_DAYS = 120;
-const SOURCES = { chat: "Saytdagi AI yordamchi", bot: "Telegram bot (mijozlar)", agent: "Agent (sizning yordamchingiz)" };
+const SOURCES = { chat: "Saytdagi AI yordamchi", bot: "Telegram bot (mijozlar)", agent: "Agent (sizning yordamchingiz)", studio: "AI studiya (mijozlar saytlari)" };
 
 let store = null;
 function init(s) { store = s; }
@@ -119,4 +119,16 @@ function report(days = 30, now = Date.now()) {
   };
 }
 
-module.exports = { init, record, report, costOf, priceOf, PRICES, SOURCES };
+// Joriy oy (Toshkent vaqti) bo'yicha bitta manbaning xarajati, dollarda — AI studiya byudjeti uchun
+function monthSpend(source, now = Date.now()) {
+  if (!store) return 0;
+  const month = dayOf(now).slice(0, 7), all = store.get(KEY, {}) || {};
+  let sum = 0;
+  for (const [day, bucket] of Object.entries(all)) {
+    if (!day.startsWith(month)) continue;
+    for (const [k, u] of Object.entries(bucket)) if (k.startsWith(source + "|")) sum += costOf(k.slice(source.length + 1), u);
+  }
+  return sum;
+}
+
+module.exports = { init, record, report, costOf, priceOf, monthSpend, PRICES, SOURCES };
