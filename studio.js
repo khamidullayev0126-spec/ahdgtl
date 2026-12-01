@@ -112,16 +112,25 @@ function contacts(b) {
   };
 }
 
+// Bitta emoji: birinchi grafema (👩‍🍳 kabi birikmalar buzilmaydi); oddiy belgi bo'lib chiqmasin (🛡 → 🛡️)
+const SEG = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter("en", { granularity: "grapheme" }) : null;
+function emo(x, def) {
+  const s = String(x || "").trim() || def;
+  let g = SEG ? (SEG.segment(s)[Symbol.iterator]().next().value || {}).segment || def : [...s].slice(0, 2).join("");
+  if ([...g].length === 1 && /\p{Extended_Pictographic}/u.test(g)) g += "\uFE0F";
+  return g;
+}
+
 // ---- Claude javobini tekshirish: hamma maydon matn, uzunlik chegaralangan ----
 function clean(kind, d) {
   const out = {
     lang: LANGS.includes(d.lang) ? d.lang : "uz",
     name: cut(d.name, 60), tagline: cut(d.tagline, 140),
-    emoji: [...String(d.emoji || "✨")].slice(0, 2).join(""),
+    emoji: emo(d.emoji, "✨"),
     palette: PALETTES[d.palette] ? d.palette : "terracotta",
     style: STYLES[d.style] ? d.style : "bold"
   };
-  const icons = list => (Array.isArray(list) ? list : []).slice(0, 8).map(s => ({ icon: [...String(s.icon || "✦")].slice(0, 2).join(""), title: cut(s.title, 60), text: cut(s.text, 200) })).filter(s => s.title);
+  const icons = list => (Array.isArray(list) ? list : []).slice(0, 8).map(s => ({ icon: emo(s.icon, "✦"), title: cut(s.title, 60), text: cut(s.text, 200) })).filter(s => s.title);
   if (!out.name) return null;
   const strs = (list, n, len) => (Array.isArray(list) ? list : []).slice(0, n).map(x => cut(x, len)).filter(Boolean);
   if (kind === "post") {
@@ -130,12 +139,12 @@ function clean(kind, d) {
     return out.headline ? out : null;
   }
   if (kind === "video") {
-    out.scenes = (Array.isArray(d.scenes) ? d.scenes : []).slice(0, 6).map(x => ({ emoji: [...String(x.emoji || "✨")].slice(0, 2).join(""), title: cut(x.title, 60), text: cut(x.text, 110), say: cut(x.say, 160) })).filter(x => x.title);
+    out.scenes = (Array.isArray(d.scenes) ? d.scenes : []).slice(0, 6).map(x => ({ emoji: emo(x.emoji, "✨"), title: cut(x.title, 60), text: cut(x.text, 110), say: cut(x.say, 160) })).filter(x => x.title);
     Object.assign(out, { introSay: cut(d.introSay, 140), outroSay: cut(d.outroSay, 120), cta: cut(d.cta, 40), caption: String(d.caption || "").slice(0, 1200).trim(), hashtags: strs(d.hashtags, 8, 40).map(h => h.replace(/^#+/, "").replace(/\s+/g, "")) });
     return out.scenes.length >= 2 ? out : null;
   }
   if (kind === "slayd") {
-    out.slides = (Array.isArray(d.slides) ? d.slides : []).slice(0, 10).map(x => ({ emoji: [...String(x.emoji || "✦")].slice(0, 2).join(""), title: cut(x.title, 80), bullets: strs(x.bullets, 5, 140) })).filter(x => x.title);
+    out.slides = (Array.isArray(d.slides) ? d.slides : []).slice(0, 10).map(x => ({ emoji: emo(x.emoji, "✦"), title: cut(x.title, 80), bullets: strs(x.bullets, 5, 140) })).filter(x => x.title);
     out.closing = cut(d.closing, 160);
     return out.slides.length ? out : null;
   }
@@ -362,4 +371,4 @@ function createStudio({ store, claude, budgetUsd, plans, services, notifyOwner =
   return { install, view, status, addCredits, cancelCredits, generate, voiceFor, contacts, clean };
 }
 
-module.exports = { createStudio, studioInfo, FREE, COST, PLAN_LIMIT, SCHEMAS, contacts, clean, slug };
+module.exports = { createStudio, studioInfo, emo, FREE, COST, PLAN_LIMIT, SCHEMAS, contacts, clean, slug };

@@ -212,3 +212,10 @@ test("diktor ovozi: oylik chegara oshsa yoki xizmat ishlamasa — video ovozsiz,
   const plan = videoPlan({ scenes: [{}, {}] }, tm);
   assert.equal(plan.segs.length, 4); assert.equal(plan.total, tm.total); assert.equal(plan.segs[3].start, tm.starts[3]);
 });
+
+test("emoji: bitta grafema, birikmalar buzilmaydi, oddiy belgi rangli emojiga aylanadi", () => {
+  const { emo } = require("../studio");
+  assert.equal(emo("🛡", "✨"), "🛡️");
+  assert.equal(emo("👩‍🍳 oshpaz", "✨"), "👩‍🍳");
+  assert.equal(emo("", "✨"), "✨️");
+});

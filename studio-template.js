@@ -177,6 +177,8 @@ footer .made a{color:${p.accent};font-weight:700}.btn.domain{margin-top:14px;min
 .bar a:first-child{background:${p.accent}}
 @media (min-width:760px){.bar{left:auto;right:24px;bottom:24px;width:auto}.bar a{padding:12px 22px}body{padding-bottom:0}}
 @media (max-width:759px){.hero.split .hero-in,.about-in.with-img{grid-template-columns:1fr}.hero{padding-top:48px}.hero-photo{max-width:420px}}
+@media (max-width:759px){.grid{grid-template-columns:1fr 1fr;gap:10px}.card{padding:16px 14px}.card .ic{width:44px;height:44px;font-size:22px;margin-bottom:10px;border-radius:12px}.card h3{font-size:16px;line-height:1.3;margin-bottom:4px;overflow-wrap:anywhere}.card p{font-size:13.5px;line-height:1.45}.why{padding:28px 16px}.gallery>a:last-child:nth-child(odd){grid-column:1/-1;aspect-ratio:16/9}}
+@media (max-width:340px){.grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`;
   }
 
@@ -268,7 +270,7 @@ h1{font-size:clamp(34px,7.5vmin,86px)} h2{font-size:clamp(26px,5.6vmin,60px);mar
 ul{list-style:none;display:grid;gap:1.6vmin} li{font-size:clamp(16px,2.9vmin,30px);line-height:1.35;padding:1.6vmin 2.4vmin 1.6vmin 5.2vmin;background:var(--soft);border-radius:${r}px;position:relative}
 li::before{content:"";position:absolute;left:2.2vmin;top:50%;width:1.3vmin;height:1.3vmin;margin-top:-.65vmin;border-radius:50%;background:var(--ac)}
 .cover{background:linear-gradient(135deg,var(--dark),var(--ac));color:#fff;text-align:center}
-.cover:not(.end)[style]{background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.75)),var(--bg) center/cover}
+.cover:not(.end)[style]{background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.85)),var(--bg) center/cover}.cover h1,.cover .tg{text-shadow:0 4px 24px rgba(0,0,0,.45)}
 .cover .in{display:grid;justify-items:center}
 .blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;z-index:1}
 .b1{width:55vmin;height:55vmin;background:var(--ac2);top:-15vmin;right:-12vmin;animation:fl 9s ease-in-out infinite alternate}
