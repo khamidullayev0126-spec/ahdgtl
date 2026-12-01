@@ -245,6 +245,8 @@
     "Pro": ["Pro", "Pro"], "Max": ["Max", "Max"],
     "Bir oy ichida 15 tagacha video, slayd va post yasatishingiz mumkin.": ["До 15 видео, слайдов и постов в месяц.", "Up to 15 videos, slides and posts a month."],
     "15 tagacha video, slayd va post": ["До 15 видео, слайдов и постов", "Up to 15 videos, slides and posts"],
+    "AI studiyada oyiga 50 ta yaratish": ["50 созданий в AI-студии в месяц", "50 AI studio creations a month"],
+    "AI studiyada oyiga 200 ta yaratish": ["200 созданий в AI-студии в месяц", "200 AI studio creations a month"],
     "Vizitka va menyu saytlar": ["Сайты-визитки и меню", "Business card & menu sites"],
     "Katta haqiqiy saytlar": ["Большие полноценные сайты", "Full websites"],
     "Oyiga 1 ta katta sayt": ["1 большой сайт в месяц", "1 full website a month"],

@@ -5,8 +5,9 @@
 const crypto = require("crypto");
 const Anthropic = require("@anthropic-ai/sdk");
 const aiUsage = require("./ai-usage");
+const { studioInfo } = require("./studio");
 
-function createSiteChat({ services }) {
+function createSiteChat({ services, allServices = services }) {
   if (!process.env.ANTHROPIC_API_KEY) return null;
   const claude = new Anthropic();
   const fmt = n => n.toLocaleString("ru-RU");
@@ -20,7 +21,8 @@ Qoidalar:
 - Odam buyurtma bermoqchi bo'lsa, sahifadagi "Buyurtma qoldiring" formasini yoki Telegram @Abdulkhamid_2905 ni taklif qil.
 - AHdigital'ga aloqasi yo'q mavzularda bir gap bilan javob berib, xizmatlarga qaytar.
 Xizmatlar:
-${priceList}`;
+${priceList}
+${studioInfo(allServices)}`;
 
   const sessions = new Map();   // id -> { history, at }
   const hits = new Map();       // ip -> [vaqtlar]

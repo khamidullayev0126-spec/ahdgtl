@@ -6,6 +6,7 @@
 // Telegram qoidasi: bot odamga birinchi bo'lib yoza olmaydi — mijoz avval botni ochishi (Start) kerak.
 
 const crypto = require("crypto");
+const { studioInfo } = require("./studio");
 const Anthropic = require("@anthropic-ai/sdk");
 const aiUsage = require("./ai-usage");
 const path = require("path");
@@ -132,7 +133,8 @@ Qoidalar:
 - Narx va xizmatlarni faqat quyidagi ro'yxatdan ayt. Ro'yxatda yo'q narx, chegirma, muddat yoki va'da o'ylab topma — bunday savollarga "Abdulhamid o'zi aniq javob beradi" de.
 - Buyurtma berish uchun saytdagi formani yoki Abdulhamidga yozishni taklif qil: Telegram @Abdulkhamid_2905, telefon +998 95 632 29 05.
 Xizmatlar:
-${priceList}`;
+${priceList}
+${studioInfo(services)}`;
 
   // image: { data (base64), type } — mijoz yuborgan rasm. Rasm faqat shu so'rovga qo'shiladi, tarixda esa «[rasm]» belgisi qoladi
   // (har keyingi javobda rasmni qayta yuborib, pul sarflamaslik uchun).

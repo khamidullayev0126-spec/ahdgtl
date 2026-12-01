@@ -19,10 +19,10 @@ const SERVICES = [
     features: ["Bir nechta sahifa", "Buyurtma yoki aloqa formasi", "Admin panel va backend", "Internetga joylashda yordam"] },
   { id: "pro", time: "1–14 ish kuni (ish turiga qarab)", result: "Bir oy davomida kontent va sayt ishlari bir joyda", group: "plan", kicker: "1 oylik obuna", name: "Pro", price: 2150000, period: "oy", featured: true,
     desc: "Bir oy ichida 15 tagacha video, slayd va post yasatishingiz mumkin.",
-    features: ["15 tagacha video, slayd va post", "Vizitka va menyu saytlar", "Oyiga 1 ta katta sayt"] },
+    features: ["15 tagacha video, slayd va post", "Vizitka va menyu saytlar", "Oyiga 1 ta katta sayt", "AI studiyada oyiga 50 ta yaratish"] },
   { id: "max", time: "1–14 ish kuni (ish turiga qarab)", result: "Butun yil kontent va saytlar — bitta to'lov bilan", group: "plan", kicker: "1 yillik obuna", name: "Max", price: 15000000, period: "yil",
     desc: "Butun yil davomida cheksiz video, slayd va postlar — bir vaqtda 2 tagacha buyurtma.",
-    features: ["Cheksiz video, slayd va postlar", "Vizitka va menyu saytlar", "Yiliga 2 tagacha katta sayt", "Butun yil davomida"] },
+    features: ["Cheksiz video, slayd va postlar", "Vizitka va menyu saytlar", "Yiliga 2 tagacha katta sayt", "AI studiyada oyiga 200 ta yaratish", "Butun yil davomida"] },
   // Jamoa obunasi: narx HAR BIR XODIM uchun (perSeat), kamida minSeats kishi. "jamoa-yil" — shu kartaning yillik varianti (alohida karta bo'lib chiqmaydi).
   { id: "jamoa", time: "1–14 ish kuni (ish turiga qarab)", result: "Butun jamoangiz uchun kontent va sayt ishlari bitta kabinetda", group: "plan", kicker: "Jamoa obunasi", name: "Jamoa", price: 1400000, period: "oy", perSeat: true, minSeats: 3, maxSeats: 5,
     desc: "Kompaniyangiz uchun bitta obuna: ishlar butun jamoaga umumiy, har bir xodim o'zi buyurtma beradi. Hozir faqat 1 ta jamoa uchun joy bor.",

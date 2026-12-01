@@ -21,6 +21,11 @@ const FREE = 3;
 const KEY = "studio-limit";                  // store: { [userId]: { vizitka: n, menyu: n, post: n, slayd: n, credits: n, plan: { "YYYY-MM": n }, orders: [id] } }
 const COST = { vizitka: 1, menyu: 1, post: 1, slayd: 1 };
 const PLAN_LIMIT = { pro: 50, max: 200 };     // oyiga, hamma turlar birga
+// AI yordamchilar (chat.js, bot.js) uchun qisqa ma'lumot — narxlar services.js dan olinadi
+function studioInfo(services = []) {
+  const packs = services.filter(s => s.group === "credit").map(s => `${s.credits} kredit — ${s.price.toLocaleString("ru-RU")} so'm`).join(", ");
+  return `AI studiya (ilovada: ah-digital.uz/app.html#studiya): bitta gap yozilsa, AI o'zi vizitka sayt, menyu sayt, Instagram post yoki taqdimot slaydlarini yasaydi. Saytga kirish kerak. Har turdan 3 tadan bepul, keyin Pro obunasida oyiga ${PLAN_LIMIT.pro} ta, Max obunasida oyiga ${PLAN_LIMIT.max} ta yoki kreditlar (1 kredit = 1 ta natija${packs ? "; paketlar: " + packs : ""}). Natija fayl bo'lib beriladi; saytni internetga joylash (domen) — Abdulhamid orqali alohida.`;
+}
 const MODEL = "claude-opus-5-5";
 const LANGS = ["uz", "ru", "en"];
 
@@ -264,4 +269,4 @@ function createStudio({ store, claude, budgetUsd, plans, services } = {}) {
   return { install, view, status, addCredits, generate, contacts, clean };
 }
 
-module.exports = { createStudio, FREE, COST, PLAN_LIMIT, SCHEMAS, contacts, clean, slug };
+module.exports = { createStudio, studioInfo, FREE, COST, PLAN_LIMIT, SCHEMAS, contacts, clean, slug };

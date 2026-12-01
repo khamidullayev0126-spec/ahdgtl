@@ -273,7 +273,7 @@ app.get("/api/services", (req, res) => {
 
 // Yangi buyurtma qabul qilish
 // Saytdagi AI suhbat oynasi (ANTHROPIC_API_KEY bo'lsa)
-const siteChat = createSiteChat({ services: PUBLIC_SERVICES });
+const siteChat = createSiteChat({ services: PUBLIC_SERVICES, allServices: SERVICES });
 app.get("/api/chat", (req, res) => res.json({ enabled: !!siteChat }));
 if (siteChat) app.post("/api/chat", siteChat);
 
