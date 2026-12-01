@@ -30,6 +30,13 @@ const SERVICES = [
   { id: "jamoa-yil", variantOf: "jamoa", time: "1–14 ish kuni (ish turiga qarab)", result: "Butun yil jamoangiz uchun kontent va sayt ishlari bitta kabinetda", group: "plan", kicker: "Jamoa obunasi", name: "Jamoa (yillik)", price: 9800000, period: "yil", perSeat: true, minSeats: 3, maxSeats: 5,
     desc: "Yillik to'lovda har bir xodim uchun ~42% tejaysiz. Hajm har oy uchun bir xil. Hozir faqat 1 ta jamoa uchun joy bor.",
     features: ["Jamoaga oyiga 18 tagacha video, slayd va post (har qo'shimcha xodimga +4)", "1 ta vizitka yoki menyu sayt (5 kishida 2 ta)", "Katta sayt — 30% chegirma bilan", "Jamoa kabineti: hamma buyurtmalar bir joyda", "Har bir xodim o'zi buyurtma beradi", "Oylik hisobot", "3 tadan 5 kishigacha"] },
+  // AI studiya kreditlari (studio.js): hidden — saytdagi ro'yxatda chiqmaydi, faqat AI studiya ichida sotiladi (server buyurtmani baribir qabul qiladi). To'lov — 100% oldindan.
+  { id: "kredit-10", group: "credit", hidden: true, credits: 10, time: "darhol", result: "AI studiyada 10 ta yaratish", kicker: "AI studiya", name: "10 kredit", price: 20000, period: "paket",
+    desc: "AI studiyada 10 ta yaratish: post, slayd, vizitka va menyu sayt.", features: ["Post, slayd, vizitka, menyu — 1 kredit", "To'langach darhol hisobingizga tushadi", "Muddati yo'q"] },
+  { id: "kredit-30", group: "credit", hidden: true, credits: 30, time: "darhol", result: "AI studiyada 30 ta yaratish", kicker: "AI studiya", name: "30 kredit", price: 50000, period: "paket",
+    desc: "AI studiyada 30 ta yaratish — chegirma bilan.", features: ["Post, slayd, vizitka, menyu — 1 kredit", "To'langach darhol hisobingizga tushadi", "Muddati yo'q"] },
+  { id: "kredit-100", group: "credit", hidden: true, credits: 100, time: "darhol", result: "AI studiyada 100 ta yaratish", kicker: "AI studiya", name: "100 kredit", price: 180000, period: "paket",
+    desc: "AI studiyada 100 ta yaratish.", features: ["Post, slayd, vizitka, menyu — 1 kredit", "To'langach darhol hisobingizga tushadi", "Muddati yo'q"] },
   { id: "legends", time: "1 oy, 12 ta dars", result: "AI vositalari bilan mustaqil ishlay olasiz", group: "course", kicker: "O'quv kursi", name: "AI LEGENDS", price: 500000, period: "oy", legend: true, hidden: true,   // hozircha saytda ko'rsatilmaydi — qaytarish uchun shu qatorni o'chiring
     soon: "Darslar hali boshlanmagan — hozir oldindan yozilish ochiq. Boshlanish sanasini Telegram kanalda e'lon qilaman.", cta: "Oldindan yozilish",
     desc: "AI bilan ishlashni shaxsan o'zim o'rgataman — amaliy darslar va qo'llab-quvvatlash.",

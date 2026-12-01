@@ -160,6 +160,16 @@
     .studio-kind { text-align: left; padding: 16px 14px; border-radius: 18px; border: 2px solid var(--field); background: var(--card); cursor: pointer; color: inherit; font: inherit; }
     .studio-kind[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
     .studio-kind b { display: block; font-size: 16px; } .studio-kind span { font-size: 13px; color: var(--muted); }
+    .st-wallet { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px 14px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); font-size: 14px; }
+    .st-wallet b { font-size: 17px; } .st-wallet .sp { flex: 1; } .st-wallet .pl { padding: 3px 10px; border-radius: 999px; background: #1d1626; color: #ffd38f; font-weight: 700; font-size: 12px; }
+    .packs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .pack { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 16px 6px 12px; border-radius: 18px; border: 2px solid var(--field); background: var(--card); color: inherit; font: inherit; cursor: pointer; transition: transform .2s, border-color .2s; }
+    .pack:hover { transform: translateY(-2px); border-color: var(--accent); } .pack em { font-style: normal; font-size: 26px; } .pack b { font-size: 17px; } .pack span { font-weight: 700; font-size: 14px; } .pack small { font-size: 11px; color: var(--muted); }
+    .pack.hot { border-color: var(--accent); background: var(--accent-soft); } .pack.hot::before { content: "Foydali"; position: absolute; top: -10px; padding: 2px 8px; border-radius: 99px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 800; }
+    .post-img { width: min(100%, 400px); margin: 0 auto; display: block; border-radius: 22px; box-shadow: 0 24px 50px rgba(0,0,0,.25); }
+    .deck-mock { border-radius: 18px; overflow: hidden; background: #111; box-shadow: 0 24px 50px rgba(0,0,0,.25); aspect-ratio: 16 / 10; }
+    .deck-mock iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .caption-box { white-space: pre-wrap; font-size: 14px; line-height: 1.5; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
     .calc-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
     .calc-row:first-of-type { border-top: 0; }
     .stepper { display: flex; align-items: center; gap: 6px; flex: none; }
@@ -199,8 +209,8 @@
     .st.bekor { background: #eee; color: var(--muted); }
     .install { border: 2px dashed var(--accent); background: transparent; }
   </style>
-  <script src="/news.js?v=1"></script>
-  <script src="/studio-template.js?v=2"></script>
+  <script src="/news.js?v=2"></script>
+  <script src="/studio-template.js?v=3"></script>
   <script src="/i18n-app.js"></script>
   <script src="/i18n.js"></script>
 </head>
@@ -279,7 +289,7 @@ const screens = {
       <div class="stats"><div class="stat"><b>7</b><span>xil xizmat</span></div><div class="stat"><b>30 000</b><span>so'mdan</span></div><div class="stat"><b>1 kun</b><span>kichik ishlar</span></div></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" style="flex:1" href="#buyurtma">Buyurtma berish</a><a class="btn ghost" style="flex:1" href="#chat">AI'dan so'rash</a></div>
       <h2>Bepul vositalar</h2>
-      <a class="tool" href="#studiya"><span class="tool-ic" style="background:#8e3b78">✨</span><span><b>AI studiya — sayt 1 daqiqada</b><span class="s">Vizitka yoki menyu sayt · 3 tadan bepul</span></span><span aria-hidden="true">›</span></a>
+      <a class="tool" href="#studiya"><span class="tool-ic" style="background:#8e3b78">✨</span><span><b>AI studiya — 1 daqiqada</b><span class="s">Sayt, post, slayd · 3 tadan bepul</span></span><span aria-hidden="true">›</span></a>
       <a class="tool" href="#tekshir"><span class="tool-ic" style="background:#1f6f4a">🛡</span><span><b>Firibgarlikni tekshirish</b><span class="s">Shubhali SMS, havola yoki APK fayl</span></span><span aria-hidden="true">›</span></a>
       <a class="tool" href="#qr"><span class="tool-ic" style="background:#26283a">🔳</span><span><b>QR kod yasash</b><span class="s">Menyu, Wi-Fi, Instagram uchun</span></span><span aria-hidden="true">›</span></a>
       ${window.FOYDALI ? `<span class="kicker">💡 Kun maslahati</span>${window.FOYDALI.tipCard(window.FOYDALI.TIPS[window.FOYDALI.dayIndex()])}<a class="btn ghost sm" href="#maslahat">Barcha maslahatlar</a>` : ""}
@@ -398,59 +408,51 @@ const screens = {
   studiya: { title: "AI studiya", back: true, render() {
     const st = state.studio, f = st.form, info = st.info, m = st.media;
     if (!info) { loadStudio(); return '<div class="st-load"><div class="orb"></div></div>'; }
-    const k = info.kinds[st.kind] || { left: 0, free: 3 };
+    const K = STUDIO_KINDS[st.kind], kind = st.kind;
     if (st.busy) return `<section class="st-busy">
-        <div class="orb big"><span>✨</span></div>
-        <p class="h1" style="font-size:24px">AI saytingizni yasayapti</p>
+        <div class="orb big"><span>${K.e}</span></div>
+        <p class="h1" style="font-size:24px">${K.busy}</p>
         <p class="lead" id="st-tip">Odatda 20–40 soniya. Sahifani yopmang.</p>
         <div class="st-bar"><i id="st-prog"></i></div>
-        <ol class="st-steps" id="st-steps">${STUDIO_STEPS.map((x, i) => `<li data-i="${i}">${x}</li>`).join("")}</ol>
+        <ol class="st-steps" id="st-steps">${K.steps.map((x, i) => `<li data-i="${i}">${x}</li>`).join("")}</ol>
       </section>`;
-    if (st.result) {
-      const r = st.result, text = encodeURIComponent(`Assalomu alaykum! AHdigital AI studiyasida «${r.data.name}» saytini yasadim. Domen olib, internetga joylamoqchiman.`);
-      return `<section class="st-done"><div class="confetti" aria-hidden="true">${"<i></i>".repeat(18)}</div>
-          <span class="kicker">Tayyor 🎉</span><p class="h1" style="font-size:26px">${esc(r.data.name)}</p>
-          <p class="lead" style="font-size:14px">Saytingiz tayyor. Faylni yuklab oling — telefon va kompyuterda ochiladi. Internetga joylash uchun domen kerak bo'ladi.</p></section>
-        <div class="phone-mock"><div class="notch"></div><iframe class="studio-frame" title="Sayt ko'rinishi" sandbox="allow-popups allow-popups-to-escape-sandbox" srcdoc="${esc(r.full)}"></iframe></div>
-        <button class="btn" type="button" data-act="studio-dl" style="width:100%">📥 HTML faylni yuklab olish</button>
-        <a class="btn tg" style="width:100%" href="https://t.me/Abdulkhamid_2905?text=${text}" target="_blank" rel="noopener">🌐 Domen olish</a>
-        <p class="small" style="text-align:center">Bu turdan ${r.left} ta bepul imkoniyat qoldi.</p>
-        <button class="btn ghost" type="button" data-act="studio-new">✨ Yana yasash</button>`;
-    }
-    const menu = st.kind === "menyu";
-    const ex = menu ? STUDIO_EX.menyu : STUDIO_EX.vizitka;
+    if (st.result) return studioResult(st.result);
+    const can = studioCan(kind);
     const thumbs = m.images.map((u, i) => `<span class="th"><img src="${u}" alt=""><button type="button" data-rm="img" data-i="${i}" aria-label="O'chirish">×</button></span>`).join("");
+    const site = kind === "vizitka" || kind === "menyu", maxImg = kind === "post" ? 1 : STUDIO_MAX.images;
     return `<section class="st-hero"><div class="aurora" aria-hidden="true"></div>
         <span class="kicker">AI studiya · beta</span>
-        <p class="h1">Bitta gap yozing —<br><span class="grad">sayt tayyor</span> ✨</p>
-        <p class="lead">AI matn yozadi, dizayn tanlaydi, rasmlaringizni joylaydi. Har bir turdan 3 ta bepul.</p>
+        <p class="h1">Bitta gap yozing —<br><span class="grad">AI qolganini qiladi</span> ✨</p>
+        <p class="lead">Sayt, Instagram post yoki taqdimot. AI matn yozadi, dizayn tanlaydi, rasmlaringizni joylaydi. Har bir turdan 3 ta bepul.</p>
       </section>
-      <div class="studio-kinds" role="group" aria-label="Sayt turi">
-        ${[["vizitka", "💳", "Vizitka sayt", "Xizmatlar, rasmlar, aloqa"], ["menyu", "🍽", "Menyu sayt", "Taomlar va narxlar"]].map(([id, e, l, d]) => `<button class="studio-kind" type="button" data-studio-kind="${id}" aria-pressed="${st.kind === id}"><em>${e}</em><b>${l}</b><span>${d}</span><small>${info.kinds[id].left}/${info.kinds[id].free} bepul</small></button>`).join("")}
+      <div class="studio-kinds" role="group" aria-label="Nima yasaymiz?">
+        ${Object.entries(STUDIO_KINDS).map(([id, x]) => `<button class="studio-kind" type="button" data-studio-kind="${id}" aria-pressed="${kind === id}"><em>${x.e}</em><b>${x.l}</b><span>${x.d}</span><small>${studioBadge(id)}</small></button>`).join("")}
       </div>
+      <div class="st-wallet"><span>💎 <b>${info.credits || 0}</b> kredit</span>${info.plan ? `<span class="pl">⭐ ${info.plan.kind === "max" ? "Max" : "Pro"} · bu oy ${info.plan.used}/${info.plan.limit}</span>` : ""}<span class="sp"></span><button class="btn ghost sm" type="button" data-act="studio-packs">+ Kredit olish</button></div>
+      ${st.packs || !can ? studioPacks(can) : ""}
       ${!info.enabled ? '<p class="err">AI studiya hozir ishlamayapti. Keyinroq urinib ko\'ring.</p>' : ""}
-      ${k.left <= 0 ? `<section class="card"><b>Bepul imkoniyatlar tugadi</b><p class="small">Tez orada kreditlar va Pro/Max obunasi orqali davom ettirish mumkin bo'ladi. Hozir esa saytni men o'zim yasab beraman.</p><a class="btn sm" href="#buyurtma" data-pick="vizitka">Buyurtma berish</a></section>` : `
+      ${!can ? "" : `
       <form id="studio-form" class="screen" style="gap:16px" novalidate>
-        <div class="field"><label for="s-prompt">1. Biznesingiz haqida 1–2 gap</label><textarea id="s-prompt" name="prompt" rows="3" maxlength="400" required placeholder="${esc(ex[0][1])}">${esc(f.prompt || "")}</textarea>
-          <div class="chips scroll">${ex.map(([l, v]) => `<button class="chip" type="button" data-example="${esc(v)}">${l}</button>`).join("")}</div></div>
-        ${menu ? `<div class="field"><label for="s-items">Taomlar va narxlar <span class="opt">(har qatorda bittadan)</span></label><textarea id="s-items" name="items" rows="5" maxlength="3000" placeholder="Osh — 35 000 so'm&#10;Shashlik — 18 000 so'm&#10;Choy — 5 000 so'm">${esc(f.items || "")}</textarea></div>` : ""}
-        <div class="field"><label>2. Rasm, video va fayllar <span class="opt">(ixtiyoriy)</span></label>
+        <div class="field"><label for="s-prompt">1. ${K.q}</label><textarea id="s-prompt" name="prompt" rows="3" maxlength="400" required placeholder="${esc(K.ex[0][1])}">${esc(f.prompt || "")}</textarea>
+          <div class="chips scroll">${K.ex.map(([l, v]) => `<button class="chip" type="button" data-example="${esc(v)}">${l}</button>`).join("")}</div></div>
+        ${kind === "menyu" ? `<div class="field"><label for="s-items">Taomlar va narxlar <span class="opt">(har qatorda bittadan)</span></label><textarea id="s-items" name="items" rows="5" maxlength="3000" placeholder="Osh — 35 000 so'm&#10;Shashlik — 18 000 so'm&#10;Choy — 5 000 so'm">${esc(f.items || "")}</textarea></div>` : ""}
+        <div class="field"><label>2. ${kind === "post" ? "Fon rasmi va logo" : kind === "slayd" ? "Rasmlar va logo" : "Rasm, video va fayllar"} <span class="opt">(ixtiyoriy)</span></label>
           <div class="up-grid">
-            <label class="up"><input type="file" accept="image/*" multiple data-up="images" hidden><em>📷</em><b>Rasmlar</b><span>${m.images.length}/${STUDIO_MAX.images}</span></label>
+            <label class="up"><input type="file" accept="image/*" ${maxImg > 1 ? "multiple" : ""} data-up="images" hidden><em>📷</em><b>${kind === "post" ? "Rasm" : "Rasmlar"}</b><span>${m.images.length}/${maxImg}</span></label>
             <label class="up"><input type="file" accept="image/*" data-up="logo" hidden>${m.logo ? `<img src="${m.logo}" alt="">` : "<em>🏷</em>"}<b>Logo</b><span>${m.logo ? "✓" : "1 ta"}</span></label>
-            <label class="up"><input type="file" accept="video/mp4,video/webm,video/quicktime" data-up="video" hidden><em>🎬</em><b>Video</b><span>${m.video ? "✓ " + esc(m.videoName || "") : STUDIO_MAX.videoMb + " MB gacha"}</span></label>
-            <label class="up"><input type="file" accept="application/pdf" data-up="file" hidden><em>📄</em><b>PDF fayl</b><span>${m.file ? "✓ " + esc(m.fileName) : "narxlar, katalog"}</span></label>
+            ${site ? `<label class="up"><input type="file" accept="video/mp4,video/webm,video/quicktime" data-up="video" hidden><em>🎬</em><b>Video</b><span>${m.video ? "✓ " + esc(m.videoName || "") : STUDIO_MAX.videoMb + " MB gacha"}</span></label>
+            <label class="up"><input type="file" accept="application/pdf" data-up="file" hidden><em>📄</em><b>PDF fayl</b><span>${m.file ? "✓ " + esc(m.fileName) : "narxlar, katalog"}</span></label>` : ""}
           </div>
           ${thumbs ? `<div class="thumbs">${thumbs}</div>` : ""}
-          ${m.logo || m.video || m.file ? `<div class="chips">${m.logo ? '<button class="chip" type="button" data-rm="logo">Logo ×</button>' : ""}${m.video ? '<button class="chip" type="button" data-rm="video">Video ×</button>' : ""}${m.file ? '<button class="chip" type="button" data-rm="file">PDF ×</button>' : ""}</div>` : ""}
-          <span class="small">Rasmlar telefoningizda kichraytiriladi va faqat sizning faylingizga joylanadi — serverga yuborilmaydi.</span></div>
-        <div class="field"><label for="s-phone">3. Aloqa</label><input id="s-phone" name="phone" inputmode="tel" maxlength="24" placeholder="📞 +998 90 123 45 67" value="${esc(f.phone || "")}"></div>
+          ${m.logo || (site && (m.video || m.file)) ? `<div class="chips">${m.logo ? '<button class="chip" type="button" data-rm="logo">Logo ×</button>' : ""}${site && m.video ? '<button class="chip" type="button" data-rm="video">Video ×</button>' : ""}${site && m.file ? '<button class="chip" type="button" data-rm="file">PDF ×</button>' : ""}</div>` : ""}
+          <span class="small">${kind === "post" ? "Rasm bo'lmasa — AI rangli fon va emoji bilan chizadi. " : kind === "slayd" ? "Rasmlar slaydlarga navbat bilan qo'yiladi. " : ""}Rasmlar telefoningizda kichraytiriladi va faqat sizning faylingizga joylanadi — serverga yuborilmaydi.</span></div>
+        ${kind === "post" ? "" : `<div class="field"><label for="s-phone">3. Aloqa ${kind === "slayd" ? '<span class="opt">(oxirgi slaydda)</span>' : ""}</label><input id="s-phone" name="phone" inputmode="tel" maxlength="24" placeholder="📞 +998 90 123 45 67" value="${esc(f.phone || "")}"></div>
         <input name="telegram" maxlength="40" placeholder="✈️ Telegram: @username" value="${esc(f.telegram || "")}" class="inp" aria-label="Telegram">
         <input name="instagram" maxlength="60" placeholder="📸 Instagram: @sahifa" value="${esc(f.instagram || "")}" class="inp" aria-label="Instagram">
-        <input name="address" maxlength="140" placeholder="📍 Manzil: Toshkent, Chilonzor" value="${esc(f.address || "")}" class="inp" aria-label="Manzil">
+        ${site ? `<input name="address" maxlength="140" placeholder="📍 Manzil: Toshkent, Chilonzor" value="${esc(f.address || "")}" class="inp" aria-label="Manzil">` : ""}`}
         ${st.err ? `<p class="err" role="alert">${esc(st.err)}</p>` : ""}
-        <button class="btn magic" type="submit" ${info.enabled ? "" : "disabled"}>✨ Saytni yasash</button>
-        <p class="small" style="text-align:center">Telefon va manzilni AI o'ylab topmaydi — faqat siz yozganlari qo'yiladi.</p>
+        <button class="btn magic" type="submit" ${info.enabled ? "" : "disabled"}>✨ ${K.go}</button>
+        <p class="small" style="text-align:center">${studioSourceNote(kind)}</p>
       </form>`}`;
   } },
 
@@ -473,19 +475,91 @@ function serviceCard(s) {
 }
 
 // ================= AI studiya (studio.js) =================
-const STUDIO_STEPS = ["📖 Biznesingizni o'qiyapman", "✍️ Matnlarni yozyapman", "🎨 Rang va uslub tanlayapman", "🖼 Rasmlaringizni joylayapman", "🚀 Saytni yig'yapman"];
 const STUDIO_MAX = { images: 6, videoMb: 8, fileMb: 3 };
-const STUDIO_EX = {
-  vizitka: [["🎂 Tort do'koni", "Samarqandda uyda tort pishiraman: tug'ilgan kun va to'y tortlari, buyurtma asosida"], ["💇 Sartaroshxona", "Chilonzordagi erkaklar sartaroshxonasi: soch olish, soqol, bolalar uchun"], ["🔧 Usta", "Uy ta'miri: santexnika, elektrika, kafel — Toshkent bo'yicha chaqiruv"], ["📚 O'quv markaz", "Ingliz tili va matematika kurslari, maktab o'quvchilari uchun"]],
-  menyu: [["🍲 Milliy kafe", "Chilonzordagi «Lazzat» kafesi: milliy taomlar va shashlik"], ["☕ Kofe shop", "Kichik kofe shop: kofe, choy, desertlar"], ["🍕 Pitsa", "Pitsa va fast-fud, yetkazib berish bor"]]
+const STUDIO_KINDS = {
+  vizitka: { e: "💳", l: "Vizitka sayt", d: "Xizmatlar, rasmlar, aloqa", q: "Biznesingiz haqida 1–2 gap", go: "Saytni yasash", busy: "AI saytingizni yasayapti", done: "Saytingiz tayyor. Faylni yuklab oling — telefon va kompyuterda ochiladi. Internetga joylash uchun domen kerak bo'ladi.",
+    steps: ["📖 Biznesingizni o'qiyapman", "✍️ Matnlarni yozyapman", "🎨 Rang va uslub tanlayapman", "🖼 Rasmlaringizni joylayapman", "🚀 Saytni yig'yapman"],
+    ex: [["🎂 Tort do'koni", "Samarqandda uyda tort pishiraman: tug'ilgan kun va to'y tortlari, buyurtma asosida"], ["💇 Sartaroshxona", "Chilonzordagi erkaklar sartaroshxonasi: soch olish, soqol, bolalar uchun"], ["🔧 Usta", "Uy ta'miri: santexnika, elektrika, kafel — Toshkent bo'yicha chaqiruv"], ["📚 O'quv markaz", "Ingliz tili va matematika kurslari, maktab o'quvchilari uchun"]] },
+  menyu: { e: "🍽", l: "Menyu sayt", d: "Taomlar va narxlar", q: "Kafe yoki restoran haqida 1–2 gap", go: "Menyuni yasash", busy: "AI menyungizni yasayapti", done: "Menyu sayt tayyor. Faylni yuklab oling — QR kod orqali stollarga qo'yish mumkin. Internetga joylash uchun domen kerak bo'ladi.",
+    steps: ["📖 Taomlarni o'qiyapman", "🗂 Bo'limlarga ajratyapman", "✍️ Tavsif yozyapman", "🎨 Dizayn tanlayapman", "🚀 Menyuni yig'yapman"],
+    ex: [["🍲 Milliy kafe", "Chilonzordagi «Lazzat» kafesi: milliy taomlar va shashlik"], ["☕ Kofe shop", "Kichik kofe shop: kofe, choy, desertlar"], ["🍕 Pitsa", "Pitsa va fast-fud, yetkazib berish bor"]] },
+  post: { e: "🖼", l: "Instagram post", d: "Rasm + matn + heshteg", q: "Post nima haqida?", go: "Postni yasash", busy: "AI postingizni chizyapti", done: "Post tayyor: rasmni yuklab oling, matnni nusxalab Instagram'ga joylang.",
+    steps: ["📖 Mavzuni o'qiyapman", "💡 Sarlavha o'ylayapman", "✍️ Post matnini yozyapman", "🎨 Rasmni chizyapman", "#️⃣ Heshteglar qo'shyapman"],
+    ex: [["🎂 Yangi tort", "Tort do'konimizda yangi shokoladli tort chiqdi, buyurtma 1 kun oldin"], ["🔥 Chegirma", "Sartaroshxonamizda dushanba kunlari bolalar uchun 20% chegirma"], ["📚 Qabul", "O'quv markazimizda yangi ingliz tili guruhiga qabul boshlandi"], ["🎉 Bayram", "Mijozlarimizni Yangi yil bilan tabriklaymiz"]] },
+  slayd: { e: "📊", l: "Slaydlar", d: "Taqdimot 5–8 slayd", q: "Taqdimot mavzusi", go: "Slaydlarni yasash", busy: "AI taqdimotingizni yasayapti", done: "Taqdimot tayyor. Faylni yuklab oling: ← → bilan varaqlanadi, P tugmasi bilan PDF qilib saqlanadi.",
+    steps: ["📖 Mavzuni o'qiyapman", "🧭 Reja tuzyapman", "✍️ Slaydlarni yozyapman", "🎨 Dizayn tanlayapman", "🚀 Taqdimotni yig'yapman"],
+    ex: [["🛡 Xavfsizlik", "Maktab o'quvchilari uchun internetda firibgarlardan himoyalanish"], ["🏪 Biznes", "Kichik do'konimizni investorlarga tanishtirish: nima sotamiz va nega bizdan olishadi"], ["🌍 Ekologiya", "Plastik chiqindilar va ularni kamaytirish yo'llari — sinf uchun"], ["🤖 AI", "Sun'iy intellekt nima va undan darsda qanday foydalanish mumkin"]] }
 };
+const planLeft = info => info.plan ? Math.max(0, info.plan.limit - info.plan.used) : 0;
+function studioCan(kind) { const i = state.studio.info, k = i.kinds[kind] || { left: 0 }; return k.left > 0 || planLeft(i) > 0 || (i.credits || 0) >= 1; }
+function studioBadge(kind) {
+  const i = state.studio.info, k = i.kinds[kind] || { left: 0, free: 3 };
+  if (k.left > 0) return `${k.left}/${k.free} bepul`;
+  if (planLeft(i) > 0) return `⭐ obuna: ${planLeft(i)} ta`;
+  if ((i.credits || 0) > 0) return `💎 1 kredit`;
+  return "Kredit kerak";
+}
+function studioSourceNote(kind) {
+  const i = state.studio.info, k = i.kinds[kind] || { left: 0 };
+  if (k.left > 0) return `Bepul: bu turdan ${k.left} ta qoldi.`;
+  if (planLeft(i) > 0) return `Obuna hisobidan: bu oy yana ${planLeft(i)} ta.`;
+  return `1 kredit ishlatiladi. Hisobingizda: ${i.credits || 0}.`;
+}
+function studioPacks(can) {
+  const i = state.studio.info, u = state.me || {}, packs = i.packs || [];
+  const contact = state.studio.buyContact != null ? state.studio.buyContact : (u.username ? "@" + u.username : (u.email || ""));
+  return `<section class="card" style="gap:12px">
+    ${can ? "" : `<b style="font-size:17px">Bepul imkoniyatlar tugadi</b>`}
+    <p class="small" style="margin:0">1 kredit = 1 ta post, slayd, vizitka yoki menyu sayt. Kreditlarning muddati yo'q.</p>
+    <div class="packs">${packs.map((p, n) => `<button class="pack${n === 1 ? " hot" : ""}" type="button" data-buy="${esc(p.id)}"><em>💎</em><b>${p.credits} kredit</b><span>${fmt(p.price)} so'm</span><small>${fmt(Math.round(p.price / p.credits))} so'm / dona</small></button>`).join("")}</div>
+    <input class="inp" id="buy-contact" maxlength="60" placeholder="Telefon yoki Telegram" value="${esc(contact)}" aria-label="Telefon yoki Telegram">
+    ${state.studio.buyErr ? `<p class="err" role="alert">${esc(state.studio.buyErr)}</p>` : ""}
+    <p class="small" style="margin:0">To'lov Click yoki Payme orqali. To'langach, kreditlar shu akkauntga avtomatik qo'shiladi.</p>
+    <a class="small" href="#xizmatlar" style="color:var(--accent-ink);font-weight:700">⭐ Ko'p kerak bo'lsa — Pro (oyiga 50 ta) yoki Max (oyiga 200 ta) obunasi →</a>
+  </section>`;
+}
+async function buyCredits(id) {
+  const st = state.studio, contact = (document.getElementById("buy-contact") || {}).value || "";
+  st.buyContact = contact; st.buyErr = "";
+  if (contact.trim().length < 5) { st.buyErr = "Telefon raqam yoki Telegram username kiriting."; return render(); }
+  try {
+    if (!state.me) { const r = await fetch("/api/me"); if (r.ok) state.me = (await r.json()).user; }
+    const r = await fetch("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: (state.me && state.me.name || "Mijoz").slice(0, 60).padEnd(2, "."), contact: contact.trim(), serviceId: id, message: "AI studiya kreditlari", lang: document.documentElement.lang || "uz" }) });
+    const d = await r.json().catch(() => ({}));
+    if (r.status === 401) { await signIn("/app.html#studiya"); return; }
+    if (!r.ok) throw new Error(d.error || "Buyurtma yuborilmadi.");
+    if (d.payUrl) { location.href = d.payUrl; return; }
+    st.buyErr = "Buyurtma qabul qilindi. To'lov uchun Abdulhamid siz bilan bog'lanadi."; render();
+  } catch (e) { st.buyErr = e.message; render(); }
+}
+function studioResult(r) {
+  const K = STUDIO_KINDS[r.kind];
+  const head = `<section class="st-done"><div class="confetti" aria-hidden="true">${"<i></i>".repeat(18)}</div>
+      <span class="kicker">Tayyor 🎉</span><p class="h1" style="font-size:26px">${esc(r.data.name)}</p>
+      <p class="lead" style="font-size:14px">${K.done}</p></section>`;
+  const left = r.source === "credit" ? `Hisobingizda ${r.credits} kredit qoldi.` : r.source === "plan" && r.plan ? `Obuna: bu oy ${r.plan.used}/${r.plan.limit}.` : `Bu turdan ${r.left} ta bepul imkoniyat qoldi.`;
+  const tail = `<p class="small" style="text-align:center">${left}</p><button class="btn ghost" type="button" data-act="studio-new">✨ Yana yasash</button>`;
+  if (r.kind === "post") {
+    const cap = r.data.caption + (r.data.hashtags.length ? "\n\n" + r.data.hashtags.map(h => "#" + h).join(" ") : "");
+    return `${head}${r.png ? `<img class="post-img" src="${r.png}" alt="${esc(r.data.headline)}">` : ""}
+      <button class="btn" type="button" data-act="studio-dl" style="width:100%">📥 Rasmni yuklab olish</button>
+      <div class="field"><label>Post matni</label><div class="caption-box" id="st-cap">${esc(cap)}</div></div>
+      <button class="btn ghost" type="button" data-act="studio-copy" style="width:100%">📋 Matnni nusxalash</button>${tail}`;
+  }
+  if (r.kind === "slayd") return `${head}<div class="deck-mock"><iframe title="Taqdimot" sandbox="allow-scripts allow-modals" srcdoc="${esc(r.full)}"></iframe></div>
+      <button class="btn" type="button" data-act="studio-dl" style="width:100%">📥 Taqdimotni yuklab olish</button>${tail}`;
+  const text = encodeURIComponent(`Assalomu alaykum! AHdigital AI studiyasida «${r.data.name}» saytini yasadim. Domen olib, internetga joylamoqchiman.`);
+  return `${head}<div class="phone-mock"><div class="notch"></div><iframe class="studio-frame" title="Sayt ko'rinishi" sandbox="allow-popups allow-popups-to-escape-sandbox" srcdoc="${esc(r.full)}"></iframe></div>
+      <button class="btn" type="button" data-act="studio-dl" style="width:100%">📥 HTML faylni yuklab olish</button>
+      <a class="btn tg" style="width:100%" href="https://t.me/Abdulkhamid_2905?text=${text}" target="_blank" rel="noopener">🌐 Domen olish</a>${tail}`;
+}
 let studioTimer = null;
 function studioProgress(start) {
   clearInterval(studioTimer);
   studioTimer = setInterval(() => {
     const steps = document.getElementById("st-steps"), bar = document.getElementById("st-prog");
     if (!steps || !state.studio.busy) return clearInterval(studioTimer);
-    const sec = (Date.now() - start) / 1000, cur = Math.min(STUDIO_STEPS.length - 1, Math.floor(sec / 6));
+    const sec = (Date.now() - start) / 1000, cur = Math.min(steps.children.length - 1, Math.floor(sec / 6));
     [...steps.children].forEach((li, i) => { li.className = i < cur ? "done" : i === cur ? "now" : ""; });
     bar.style.width = Math.min(94, 4 + sec * 2.6) + "%";
   }, 400);
@@ -508,7 +582,11 @@ const readData = file => new Promise((res, rej) => { const r = new FileReader();
 async function studioUpload(kind, files) {
   const m = state.studio.media; state.studio.err = "";
   try {
-    if (kind === "images") for (const f of [...files].slice(0, STUDIO_MAX.images - m.images.length)) m.images.push(await shrinkImage(f, 1280));
+    if (kind === "images") {
+      const max = state.studio.kind === "post" ? 1 : STUDIO_MAX.images;
+      if (max === 1) m.images = [];
+      for (const f of [...files].slice(0, max - m.images.length)) m.images.push(await shrinkImage(f, state.studio.kind === "post" ? 1350 : 1280));
+    }
     if (kind === "logo" && files[0]) m.logo = await shrinkImage(files[0], 400, "image/png");
     if (kind === "video" && files[0]) {
       if (files[0].size > STUDIO_MAX.videoMb * 1048576) throw new Error(`Video ${STUDIO_MAX.videoMb} MB dan katta. Qisqaroq video tanlang.`);
@@ -527,23 +605,27 @@ async function loadStudio() {
     const r = await fetch("/api/studio");
     if (r.status === 401) { await signIn("/app.html#studiya"); return; }
     state.studio.info = await r.json();
-  } catch { state.studio.info = { enabled: false, kinds: { vizitka: { left: 0, free: 3 }, menyu: { left: 0, free: 3 } } }; }
+  } catch { state.studio.info = { enabled: false, credits: 0, plan: null, packs: [], kinds: Object.fromEntries(Object.keys(STUDIO_KINDS).map(k => [k, { left: 0, free: 3 }])) }; }
+  if (!state.me) fetch("/api/me").then(r => r.ok ? r.json() : null).then(d => { if (d) state.me = d.user; }).catch(() => {});
   if (current() === "studiya") render();
 }
 async function sendStudio(form) {
   const st = state.studio;
   st.form = Object.fromEntries(new FormData(form));
-  if ((st.form.prompt || "").trim().length < 8) { st.err = "Biznesingizni bir-ikki gap bilan yozing."; return render(); }
+  if ((st.form.prompt || "").trim().length < 8) { st.err = "Bir-ikki gap bilan batafsilroq yozing."; return render(); }
   st.err = ""; st.busy = true; render(); scrollTo(0, 0); studioProgress(Date.now());
   try {
     const r = await fetch("/api/studio/" + st.kind, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(st.form) });
     const data = await r.json().catch(() => ({}));
     if (r.status === 401) { st.busy = false; await signIn("/app.html#studiya"); return; }
     if (!r.ok) throw new Error(data.error || "Sayt chiqmadi. Qayta urinib ko'ring.");
-    const m = st.media;
-    data.full = window.StudioTemplate ? StudioTemplate.buildSite(st.kind, data.data, data.contacts, { media: { images: m.images, logo: m.logo, video: m.video, file: m.file, fileName: m.fileName } }) : data.html;
+    const m = st.media, T = window.StudioTemplate, media = { images: m.images, logo: m.logo, video: m.video, file: m.file, fileName: m.fileName };
+    data.kind = st.kind;
+    if (st.kind === "post") data.png = T ? await T.drawPost(data.data, { media }) : "";
+    else if (st.kind === "slayd") data.full = T ? T.buildSlides(data.data, data.contacts, { media }) : "";
+    else data.full = T ? T.buildSite(st.kind, data.data, data.contacts, { media }) : data.html;
     st.result = data;
-    st.info.kinds[st.kind].left = data.left;
+    Object.assign(st.info, { credits: data.credits, plan: data.plan }); st.info.kinds[st.kind].left = data.left; st.packs = false;
   } catch (e) { st.err = e.message; }
   st.busy = false; render(); scrollTo(0, 0);
 }
@@ -603,14 +685,19 @@ document.getElementById("back").addEventListener("click", () => { if (history.le
 
 // ================= Harakatlar =================
 document.addEventListener("click", async e => {
-  const t = e.target.closest("[data-filter],[data-pick],[data-group],[data-reel],[data-act],[data-calc],[data-studio-kind],[data-example],[data-rm]");
+  const t = e.target.closest("[data-filter],[data-pick],[data-group],[data-reel],[data-act],[data-calc],[data-studio-kind],[data-example],[data-rm],[data-buy]");
   if (!t) return;
   if (t.dataset.example) { state.studio.form.prompt = t.dataset.example; render(); return; }
   if (t.dataset.rm) { const m = state.studio.media; if (t.dataset.rm === "img") m.images.splice(Number(t.dataset.i), 1); else { m[t.dataset.rm] = ""; if (t.dataset.rm === "file") m.fileName = ""; if (t.dataset.rm === "video") m.videoName = ""; } render(); return; }
-  if (t.dataset.studioKind) { state.studio.kind = t.dataset.studioKind; state.studio.err = ""; render(); return; }
+  if (t.dataset.studioKind) { const st = state.studio; if (st.kind !== t.dataset.studioKind) st.form.prompt = ""; if (t.dataset.studioKind === "post") st.media.images = st.media.images.slice(0, 1); st.kind = t.dataset.studioKind; st.err = ""; render(); return; }
+  if (t.dataset.buy) { buyCredits(t.dataset.buy); return; }
+  if (t.dataset.act === "studio-packs") { state.studio.packs = !state.studio.packs; render(); return; }
+  if (t.dataset.act === "studio-copy" && state.studio.result) { const txt = document.getElementById("st-cap").textContent; try { await navigator.clipboard.writeText(txt); t.textContent = "✓ Nusxalandi"; } catch { t.textContent = "Nusxalab bo'lmadi — matnni bosib turing"; } return; }
   if (t.dataset.act === "studio-new") { state.studio.result = null; render(); scrollTo(0, 0); return; }
   if (t.dataset.act === "studio-dl" && state.studio.result) {
-    const r = state.studio.result, url = URL.createObjectURL(new Blob([r.full || r.html], { type: "text/html" }));
+    const r = state.studio.result;
+    if (r.kind === "post") { const a = Object.assign(document.createElement("a"), { href: r.png, download: r.filename }); document.body.append(a); a.click(); a.remove(); return; }
+    const url = URL.createObjectURL(new Blob([r.full || r.html], { type: "text/html" }));
     const a = Object.assign(document.createElement("a"), { href: url, download: r.filename });
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000); return;
   }
@@ -751,7 +838,7 @@ if ("serviceWorker" in navigator) addEventListener("load", () => navigator.servi
 </script>
 <script src="/vendor/qrcode-generator.js"></script>
 <script src="/app-maslahatlar.js?v=2"></script>
-<script src="/app-foydali.js?v=5"></script>
+<script src="/app-foydali.js?v=6"></script>
 <script>
   // Telegram bot ichida ochilganda (Mini App): to'liq ekranga yoyiladi va Telegram'ga "tayyor" deydi
   if (new URLSearchParams(location.search).get("tg") === "1") {

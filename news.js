@@ -2,6 +2,9 @@
 // Yangi xabar qo'shish: ro'yxat BOSHIGA obyekt qo'shing (eng yangisi birinchi). Faqat haqiqatan bo'lgan narsalar, sanasi bilan.
 // Tarjima: pastdagi I18N_EXTRA lug'atiga "O'zbekcha": ["Ruscha", "Inglizcha"] qo'shing.
 window.NEWS = [
+  { date: "2026-12-01", icon: "✨", title: "AI studiya: sayt, Instagram post va slaydlar bitta gap bilan",
+    text: "Ilovada yangi bo'lim: vizitka sayt, menyu sayt, Instagram post va taqdimot slaydlarini AI bir gapdan yasaydi. Har turdan 3 tasi bepul, keyin — kreditlar yoki Pro/Max obunasi.",
+    link: "/app.html#studiya", linkText: "Studiyani ochish" },
   { date: "2026-12-01", icon: "🧮", title: "Ilovada narx kalkulyatori va yangi portfolio",
     text: "Ilovaning «Xizmatlar» bo'limida endi narxni o'zingiz hisoblaysiz. Portfolioga Tekshir, «Parol qal'asi» o'yini va AI admin bot qo'shildi.",
     link: "/portfolio.html", linkText: "Portfolioni ko'rish" },
@@ -29,6 +32,9 @@ window.NEWS = [
 
 window.I18N_EXTRA = Object.assign(window.I18N_EXTRA || {}, {
   "Yangiliklar": ["Новости", "News"],
+  "AI studiya: sayt, Instagram post va slaydlar bitta gap bilan": ["AI-студия: сайт, пост для Instagram и слайды одной фразой", "AI studio: a website, an Instagram post or slides from one sentence"],
+  "Ilovada yangi bo'lim: vizitka sayt, menyu sayt, Instagram post va taqdimot slaydlarini AI bir gapdan yasaydi. Har turdan 3 tasi bepul, keyin — kreditlar yoki Pro/Max obunasi.": ["Новый раздел в приложении: AI делает сайт-визитку, сайт-меню, пост для Instagram и слайды презентации из одной фразы. По 3 каждого типа бесплатно, дальше — кредиты или подписка Pro/Max.", "A new section in the app: AI builds a business card site, a menu site, an Instagram post or presentation slides from one sentence. 3 of each type are free, then credits or a Pro/Max plan."],
+  "Studiyani ochish": ["Открыть студию", "Open the studio"],
   "AHdigital'da nima yangi — qisqa va sanasi bilan.": ["Что нового в AHdigital — коротко и с датами.", "What's new at AHdigital — short and dated."],
   "Yana ko'rsatish": ["Показать ещё", "Show more"],
   "Barcha yangiliklar": ["Все новости", "All news"],

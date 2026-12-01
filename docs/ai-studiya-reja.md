@@ -27,7 +27,9 @@ Studiyada: 🎬 video · 📊 slayd · 🖼 post · 💳 vizitka sayt · 🍽 me
    - 30 kredit — **50 000 so'm** (chegirma)
    - 100 kredit — **180 000 so'm**
    - ⚠️ Eslatma: 100 talik paketda 1 kredit = 1 800 so'm — 30 talikdan (1 667) qimmat. Abdulhamid hozircha shunday qoldirdi; o'zgartirsa — shu yerda yangilansin.
-   - Taklif (tasdiqlanmagan): post/slayd/vizitka/menyu — 1 kredit, video — 2 kredit.
+   - Post/slayd/vizitka/menyu — 1 kredit (studio.js → COST). Video — keyin (taklif: 2 kredit).
+   - Tartib: avval bepul (har turdan 3) → Pro/Max oylik limiti (Toshkent vaqti bo'yicha oy) → kreditlar.
+   - Kredit paketini faqat kirgan foydalanuvchi oladi; to'liq to'langach (Click/Payme yoki admin «to'landi») kreditlar avtomatik qo'shiladi, bir buyurtma — bir marta.
 
 ## Xarajat va himoya
 - Har yaratish Claude'ga ~1–5 sent, video (ovoz bilan) ~15–30 sent.
@@ -37,5 +39,5 @@ Studiyada: 🎬 video · 📊 slayd · 🖼 post · 💳 vizitka sayt · 🍽 me
 ## Bosqichlar
 1. ✅ Narx kalkulyatori (ilova), portfolio, «Yangiliklar» — 2026-12-01
 2. ✅ Vizitka sayt + menyu sayt (HTML yuklab olish, «Domen olish» tugmasi), bepul limit va hisoblagich — 2026-12-01 (studio.js, studio-template.js, ilova #studiya; model: claude-opus-5-5, effort low, fallback)
-3. ⬜ Post + slayd, kredit paketlar, Pro/Max bilan ulash
+3. ✅ Post (1080×1350 PNG brauzerda chiziladi + matn va heshteglar) + slayd (HTML taqdimot, ← →, P — PDF), kredit paketlar, Pro/Max bilan ulash — 2026-12-01
 4. ⬜ Video (server quvvatini tekshirish kerak)

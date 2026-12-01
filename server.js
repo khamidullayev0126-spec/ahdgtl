@@ -83,11 +83,24 @@ const bot = createBot({
 
 // ---------- Onlayn to'lov: Click va Payme (payments.js) ----------
 const fmtSum = n => Number(n).toLocaleString("ru-RU").replace(/[\s,]/g, " ");   // 12 500 (oddiy bo'sh joy bilan)
+let studio = null;   // AI studiya (studio.js) — pastda, auth bilan birga yoqiladi
+// Kredit paketi to'liq to'landi → foydalanuvchiga kredit qo'shiladi (bir buyurtma — bir marta)
+function creditOrder(order) {
+  const s = SERVICES.find(x => x.id === order.serviceId);
+  if (!studio || !s || s.group !== "credit" || !order.tgUserId || payments.dueOf(order)) return false;
+  return studio.addCredits(String(order.tgUserId), s.credits, order.id);
+}
 const payments = createPayments({
   store, readOrders, writeOrders, services: SERVICES,
   publicUrl: process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || "",
   onPaid(order, part, method) {
+    const credited = creditOrder(order);
     if (!bot) return;
+    if (credited) bot.notifyCustomer(order, {
+      uz: "✨ Kreditlar hisobingizga qo'shildi. AI studiyada davom eting: ilova → AI studiya.",
+      ru: "✨ Кредиты зачислены. Продолжайте в AI-студии: приложение → AI-студия.",
+      en: "✨ Credits added to your account. Continue in the AI studio: app → AI studio."
+    }).catch(() => {});
     const total = payments.partsOf(order).length;
     bot.sendOwner(`💳 To'lov keldi: #${order.code} · ${order.serviceName}\n${part.n}/${total}-qism · ${fmtSum(part.amount)} so'm · ${method}\n👤 ${order.name} (${order.contact})`);
     const left = payments.dueOf(order);
@@ -205,11 +218,12 @@ const auth = createAuth({ botToken: TELEGRAM_BOT_TOKEN, store, readOrders, publi
   orderExtra: o => ({ due: PAY_ON() ? payments.dueOf(o) : null, paid: (o.paid && Object.keys(o.paid).length) || 0, parts: payments.partsOf(o).length }), botUsername: () => (bot && bot.username()) || process.env.TELEGRAM_BOT_USERNAME || "" });
 tz.mount(app, { rateLimit });
 kp.mount(app, { rateLimit });   // mijoz kirmasdan ochadi — shuning uchun kirish tekshiruvidan oldin
-if (auth) { auth.install(app); app.use(auth.gate); teams.mount(app); plans.mount(app); createStudio({ store }).install(app); }   // AI studiya — studio.js
+if (auth) { auth.install(app); app.use(auth.gate); teams.mount(app); plans.mount(app); studio = createStudio({ store, plans, services: SERVICES }); studio.install(app); }   // AI studiya — studio.js
 else app.get("/api/auth/config", (req, res) => res.json({ bot: "", google: "", email: false }));
 
 // Bosh sahifa: Google uchun JSON-LD (xizmatlar, narxlar, savol-javoblar) server o'zi qo'shadi — seo.js
-const PUBLIC_SERVICES = SERVICES.filter(s => !s.hidden);   // yashirilgan xizmatlar (masalan AI LEGENDS) saytda chiqmaydi
+const PUBLIC_SERVICES = SERVICES.filter(s => !s.hidden);
+const ORDERABLE = SERVICES.filter(s => !s.hidden || s.group === "credit");   // AI studiya kreditlari ro'yxatda yo'q, lekin sotib olinadi   // yashirilgan xizmatlar (masalan AI LEGENDS) saytda chiqmaydi
 const INDEX_HTML = indexWithJsonLd(PUBLIC_DIR, PUBLIC_SERVICES);
 if (INDEX_HTML) app.get(["/", "/index.html"], (req, res) => res.set("Cache-Control", "no-cache").type("html").send(INDEX_HTML));
 
@@ -277,7 +291,7 @@ app.post("/api/orders", rateLimit, async (req, res) => {
   if (contact.length < 5 || contact.length > 60) {
     return res.status(400).json({ error: "Telefon raqam yoki Telegram username kiriting." });
   }
-  const service = PUBLIC_SERVICES.find(s => s.id === serviceId);
+  const service = ORDERABLE.find(s => s.id === serviceId);
   if (!service) {
     return res.status(400).json({ error: "Xizmatni tanlang." });
   }
@@ -286,6 +300,9 @@ app.post("/api/orders", rateLimit, async (req, res) => {
   }
   // Jamoa obunasi: narx = har xodim narxi × kishi soni (kamida minSeats). Obunani faqat kirgan odam oladi — u jamoa egasi bo'ladi.
   let seats;
+  if (service.group === "credit" && !req.user) {
+    return res.status(401).json({ error: "Kredit olish uchun avval kiring — kreditlar akkauntingizga qo'shiladi.", login: true });
+  }
   if (service.perSeat && !req.user) {
     return res.status(401).json({ error: "Jamoa obunasini olish uchun avval kiring (Telegram, Google yoki email) — siz jamoa egasi bo'lasiz.", login: true });
   }
@@ -428,6 +445,7 @@ app.post("/api/orders/:id/paid", requireAdmin, async (req, res) => {
   order.paid = { ...(order.paid || {}), [part.n]: { amount: part.amount, method, manual: true, at: new Date().toISOString() } };
   if (part.n === 1 && order.status === "yangi") order.status = "tasdiqlandi";
   writeOrders(orders);
+  creditOrder(order);
   let notified = null;
   if (req.body.notify && bot) {
     const left = payments.dueOf(order), m = MANUAL_METHODS[method];

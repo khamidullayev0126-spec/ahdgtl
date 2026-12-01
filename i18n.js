@@ -67,6 +67,16 @@
     "Narxlarni ko'rish": ["Посмотреть цены", "See prices"],
     "Portfolioni ko'rish": ["Смотреть портфолио", "View portfolio"],
     "xil xizmat": ["видов услуг", "services"],
+    "10 kredit": ["10 кредитов", "10 credits"],
+    "30 kredit": ["30 кредитов", "30 credits"],
+    "100 kredit": ["100 кредитов", "100 credits"],
+    "AI studiyada 10 ta yaratish: post, slayd, vizitka va menyu sayt.": ["10 созданий в AI-студии: пост, слайды, визитка и меню.", "10 creations in the AI studio: post, slides, business card and menu sites."],
+    "AI studiyada 30 ta yaratish — chegirma bilan.": ["30 созданий в AI-студии — со скидкой.", "30 creations in the AI studio — discounted."],
+    "AI studiyada 100 ta yaratish.": ["100 созданий в AI-студии.", "100 creations in the AI studio."],
+    "darhol": ["сразу", "instantly"],
+    "AI studiyada 10 ta yaratish": ["10 созданий в AI-студии", "10 creations in the AI studio"],
+    "AI studiyada 30 ta yaratish": ["30 созданий в AI-студии", "30 creations in the AI studio"],
+    "AI studiyada 100 ta yaratish": ["100 созданий в AI-студии", "100 creations in the AI studio"],
     "so'mdan boshlab": ["сум — минимальная цена", "UZS starting price"],
     "O'zbek": ["Узбекский", "Uzbek"],
     "tilida yordam": ["язык поддержки", "language support"],
@@ -498,7 +508,7 @@
   };
   // Qo'shimcha lug'atlar (i18n-app.js, i18n-shartlar.js) — i18n.js dan OLDIN ulanadi
   if (window.I18N_EXTRA) Object.assign(D, window.I18N_EXTRA);
-  const PERIOD = { video: ["видео", "video"], sayt: ["сайт", "site"], buyurtma: ["заказ", "order"], oy: ["мес", "month"], yil: ["год", "year"] };
+  const PERIOD = { dona: ["шт.", "each"], video: ["видео", "video"], sayt: ["сайт", "site"], buyurtma: ["заказ", "order"], oy: ["мес", "month"], yil: ["год", "year"] };
   const META = {
     "Claude yordamida video, slayd, postlar va saytlar — 30 000 so'mdan. Vizitka, menyu va katta saytlar. AI LEGENDS kursi.": ["Видео, слайды, посты и сайты с помощью Claude — от 30 000 сум. Сайты-визитки, меню и большие сайты. Курс AI LEGENDS.", "Videos, slides, posts and websites made with Claude — from 30,000 UZS. Business card, menu and full websites. AI LEGENDS course."]
   };
@@ -519,6 +529,17 @@
       const per = PERIOD[m[2]] ? PERIOD[m[2]][idx] : m[2];
       return (m[1] ? num(m[1]) + " " : "") + (lang === "ru" ? "сум / " : "UZS / ") + per;
     }
+    // AI studiya hisoblagichlari
+    if ((m = s.match(/^(\d+)\/(\d+) bepul$/))) return `${m[1]}/${m[2]} ${lang === "ru" ? "бесплатно" : "free"}`;
+    if ((m = s.match(/^(\d+) kredit$/))) return `${m[1]} ${lang === "ru" ? "кред." : m[1] === "1" ? "credit" : "credits"}`;
+    if ((m = s.match(/^obuna: (\d+) ta$/))) return lang === "ru" ? `подписка: ${m[1]}` : `plan: ${m[1]} left`;
+    if ((m = s.match(/^bu oy (\d+)\/(\d+)$/))) return lang === "ru" ? `в этом месяце ${m[1]}/${m[2]}` : `this month ${m[1]}/${m[2]}`;
+    if ((m = s.match(/^Bepul: bu turdan (\d+) ta qoldi\.$/))) return lang === "ru" ? `Бесплатно: осталось ${m[1]} этого типа.` : `Free: ${m[1]} of this type left.`;
+    if ((m = s.match(/^Obuna hisobidan: bu oy yana (\d+) ta\.$/))) return lang === "ru" ? `По подписке: в этом месяце ещё ${m[1]}.` : `On your plan: ${m[1]} more this month.`;
+    if ((m = s.match(/^1 kredit ishlatiladi\. Hisobingizda: (\d+)\.$/))) return lang === "ru" ? `Будет списан 1 кредит. На счёте: ${m[1]}.` : `1 credit will be used. Balance: ${m[1]}.`;
+    if ((m = s.match(/^Hisobingizda (\d+) kredit qoldi\.$/))) return lang === "ru" ? `На счёте осталось кредитов: ${m[1]}.` : `${m[1]} credits left.`;
+    if ((m = s.match(/^Obuna: bu oy (\d+)\/(\d+)\.$/))) return lang === "ru" ? `Подписка: в этом месяце ${m[1]}/${m[2]}.` : `Plan: ${m[1]}/${m[2]} this month.`;
+    if ((m = s.match(/^Bu turdan (\d+) ta bepul imkoniyat qoldi\.$/))) return lang === "ru" ? `Осталось бесплатных попыток этого типа: ${m[1]}.` : `${m[1]} free tries of this type left.`;
     if ((m = s.match(/^bepul · obuna davomida qoldi: (\d+) ta$/))) return lang === "ru" ? `бесплатно · осталось на весь срок: ${m[1]}` : `free · ${m[1]} left for the term`;
     if ((m = s.match(/^bepul · bu oy qoldi: (\d+) ta$/))) return lang === "ru" ? `бесплатно · осталось в этом месяце: ${m[1]}` : `free · ${m[1]} left this month`;
     if ((m = s.match(/^Shu havolani xodimlaringizga yuboring\. Bo'sh joy: (\d+) ta\.$/))) return lang === "ru" ? `Отправьте эту ссылку сотрудникам. Свободных мест: ${m[1]}.` : `Send this link to your team. Free seats: ${m[1]}.`;
