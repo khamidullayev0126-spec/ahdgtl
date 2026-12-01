@@ -173,3 +173,38 @@ test("createStudio: bekor qilish egasiga xabar yuboradi", async () => {
   assert.equal(out.cancelled, 30); assert.equal(s.status("5").credits, 0);
   assert.match(sent[0], /Kredit bekor qilish/); assert.match(sent[0], /30 ta/); assert.match(sent[0], /ord-1/);
 });
+
+test("video diktor ovozi: ovoz va gap vaqtlari qaytadi; voice=false bo'lsa — ovozsiz", async () => {
+  const u = await login(base, 9307, { first_name: "Aziz" });
+  const r = await post("/api/studio/video", u, { prompt: "Tort do'konimiz uchun Reels" });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.voice.mime, "audio/wav"); assert.ok(r.body.voice.audio.length > 100);
+  assert.equal(r.body.voice.marks.length, r.body.data.scenes.length + 2, "har sahna + kirish + yakun");
+  assert.equal(r.body.voice.lines[0], "Shirin Tort sizni kutmoqda.");
+  assert.equal(r.body.data.scenes[1].say, "Ismingiz yozilgan tortni bir kun oldin buyurtma qiling.");
+  await new Promise(res => setTimeout(res, 20));
+  const q = await post("/api/studio/video", u, { prompt: "Tort do'konimiz uchun Reels", voice: false });
+  assert.equal(q.status, 200); assert.equal(q.body.voice, undefined);
+});
+
+test("diktor ovozi: oylik chegara oshsa yoki xizmat ishlamasa — video ovozsiz, imkoniyat baribir beriladi", async () => {
+  const { createStudio } = require("../studio");
+  const mem = {}; const store = { get: (k, d) => (k in mem ? mem[k] : d), set: (k, v) => { mem[k] = v; } };
+  const prev = process.env.STUDIO_TTS_CHARS; process.env.STUDIO_TTS_CHARS = "40";
+  try {
+    const calls = [];
+    const s = createStudio({ store, claude: {}, tts: async l => { calls.push(l); return { audio: "AAAA", mime: "audio/mpeg", marks: null }; } });
+    const d = { name: "A", introSay: "Salom", scenes: [{ title: "Bir", say: "Birinchi gap" }], outroSay: "Yozing" };
+    const v1 = await s.voiceFor(d);
+    assert.equal(v1.audio, "AAAA"); assert.deepEqual(v1.lines, ["Salom.", "Birinchi gap.", "Yozing."]);
+    const v2 = await s.voiceFor(d);
+    assert.match(v2.error, /chegara/); assert.equal(calls.length, 1, "chegaradan keyin ElevenLabs chaqirilmaydi");
+    const s2 = createStudio({ store: { get: (k, dd) => dd, set() {} }, claude: {}, tts: async () => { throw new Error("401"); } });
+    assert.match((await s2.voiceFor(d)).error, /ishlamayapti/);
+  } finally { if (prev === undefined) delete process.env.STUDIO_TTS_CHARS; else process.env.STUDIO_TTS_CHARS = prev; }
+  const { voiceTiming, videoPlan } = require("../studio-template");
+  const tm = voiceTiming([0, 1, 1.5, 6], 8);
+  assert.equal(tm.starts[0], 0); assert.ok(tm.starts[2] - tm.starts[1] >= 1.8, "sahna kamida 1.8 s"); assert.ok(tm.total >= 8.5);
+  const plan = videoPlan({ scenes: [{}, {}] }, tm);
+  assert.equal(plan.segs.length, 4); assert.equal(plan.total, tm.total); assert.equal(plan.segs[3].start, tm.starts[3]);
+});

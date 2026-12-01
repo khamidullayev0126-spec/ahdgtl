@@ -391,12 +391,24 @@ go(0);})();
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
   const easeOut = x => 1 - Math.pow(1 - clamp(x), 3);
   const easeBack = x => { x = clamp(x); const c = 1.70158; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
-  function videoPlan(d) {
+  // timing (ixtiyoriy): { starts: [har bo'lak boshlanishi, s], total } — diktor ovoziga moslash uchun
+  function videoPlan(d, timing) {
     const segs = [{ type: "intro", dur: INTRO }];
     for (const sc of d.scenes || []) segs.push({ type: "scene", dur: SCENE, sc });
     segs.push({ type: "outro", dur: OUTRO });
+    if (timing && timing.starts && timing.starts.length === segs.length) {
+      segs.forEach((g, i) => { g.start = timing.starts[i]; g.dur = (i < segs.length - 1 ? timing.starts[i + 1] : timing.total) - g.start; });
+      return { segs, total: timing.total };
+    }
     let t = 0; for (const g of segs) { g.start = t; t += g.dur; }
     return { segs, total: t };
+  }
+  // Ovoz gaplari boshlanishidan sahna vaqtlari: har sahna gapidan biroz oldin boshlanadi, kamida 1.8 s turadi
+  const LEAD = .5;
+  function voiceTiming(marks, dur) {
+    const starts = marks.map((m, i) => i === 0 ? 0 : Math.max(0, LEAD + m - .25));
+    for (let i = 1; i < starts.length; i++) starts[i] = Math.max(starts[i], starts[i - 1] + 1.8);
+    return { starts, total: Math.max(LEAD + dur + 1.4, starts[starts.length - 1] + 3) };
   }
   function videoFrame(ctx, t, V) {
     const { d, c, p, st, imgs, logo, plan } = V, P = 56;
@@ -492,7 +504,7 @@ go(0);})();
     if (V.badge) { ctx.font = `600 20px ${I}`; ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.textAlign = "right"; ctx.fillText(g.type === "outro" ? "AHdigital AI studiyasida yasalgan" : "AHdigital AI", VW - 32, VH - 34); ctx.textAlign = "left"; }
   }
   // Effekt tovushlari (WebAudio sintez): sahna almashganda «vush», emoji chiqqanda «pop»
-  function videoSounds(ac, dest, plan, t0) {
+  function videoSounds(ac, dest, plan, t0, vol = 1) {
     const noise = ac.createBuffer(1, ac.sampleRate * .5, ac.sampleRate), ch = noise.getChannelData(0);
     for (let j = 0; j < ch.length; j++) ch[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / ch.length, 2);
     for (const g of plan.segs) {
@@ -500,41 +512,67 @@ go(0);})();
       if (g.start > 0) {
         const src = ac.createBufferSource(), f = ac.createBiquadFilter(), v = ac.createGain();
         src.buffer = noise; f.type = "bandpass"; f.Q.value = .8; f.frequency.setValueAtTime(400, at); f.frequency.exponentialRampToValueAtTime(3000, at + .3);
-        v.gain.setValueAtTime(0, at); v.gain.linearRampToValueAtTime(.22, at + .06); v.gain.exponentialRampToValueAtTime(.001, at + .4);
+        v.gain.setValueAtTime(0, at); v.gain.linearRampToValueAtTime(.22 * vol, at + .06); v.gain.exponentialRampToValueAtTime(.001, at + .4);
         src.connect(f).connect(v).connect(dest); src.start(at); src.stop(at + .5);
       }
       const pt = at + (g.type === "intro" ? .15 : g.type === "scene" ? .1 : .5), o = ac.createOscillator(), v = ac.createGain();
       o.type = "sine"; o.frequency.setValueAtTime(g.type === "outro" ? 520 : 380, pt); o.frequency.exponentialRampToValueAtTime(g.type === "outro" ? 1040 : 760, pt + .09);
-      v.gain.setValueAtTime(0, pt); v.gain.linearRampToValueAtTime(.18, pt + .01); v.gain.exponentialRampToValueAtTime(.001, pt + .18);
+      v.gain.setValueAtTime(0, pt); v.gain.linearRampToValueAtTime(.18 * vol, pt + .01); v.gain.exponentialRampToValueAtTime(.001, pt + .18);
       o.connect(v).connect(dest); o.start(pt); o.stop(pt + .2);
     }
   }
-  const VIDEO_TYPES = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4;codecs=avc1,mp4a", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+  const VIDEO_TYPES = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4;codecs=avc1.4D401F,mp4a.40.2", "video/mp4;codecs=avc1,mp4a", "video/mp4;codecs=h264,aac", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
   function videoSupported() { return typeof MediaRecorder !== "undefined" && !!HTMLCanvasElement.prototype.captureStream && VIDEO_TYPES.some(t => MediaRecorder.isTypeSupported(t)); }
-  // d — Claude mazmuni, c — aloqa; opts: { media, sound, badge, onProgress } → { blob, ext, mime, duration }
+  // d — Claude mazmuni, c — aloqa; opts: { media, sound, voice: { audio (base64), mime, marks, lines }, audioContext, badge, onProgress }
+  // → { blob, ext, mime, duration, voiced }. audioContext'ni tugma bosilganda yarating (Safari ovozni faqat shunda ruxsat beradi).
   async function renderVideo(d, c = {}, opts = {}) {
     if (!videoSupported()) throw new Error("Bu brauzer video yozishni qo'llamaydi. Chrome yoki Safari'ning yangi versiyasida oching.");
     const m = opts.media || {}, p = PALETTES[d.palette] || PALETTES.plum, st = STYLES[d.style] || STYLES.bold;
     await loadFont(st);
     const imgs = []; for (const u of (m.images || []).filter(okImg)) { try { imgs.push(await loadImg(u)); } catch (e) {} }
     const logo = okImg(m.logo) ? await loadImg(m.logo).catch(() => null) : null;
-    const plan = videoPlan(d), V = { d, c, p, st, imgs, logo, plan, badge: opts.badge !== false };
+    // Diktor ovozi
+    let ac = opts.audioContext || null, voiceBuf = null;
+    const needAudio = opts.sound !== false || (opts.voice && opts.voice.audio);
+    if (!ac && needAudio && (window.AudioContext || window.webkitAudioContext)) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; } }
+    if (ac) { try { await ac.resume(); } catch (e) {} }
+    if (ac && opts.voice && opts.voice.audio) {
+      try {
+        const bin = atob(opts.voice.audio), bytes = new Uint8Array(bin.length); for (let j = 0; j < bin.length; j++) bytes[j] = bin.charCodeAt(j);
+        voiceBuf = await new Promise((res, rej) => { const pr = ac.decodeAudioData(bytes.buffer, res, rej); if (pr && pr.then) pr.then(res, rej); });
+      } catch (e) { voiceBuf = null; }
+    }
+    let timing = null;
+    if (voiceBuf) {
+      let marks = opts.voice.marks;
+      if (!marks || marks.length !== (d.scenes || []).length + 2) {   // vaqt yo'q — gap uzunligiga qarab taqsimlaymiz
+        const ls = opts.voice.lines || [], sum = ls.reduce((a, l) => a + l.length, 0) || 1; let acc = 0;
+        marks = ls.map(l => { const m = voiceBuf.duration * acc / sum; acc += l.length; return m; });
+      }
+      if (marks.length === (d.scenes || []).length + 2) timing = voiceTiming(marks, voiceBuf.duration);
+    }
+    const plan = videoPlan(d, timing), V = { d, c, p, st, imgs, logo, plan, badge: opts.badge !== false };
     const cv = Object.assign(document.createElement("canvas"), { width: VW, height: VH }), ctx = cv.getContext("2d");
     videoFrame(ctx, 0, V);
     const stream = cv.captureStream(30);
-    let ac = null;
-    if (opts.sound !== false && (window.AudioContext || window.webkitAudioContext)) {
-      try { ac = new (window.AudioContext || window.webkitAudioContext)(); await ac.resume(); const dest = ac.createMediaStreamDestination(); videoSounds(ac, dest, plan, ac.currentTime + .05); dest.stream.getAudioTracks().forEach(tr => stream.addTrack(tr)); } catch (e) { ac = null; }
+    const startAt = ac ? ac.currentTime + .05 : 0;
+    if (ac) {
+      try {
+        const dest = ac.createMediaStreamDestination();
+        if (opts.sound !== false) videoSounds(ac, dest, plan, startAt, voiceBuf ? .45 : 1);
+        if (voiceBuf) { const src = ac.createBufferSource(), g = ac.createGain(); g.gain.value = 1; src.buffer = voiceBuf; src.connect(g).connect(dest); src.start(startAt + LEAD); }
+        dest.stream.getAudioTracks().forEach(tr => stream.addTrack(tr));
+      } catch (e) {}
     }
     const mime = VIDEO_TYPES.find(t => MediaRecorder.isTypeSupported(t));
     const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6_000_000 }), chunks = [];
     rec.ondataavailable = e => e.data && e.data.size && chunks.push(e.data);
     const done = new Promise(res => { rec.onstop = res; });
     rec.start(250);
-    const t0 = performance.now();
+    const t0 = performance.now(), audioClock = ac && ac.state === "running";   // ovoz bilan bir xil soatdan yuramiz — sinxron bo'ladi
     await new Promise(resolve => {
       const tick = () => {
-        const t = (performance.now() - t0) / 1000;
+        const t = audioClock ? Math.max(0, ac.currentTime - startAt) : (performance.now() - t0) / 1000;
         videoFrame(ctx, Math.min(t, plan.total - .001), V);
         if (opts.onProgress) opts.onProgress(clamp(t / plan.total));
         if (t >= plan.total) return resolve();
@@ -545,10 +583,12 @@ go(0);})();
     rec.stop(); await done;
     stream.getTracks().forEach(tr => tr.stop()); if (ac) ac.close().catch(() => {});
     const type = mime.split(";")[0];
-    return { blob: new Blob(chunks, { type }), ext: type === "video/mp4" ? "mp4" : "webm", mime: type, duration: plan.total };
+    videoFrame(ctx, Math.max(.9, Math.min(1.9, plan.segs[0].dur - .3)), V);   // muqova: nom va emoji ko'ringan kadr
+    const poster = cv.toDataURL("image/jpeg", .82);
+    return { blob: new Blob(chunks, { type }), ext: type === "video/mp4" ? "mp4" : "webm", mime: type, duration: plan.total, voiced: !!voiceBuf, poster };
   }
 
-  const api = { buildSite, buildSlides, drawPost, renderVideo, videoFrame, videoPlan, videoSupported, PALETTES, STYLES, esc };
+  const api = { buildSite, buildSlides, drawPost, renderVideo, videoFrame, videoPlan, voiceTiming, videoSupported, PALETTES, STYLES, esc };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.StudioTemplate = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -532,6 +532,7 @@
       return (m[1] ? num(m[1]) + " " : "") + (lang === "ru" ? "сум / " : "UZS / ") + per;
     }
     // AI studiya hisoblagichlari
+    if ((m = s.match(/^(\d+) kredit bekor qilinadi va ularni ishlatib bo'lmaydi\. /))) return lang === "ru" ? `Будет отменено кредитов: ${m[1]}, их нельзя будет использовать. Деньги автоматически не возвращаются — запрос уйдёт Абдулхамиду, он рассмотрит его и ответит в Telegram. Продолжить?` : `${m[1]} credits will be cancelled and can no longer be used. Money is not refunded automatically — your request goes to Abdulhamid, who will review it and reply on Telegram. Continue?`;
     if ((m = s.match(/^AI studiyada (\d+) kredit bor\.$/))) return lang === "ru" ? `В AI-студии кредитов: ${m[1]}.` : `You have ${m[1]} credits in the AI studio.`;
     if ((m = s.match(/^(\d+) kredit bekor qilindi\. So'rovingiz Abdulhamidga yuborildi\.$/))) return lang === "ru" ? `Отменено кредитов: ${m[1]}. Запрос отправлен Абдулхамиду.` : `${m[1]} credits cancelled. Your request was sent to Abdulhamid.`;
     if ((m = s.match(/^Video yozilyapti: (\d+)% — ekranni yopmang\.$/))) return lang === "ru" ? `Видео записывается: ${m[1]}% — не закрывайте экран.` : `Recording the video: ${m[1]}% — keep the screen open.`;

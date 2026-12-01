@@ -2,8 +2,8 @@
 // Yangi xabar qo'shish: ro'yxat BOSHIGA obyekt qo'shing (eng yangisi birinchi). Faqat haqiqatan bo'lgan narsalar, sanasi bilan.
 // Tarjima: pastdagi I18N_EXTRA lug'atiga "O'zbekcha": ["Ruscha", "Inglizcha"] qo'shing.
 window.NEWS = [
-  { date: "2026-12-01", icon: "🎬", title: "AI studiyada Reels video",
-    text: "Bitta gap yozing — AI ssenariy yozadi, rasmlaringizdan 15–25 soniyalik vertikal video yasaydi. Video telefoningizning o'zida tayyorlanadi.",
+  { date: "2026-12-01", icon: "🎬", title: "AI studiyada Reels video — diktor ovozi bilan",
+    text: "Bitta gap yozing — AI ssenariy yozadi, diktor ovozi bilan o'qiydi va rasmlaringizdan 15–30 soniyalik vertikal video yasaydi. Video telefoningizning o'zida tayyorlanadi.",
     link: "/app.html#studiya", linkText: "Studiyani ochish" },
   { date: "2026-12-01", icon: "✨", title: "AI studiya: sayt, Instagram post va slaydlar bitta gap bilan",
     text: "Ilovada yangi bo'lim: vizitka sayt, menyu sayt, Instagram post va taqdimot slaydlarini AI bir gapdan yasaydi. Har turdan 3 tasi bepul, keyin — kreditlar yoki Pro/Max obunasi.",
@@ -37,8 +37,9 @@ window.I18N_EXTRA = Object.assign(window.I18N_EXTRA || {}, {
   "Yangiliklar": ["Новости", "News"],
   "AI studiya: sayt, Instagram post va slaydlar bitta gap bilan": ["AI-студия: сайт, пост для Instagram и слайды одной фразой", "AI studio: a website, an Instagram post or slides from one sentence"],
   "Ilovada yangi bo'lim: vizitka sayt, menyu sayt, Instagram post va taqdimot slaydlarini AI bir gapdan yasaydi. Har turdan 3 tasi bepul, keyin — kreditlar yoki Pro/Max obunasi.": ["Новый раздел в приложении: AI делает сайт-визитку, сайт-меню, пост для Instagram и слайды презентации из одной фразы. По 3 каждого типа бесплатно, дальше — кредиты или подписка Pro/Max.", "A new section in the app: AI builds a business card site, a menu site, an Instagram post or presentation slides from one sentence. 3 of each type are free, then credits or a Pro/Max plan."],
+  "AI studiyada Reels video — diktor ovozi bilan": ["Reels-видео в AI-студии — с голосом диктора", "Reels videos in the AI studio — with a voice-over"],
   "AI studiyada Reels video": ["Reels-видео в AI-студии", "Reels videos in the AI studio"],
-  "Bitta gap yozing — AI ssenariy yozadi, rasmlaringizdan 15–25 soniyalik vertikal video yasaydi. Video telefoningizning o'zida tayyorlanadi.": ["Напишите одну фразу — AI напишет сценарий и сделает вертикальное видео на 15–25 секунд из ваших фото. Видео создаётся прямо на вашем телефоне.", "Write one sentence — AI writes a script and turns your photos into a 15–25 second vertical video. The video is made right on your phone."],
+  "Bitta gap yozing — AI ssenariy yozadi, diktor ovozi bilan o'qiydi va rasmlaringizdan 15–30 soniyalik vertikal video yasaydi. Video telefoningizning o'zida tayyorlanadi.": ["Напишите одну фразу — AI напишет сценарий, озвучит его голосом диктора и сделает вертикальное видео на 15–30 секунд из ваших фото. Видео создаётся прямо на вашем телефоне.", "Write one sentence — AI writes a script, reads it with a voice-over and turns your photos into a 15–30 second vertical video. The video is made right on your phone."],
   "Studiyani ochish": ["Открыть студию", "Open the studio"],
   "AHdigital'da nima yangi — qisqa va sanasi bilan.": ["Что нового в AHdigital — коротко и с датами.", "What's new at AHdigital — short and dated."],
   "Yana ko'rsatish": ["Показать ещё", "Show more"],

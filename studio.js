@@ -1,4 +1,4 @@
-// AHdigital AI studiya — mijoz bitta gap yozadi, sayt o'zi tayyorlaydi: vizitka sayt, menyu sayt, Instagram post, slaydlar.
+// AHdigital AI studiya — mijoz bitta gap yozadi, sayt o'zi tayyorlaydi: vizitka sayt, menyu sayt, Instagram post, slaydlar, Reels video (diktor ovozi bilan).
 // Qarorlar: docs/ai-studiya-reja.md
 //
 // Qanday ishlaydi:
@@ -11,7 +11,10 @@
 //      (10 / 30 / 100 kredit — Click/Payme, services.js → group "credit"). Har bir tur — 1 kredit.
 //
 // API:  GET  /api/studio          → { enabled, kinds: { vizitka: { used, free, left }, ... }, credits, plan, packs }
-//       POST /api/studio/:kind    → { data, contacts, html?, filename, left, credits, source }   (kind: vizitka | menyu | post | slayd)
+//       POST /api/studio/:kind    → { data, contacts, html?, filename, left, credits, source, voice? }   (kind: vizitka | menyu | post | slayd | video)
+//   6) Video: Claude ssenariy + diktor matnini yozadi, server ElevenLabs'dan ovoz oladi (with-timestamps — har gap qachon
+//      boshlanishi), video esa mijoz telefonida chiziladi va ovoz bilan yoziladi. Oylik belgi chegarasi: STUDIO_TTS_CHARS
+//      (standart 50 000). Chegara oshsa yoki ElevenLabs ishlamasa — video ovozsiz chiqadi.
 
 const Anthropic = require("@anthropic-ai/sdk");
 const aiUsage = require("./ai-usage");
@@ -24,7 +27,7 @@ const PLAN_LIMIT = { pro: 50, max: 200 };     // oyiga, hamma turlar birga
 // AI yordamchilar (chat.js, bot.js) uchun qisqa ma'lumot — narxlar services.js dan olinadi
 function studioInfo(services = []) {
   const packs = services.filter(s => s.group === "credit").map(s => `${s.credits} kredit — ${s.price.toLocaleString("ru-RU")} so'm`).join(", ");
-  return `AI studiya (ilovada: ah-digital.uz/app.html#studiya): bitta gap yozilsa, AI o'zi vizitka sayt, menyu sayt, Instagram post, taqdimot slaydlari yoki qisqa Reels video (ovozsiz, matn va animatsiya) yasaydi. Saytga kirish kerak. Har turdan 3 tadan bepul, keyin Pro obunasida oyiga ${PLAN_LIMIT.pro} ta, Max obunasida oyiga ${PLAN_LIMIT.max} ta yoki kreditlar (1 kredit = 1 ta natija${packs ? "; paketlar: " + packs : ""}). Natija fayl bo'lib beriladi; saytni internetga joylash (domen) — Abdulhamid orqali alohida. Kredit uchun to'lov avtomatik qaytarilmaydi; kerak bo'lmasa, ilovadagi «Men» sahifasi pastida «Kreditlarni bekor qilish» tugmasi bor — so'rov Abdulhamidga boradi.`;
+  return `AI studiya (ilovada: ah-digital.uz/app.html#studiya): bitta gap yozilsa, AI o'zi vizitka sayt, menyu sayt, Instagram post, taqdimot slaydlari yoki qisqa Reels video (diktor ovozi, matn va animatsiya bilan) yasaydi. Saytga kirish kerak. Har turdan 3 tadan bepul, keyin Pro obunasida oyiga ${PLAN_LIMIT.pro} ta, Max obunasida oyiga ${PLAN_LIMIT.max} ta yoki kreditlar (1 kredit = 1 ta natija${packs ? "; paketlar: " + packs : ""}). Natija fayl bo'lib beriladi; saytni internetga joylash (domen) — Abdulhamid orqali alohida. Kredit uchun to'lov avtomatik qaytarilmaydi; kerak bo'lmasa, ilovadagi «Men» sahifasi pastida «Kreditlarni bekor qilish» tugmasi bor — so'rov Abdulhamidga boradi.`;
 }
 const MODEL = "claude-opus-5-5";
 const LANGS = ["uz", "ru", "en"];
@@ -74,10 +77,10 @@ const SCHEMAS = {
   },
   video: {
     type: "object", additionalProperties: false,
-    properties: { ...common, scenes: { type: "array", items: { type: "object", additionalProperties: false, properties: {
-      emoji: { type: "string" }, title: { type: "string" }, text: { type: "string" } }, required: ["emoji", "title", "text"] } },
-      cta: { type: "string" }, caption: { type: "string" }, hashtags: { type: "array", items: { type: "string" } } },
-    required: [...Object.keys(common), "scenes", "cta", "caption", "hashtags"]
+    properties: { ...common, introSay: { type: "string" }, scenes: { type: "array", items: { type: "object", additionalProperties: false, properties: {
+      emoji: { type: "string" }, title: { type: "string" }, text: { type: "string" }, say: { type: "string" } }, required: ["emoji", "title", "text", "say"] } },
+      cta: { type: "string" }, outroSay: { type: "string" }, caption: { type: "string" }, hashtags: { type: "array", items: { type: "string" } } },
+    required: [...Object.keys(common), "introSay", "scenes", "cta", "outroSay", "caption", "hashtags"]
   },
   slayd: {
     type: "object", additionalProperties: false,
@@ -88,7 +91,7 @@ const SCHEMAS = {
   }
 };
 const TASK = {
-  video: "Qisqa vertikal Reels video (15–25 soniya, ovozsiz — faqat ekrandagi matn va animatsiya): name — biznes yoki brend nomi, tagline — 1-sahnadagi kichik yozuv (3–8 so'z); scenes — 4–5 ta sahna, har birida title (2–6 so'z, katta harf bilan o'qiladigan zarbdor gap), text (4–12 so'z izoh, bo'sh bo'lishi mumkin) va bitta emoji. Birinchi sahna — diqqatni tortuvchi savol yoki muammo, oxirgisi — taklif. cta — oxirgi kadrdagi harakatga chaqiruv 2–4 so'z; caption — Reels ostidagi matn 2–4 qator; hashtags — 3–6 ta, # belgisisiz.",
+  video: "Qisqa vertikal Reels video (15–30 soniya, diktor ovozi bilan). Diktor matni: introSay — 1-sahnada aytiladigan gap (5–12 so'z), har sahnada say (6–16 so'z: ekrandagi title'ni so'zma-so'z takrorlamay, tabiiy og'zaki tilda tushuntiradi), outroSay — oxirida harakatga chaqiruv (4–10 so'z). Diktor matnida telefon raqam, havola, @username va raqamlar yozilmaydi: raqamni so'z bilan yoz (20% → yigirma foiz). Hamma diktor matni birga 75 so'zdan oshmasin. Ekrandagi matn: name — biznes yoki brend nomi, tagline — 1-sahnadagi kichik yozuv (3–8 so'z); scenes — 4–5 ta sahna, har birida title (2–6 so'z, katta harf bilan o'qiladigan zarbdor gap), text (4–12 so'z izoh, bo'sh bo'lishi mumkin) va bitta emoji. Birinchi sahna — diqqatni tortuvchi savol yoki muammo, oxirgisi — taklif. cta — oxirgi kadrdagi harakatga chaqiruv 2–4 so'z; caption — Reels ostidagi matn 2–4 qator; hashtags — 3–6 ta, # belgisisiz.",
   post: "Instagram post (1080×1350 rasm + matn): headline — rasm ustidagi asosiy gap, 3–7 so'z, diqqatni tortsin; sub — 6–14 so'z; bullets — 0–3 ta juda qisqa band (har biri 2–5 so'z); cta — harakatga chaqiruv 2–4 so'z; caption — post ostidagi matn 2–5 qator, emoji bilan; hashtags — 3–6 ta, # belgisisiz. name — biznes yoki brend nomi.",
   slayd: "Taqdimot slaydlari: name — taqdimot sarlavhasi, tagline — kichik sarlavha; slides — 5–8 ta slayd, har birida title (3–7 so'z), 2–4 ta qisqa band (har biri 3–10 so'z) va bitta emoji; closing — oxirgi slayd uchun 1 gap (rahmat yoki aloqa). Faktlarni o'ylab topma: raqam, foiz va manba faqat mijoz aytgan bo'lsa.",
   vizitka: "Vizitka sayt: 3–6 ta xizmat (services). Narx yozma.",
@@ -127,8 +130,8 @@ function clean(kind, d) {
     return out.headline ? out : null;
   }
   if (kind === "video") {
-    out.scenes = (Array.isArray(d.scenes) ? d.scenes : []).slice(0, 6).map(x => ({ emoji: [...String(x.emoji || "✨")].slice(0, 2).join(""), title: cut(x.title, 60), text: cut(x.text, 110) })).filter(x => x.title);
-    Object.assign(out, { cta: cut(d.cta, 40), caption: String(d.caption || "").slice(0, 1200).trim(), hashtags: strs(d.hashtags, 8, 40).map(h => h.replace(/^#+/, "").replace(/\s+/g, "")) });
+    out.scenes = (Array.isArray(d.scenes) ? d.scenes : []).slice(0, 6).map(x => ({ emoji: [...String(x.emoji || "✨")].slice(0, 2).join(""), title: cut(x.title, 60), text: cut(x.text, 110), say: cut(x.say, 160) })).filter(x => x.title);
+    Object.assign(out, { introSay: cut(d.introSay, 140), outroSay: cut(d.outroSay, 120), cta: cut(d.cta, 40), caption: String(d.caption || "").slice(0, 1200).trim(), hashtags: strs(d.hashtags, 8, 40).map(h => h.replace(/^#+/, "").replace(/\s+/g, "")) });
     return out.scenes.length >= 2 ? out : null;
   }
   if (kind === "slayd") {
@@ -159,7 +162,7 @@ function fakeClaude() {
     const text = messages[0].content;
     if (/kazino/i.test(text)) return { model: MODEL, stop_reason: "end_turn", usage: {}, content: [{ type: "text", text: JSON.stringify({ ok: false, reason: "Bunday sayt yasay olmaymiz.", lang: "uz", name: "", tagline: "", emoji: "", palette: "olive", about: "", services: [], categories: [] }) }] };
     if (/Instagram post/.test(text)) return { model: MODEL, stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: "text", text: JSON.stringify({ ok: true, reason: "", lang: "uz", name: "Shirin Tort", tagline: "", emoji: "🎂", palette: "plum", style: "playful", headline: "Bayramingizga shirin tort", sub: "Ismingiz yozilgan tort — buyurtma bilan", bullets: ["Tabiiy mahsulot", "Yetkazib berish"], cta: "Hozir yozing", caption: "🎂 Tort kerakmi?\nYozing!", hashtags: ["#tort", "samarqand"] }) }] };
-    if (/Reels video/.test(text)) return { model: MODEL, stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: "text", text: JSON.stringify({ ok: true, reason: "", lang: "uz", name: "Shirin Tort", tagline: "Samarqanddagi uy tortlari", emoji: "🎂", palette: "plum", style: "playful", scenes: [{ emoji: "🎉", title: "Bayram yaqinmi?", text: "Tort hali tanlanmaganmi?" }, { emoji: "🎂", title: "Ismingiz bilan tort", text: "Buyurtma 1 kun oldin" }, { emoji: "🚗", title: "Uyingizgacha", text: "" }], cta: "Hozir yozing", caption: "🎂 Tort kerakmi?", hashtags: ["#tort"] }) }] };
+    if (/Reels video/.test(text)) return { model: MODEL, stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: "text", text: JSON.stringify({ ok: true, reason: "", lang: "uz", name: "Shirin Tort", tagline: "Samarqanddagi uy tortlari", emoji: "🎂", palette: "plum", style: "playful", introSay: "Shirin Tort sizni kutmoqda.", scenes: [{ emoji: "🎉", title: "Bayram yaqinmi?", text: "Tort hali tanlanmaganmi?", say: "Bayram yaqin, lekin tort hali yo'qmi?" }, { emoji: "🎂", title: "Ismingiz bilan tort", text: "Buyurtma 1 kun oldin", say: "Ismingiz yozilgan tortni bir kun oldin buyurtma qiling." }, { emoji: "🚗", title: "Uyingizgacha", text: "", say: "Uyingizgacha o'zimiz olib boramiz." }], cta: "Hozir yozing", outroSay: "Hoziroq yozing!", caption: "🎂 Tort kerakmi?", hashtags: ["#tort"] }) }] };
     if (/Taqdimot slaydlari/.test(text)) return { model: MODEL, stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: "text", text: JSON.stringify({ ok: true, reason: "", lang: "uz", name: "Firibgarlikdan himoya", tagline: "Oila uchun 5 qoida", emoji: "🛡", palette: "navy", style: "bold", slides: [{ emoji: "🔐", title: "SMS kodni aytmang", bullets: ["Bank hech qachon so'ramaydi"] }, { emoji: "🔗", title: "Havolani tekshiring", bullets: ["Harfma-harf o'qing"] }], closing: "Rahmat!" }) }] };
     const menyu = /Menyu sayt/.test(text);
     const data = { ok: true, reason: "", lang: "uz", name: "Shirin <b>Tort</b>", tagline: "Uyda pishirilgan mazali tortlar", emoji: "🎂", palette: "plum", style: "playful",
@@ -171,11 +174,61 @@ function fakeClaude() {
   } } } };
 }
 
-function createStudio({ store, claude, budgetUsd, plans, services, notifyOwner = () => {} } = {}) {
+// ---- Diktor ovozi: ElevenLabs (call.js bilan bir xil kalit). Natija: { audio: base64, mime, marks: [har gap boshlanish soniyasi] | null }
+const XI = () => ({ key: process.env.ELEVENLABS_API_KEY, voice: process.env.STUDIO_VOICE_ID || process.env.ELEVENLABS_VOICE_ID || "UjuEL3hLLUaDED9iW4Yb", model: process.env.STUDIO_VOICE_MODEL || process.env.ELEVENLABS_MODEL || "eleven_v3" });
+function voiceLines(d) {
+  const dot = x => (x = String(x || "").trim()) && (/[.!?…]$/.test(x) ? x : x + ".");
+  return [d.introSay || d.name, ...(d.scenes || []).map(sc => sc.say || sc.title), d.outroSay || d.cta].map(dot);
+}
+async function elevenTts(lines) {
+  const { key, voice, model } = XI();
+  if (!key) return null;
+  const text = lines.join(" ");
+  const starts = []; let pos = 0; for (const l of lines) { starts.push(pos); pos += l.length + 1; }
+  const url = `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice)}`;
+  const headers = { "xi-api-key": key, "Content-Type": "application/json" };
+  const body = JSON.stringify({ text, model_id: model });
+  // 1) Vaqtlari bilan
+  let r = await fetch(`${url}/with-timestamps?output_format=mp3_44100_128`, { method: "POST", headers, body });
+  if (r.ok) {
+    const j = await r.json();
+    const t = (j.alignment && j.alignment.character_start_times_seconds) || [];
+    const marks = t.length >= text.length - 2 ? starts.map(i => t[Math.min(i, t.length - 1)]) : null;
+    return { audio: j.audio_base64, mime: "audio/mpeg", marks };
+  }
+  console.error("ElevenLabs (timestamps):", r.status, (await r.text()).slice(0, 200));
+  // 2) Oddiy — vaqtlarni telefon gap uzunligiga qarab taqsimlaydi
+  r = await fetch(`${url}?output_format=mp3_44100_128`, { method: "POST", headers: { ...headers, Accept: "audio/mpeg" }, body });
+  if (!r.ok) { console.error("ElevenLabs:", r.status, (await r.text()).slice(0, 200)); return null; }
+  return { audio: Buffer.from(await r.arrayBuffer()).toString("base64"), mime: "audio/mpeg", marks: null };
+}
+// Test uchun: 0.6 s jim + qisqa ohang har gap uchun (WAV)
+function fakeTts(lines) {
+  const rate = 8000, per = 1.2, n = Math.round(rate * per * lines.length), buf = Buffer.alloc(44 + n * 2);
+  buf.write("RIFF", 0); buf.writeUInt32LE(36 + n * 2, 4); buf.write("WAVEfmt ", 8); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(1, 22);
+  buf.writeUInt32LE(rate, 24); buf.writeUInt32LE(rate * 2, 28); buf.writeUInt16LE(2, 32); buf.writeUInt16LE(16, 34); buf.write("data", 36); buf.writeUInt32LE(n * 2, 40);
+  for (let i = 0; i < n; i++) { const t = i / rate, k = t % per; buf.writeInt16LE(k < .5 ? Math.round(6000 * Math.sin(2 * Math.PI * 330 * t)) : 0, 44 + i * 2); }
+  return { audio: buf.toString("base64"), mime: "audio/wav", marks: lines.map((_, i) => i * per) };
+}
+
+function createStudio({ store, claude, budgetUsd, plans, services, notifyOwner = () => {}, tts } = {}) {
   const fake = process.env.AHD_TEST === "1" && process.env.STUDIO_FAKE === "1";
   const client = claude || (fake ? fakeClaude() : process.env.ANTHROPIC_API_KEY ? new Anthropic() : null);
   const BUDGET = budgetUsd != null ? budgetUsd : Number(process.env.STUDIO_BUDGET_USD) || 20;
   const busy = new Map();                         // userId -> oxirgi so'rov vaqti (ketma-ket bosishga qarshi)
+  const speak = tts || (fake ? async l => fakeTts(l) : elevenTts);
+  const TTS_CAP = Number(process.env.STUDIO_TTS_CHARS) || 50000;   // oyiga ElevenLabs belgilari
+  async function voiceFor(d) {
+    const lines = voiceLines(d), chars = lines.join(" ").length, m = month();
+    const used = (store.get("studio-tts", {}) || {})[m] || 0;
+    if (used + chars > TTS_CAP) return { error: "Bu oy diktor ovozi chegarasiga yetildi — video ovozsiz tayyorlandi." };
+    try {
+      const v = await speak(lines);
+      if (!v || !v.audio) return { error: "Diktor ovozi hozir ishlamayapti — video ovozsiz tayyorlandi." };
+      const all = { ...(store.get("studio-tts", {}) || {}) }; all[m] = (all[m] || 0) + chars; store.set("studio-tts", all);
+      return { ...v, lines };
+    } catch (e) { console.error("Diktor ovozi:", e.message); return { error: "Diktor ovozi hozir ishlamayapti — video ovozsiz tayyorlandi." }; }
+  }
 
   const usedOf = (uid) => ({ ...((store.get(KEY, {}) || {})[uid] || {}) });
   const save = (uid, mine) => { const all = { ...(store.get(KEY, {}) || {}) }; all[uid] = mine; store.set(KEY, all); };
@@ -291,7 +344,9 @@ function createStudio({ store, claude, budgetUsd, plans, services, notifyOwner =
         spend(uid, kind, source);
         const c = contacts(req.body || {}), site = kind === "vizitka" || kind === "menyu";
         const st = status(uid);
-        res.json({ data: out.data, contacts: c, html: site ? buildSite(kind, out.data, c) : undefined, filename: `${slug(out.data.name)}.${site || kind === "slayd" ? "html" : kind === "video" ? "mp4" : "png"}`,
+        const wantVoice = kind === "video" && req.body.voice !== false && req.body.voice !== "0";
+        const voice = wantVoice ? await voiceFor(out.data) : undefined;
+        res.json({ voice, data: out.data, contacts: c, html: site ? buildSite(kind, out.data, c) : undefined, filename: `${slug(out.data.name)}.${site || kind === "slayd" ? "html" : kind === "video" ? "mp4" : "png"}`,
           left: st.kinds[kind].left, credits: st.credits, plan: st.plan, source });
       } catch (e) {
         console.error("AI studiya:", e instanceof Anthropic.APIError ? `${e.status} ${e.message}` : e.message);
@@ -300,7 +355,7 @@ function createStudio({ store, claude, budgetUsd, plans, services, notifyOwner =
     });
   }
 
-  return { install, view, status, addCredits, cancelCredits, generate, contacts, clean };
+  return { install, view, status, addCredits, cancelCredits, generate, voiceFor, contacts, clean };
 }
 
 module.exports = { createStudio, studioInfo, FREE, COST, PLAN_LIMIT, SCHEMAS, contacts, clean, slug };

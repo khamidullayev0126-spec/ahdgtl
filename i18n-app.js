@@ -258,5 +258,13 @@ window.I18N_EXTRA = Object.assign(window.I18N_EXTRA || {}, {
   "🎬 Videoni qayta yozish": ["🎬 Записать видео заново", "🎬 Record the video again"],
   "Qayta yozish kredit yoki bepul imkoniyatni sarflamaydi.": ["Повторная запись не тратит кредит или бесплатную попытку.", "Recording again doesn't use a credit or a free try."],
   "1 kredit = 1 ta video, post, slayd, vizitka yoki menyu sayt. Kreditlarning muddati yo'q.": ["1 кредит = 1 видео, пост, презентация, сайт-визитка или меню. Кредиты не сгорают.", "1 credit = 1 video, post, slide deck, business card or menu site. Credits never expire."],
-  "Kreditlarni bekor qilish": ["Отменить кредиты", "Cancel credits"]
+  "Kreditlarni bekor qilish": ["Отменить кредиты", "Cancel credits"],
+  "15–30 soniyalik vertikal video: diktor ovozi, matn, animatsiya, rasmlaringiz": ["Вертикальное видео на 15–30 сек: голос диктора, текст, анимация, ваши фото", "A 15–30 second vertical video: voice-over, text, animation, your photos"],
+  "Video tayyor: yuklab oling va Reels, TikTok yoki Stories'ga joylang. Fon musiqasini xohlasangiz, Instagram'ning o'zida qo'shasiz.": ["Видео готово: скачайте и опубликуйте в Reels, TikTok или Stories. Фоновую музыку при желании добавьте в самом Instagram.", "Your video is ready: download it and post it to Reels, TikTok or Stories. Add background music in Instagram itself if you like."],
+  "Diktor ovozini yozyapman": ["Записываю голос диктора", "Recording the voice-over"],
+  "🎙 Diktor ovozi (AI o'qib beradi)": ["🎙 Голос диктора (AI озвучит)", "🎙 Voice-over (AI reads it)"],
+  "Bu oy diktor ovozi chegarasiga yetildi — video ovozsiz tayyorlandi.": ["В этом месяце лимит голоса диктора исчерпан — видео сделано без голоса.", "The voice-over limit for this month has been reached — the video was made without a voice."],
+  "Diktor ovozi hozir ishlamayapti — video ovozsiz tayyorlandi.": ["Голос диктора сейчас недоступен — видео сделано без голоса.", "The voice-over isn't working right now — the video was made without a voice."],
+  "Diktor ovozini qo'shib bo'lmadi. «Videoni qayta yozish» bilan yana urinib ko'ring.": ["Не удалось добавить голос диктора. Попробуйте «Записать видео заново».", "Couldn't add the voice-over. Try “Record the video again”."],
+  "🎙 Diktor ovozi — AI": ["🎙 Голос диктора — AI", "🎙 Voice-over — AI"]
 });

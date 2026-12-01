@@ -216,8 +216,8 @@
     .st.bekor { background: #eee; color: var(--muted); }
     .install { border: 2px dashed var(--accent); background: transparent; }
   </style>
-  <script src="/news.js?v=3"></script>
-  <script src="/studio-template.js?v=4"></script>
+  <script src="/news.js?v=4"></script>
+  <script src="/studio-template.js?v=5"></script>
   <script src="/i18n-app.js"></script>
   <script src="/i18n.js"></script>
 </head>
@@ -458,7 +458,8 @@ const screens = {
         <input name="telegram" maxlength="40" placeholder="✈️ Telegram: @username" value="${esc(f.telegram || "")}" class="inp" aria-label="Telegram">
         <input name="instagram" maxlength="60" placeholder="📸 Instagram: @sahifa" value="${esc(f.instagram || "")}" class="inp" aria-label="Instagram">
         ${site ? `<input name="address" maxlength="140" placeholder="📍 Manzil: Toshkent, Chilonzor" value="${esc(f.address || "")}" class="inp" aria-label="Manzil">` : ""}`}
-        ${vid ? `<label class="tgl"><input type="checkbox" data-sound ${st.sound === false ? "" : "checked"}> 🔊 Effekt tovushlari (vush, pop)</label>` : ""}
+        ${vid ? `<label class="tgl"><input type="checkbox" data-voice ${st.voice === false ? "" : "checked"}> 🎙 Diktor ovozi (AI o'qib beradi)</label>
+        <label class="tgl"><input type="checkbox" data-sound ${st.sound === false ? "" : "checked"}> 🔊 Effekt tovushlari (vush, pop)</label>` : ""}
         ${st.err ? `<p class="err" role="alert">${esc(st.err)}</p>` : ""}
         <button class="btn magic" type="submit" ${info.enabled ? "" : "disabled"}>✨ ${K.go}</button>
         <p class="small" style="text-align:center">${studioSourceNote(kind)}</p>
@@ -486,8 +487,8 @@ function serviceCard(s) {
 // ================= AI studiya (studio.js) =================
 const STUDIO_MAX = { images: 6, videoMb: 8, fileMb: 3 };
 const STUDIO_KINDS = {
-  video: { e: "🎬", l: "Reels video", d: "15–25 soniyalik vertikal video: matn, animatsiya, rasmlaringiz", wide: true, isNew: true, q: "Video nima haqida?", go: "Videoni yasash", busy: "AI videongizni yasayapti", done: "Video tayyor: yuklab oling va Reels, TikTok yoki Stories'ga joylang. Ovoz yo'q — xohlasangiz, Instagram'da musiqa qo'shasiz.",
-    steps: ["📖 G'oyani o'qiyapman", "🎬 Ssenariy yozyapman", "🎨 Uslub tanlayapman", "🎞 Sahnalarni chizyapman", "📼 Videoni yozyapman"],
+  video: { e: "🎬", l: "Reels video", d: "15–30 soniyalik vertikal video: diktor ovozi, matn, animatsiya, rasmlaringiz", wide: true, isNew: true, q: "Video nima haqida?", go: "Videoni yasash", busy: "AI videongizni yasayapti", done: "Video tayyor: yuklab oling va Reels, TikTok yoki Stories'ga joylang. Fon musiqasini xohlasangiz, Instagram'ning o'zida qo'shasiz.",
+    steps: ["📖 G'oyani o'qiyapman", "🎬 Ssenariy yozyapman", "🎙 Diktor ovozini yozyapman", "🎞 Sahnalarni chizyapman", "📼 Videoni yozyapman"],
     ex: [["🎂 Tort do'koni", "Samarqanddagi uy tortlari: ismingiz yozilgan tort, yetkazib berish bor"], ["💇 Sartaroshxona", "Chilonzordagi sartaroshxonamizda dushanba kunlari bolalarga 20% chegirma"], ["📚 O'quv markaz", "Yangi ingliz tili guruhiga qabul: 3 oyda gapirishni boshlaysiz"], ["🍕 Pitsa", "Yangi pitsa menyusi: 30 daqiqada yetkazamiz"]] },
   vizitka: { e: "💳", l: "Vizitka sayt", d: "Xizmatlar, rasmlar, aloqa", q: "Biznesingiz haqida 1–2 gap", go: "Saytni yasash", busy: "AI saytingizni yasayapti", done: "Saytingiz tayyor. Faylni yuklab oling — telefon va kompyuterda ochiladi. Internetga joylash uchun domen kerak bo'ladi.",
     steps: ["📖 Biznesingizni o'qiyapman", "✍️ Matnlarni yozyapman", "🎨 Rang va uslub tanlayapman", "🖼 Rasmlaringizni joylayapman", "🚀 Saytni yig'yapman"],
@@ -545,18 +546,23 @@ async function buyCredits(id) {
   } catch (e) { st.buyErr = e.message; render(); }
 }
 // Video telefonning o'zida chiziladi va yoziladi (MediaRecorder) — server faqat ssenariyni beradi
+// Ovoz konteksti tugma bosilgan zahoti yaratiladi — Safari (iPhone) ovozni faqat shunda yozishga ruxsat beradi
+function studioAudio() {
+  const A = window.AudioContext || window.webkitAudioContext;
+  try { state.studio.ac = A ? new A() : null; if (state.studio.ac) state.studio.ac.resume(); } catch { state.studio.ac = null; }
+}
 async function studioRecord(data) {
-  const m = state.studio.media;
+  const m = state.studio.media, ac = state.studio.ac; state.studio.ac = null;
   clearInterval(studioTimer);
   const steps = document.getElementById("st-steps"), bar = document.getElementById("st-prog"), tip = document.getElementById("st-tip");
   if (steps) [...steps.children].forEach((li, i, a) => { li.className = i < a.length - 1 ? "done" : "now"; });
   try {
-    const v = await StudioTemplate.renderVideo(data.data, data.contacts, { sound: data.sound, media: { images: m.images, logo: m.logo }, onProgress: f => {
+    const v = await StudioTemplate.renderVideo(data.data, data.contacts, { sound: data.sound, voice: data.voice && data.voice.audio ? data.voice : null, audioContext: ac, media: { images: m.images, logo: m.logo }, onProgress: f => {
       if (bar) bar.style.width = (60 + 40 * f).toFixed(1) + "%";
       if (tip) tip.textContent = `Video yozilyapti: ${Math.round(f * 100)}% — ekranni yopmang.`;
     } });
     if (data.videoUrl) URL.revokeObjectURL(data.videoUrl);
-    Object.assign(data, { videoUrl: URL.createObjectURL(v.blob), ext: v.ext, videoErr: "" });
+    Object.assign(data, { videoUrl: URL.createObjectURL(v.blob), ext: v.ext, videoErr: "", voiced: v.voiced, poster: v.poster });
     data.filename = data.filename.replace(/\.\w+$/, "." + v.ext);
   } catch (e) { data.videoUrl = ""; data.videoErr = e.message || "Video yozilmadi."; }
 }
@@ -568,7 +574,7 @@ function creditCancelBlock() {
 }
 async function cancelCredits() {
   const i = state.studio.info;
-  if (!confirm(`${i.credits} kredit bekor qilinadi va ularni ishlatib bo'lmaydi. To'langan pul avtomatik qaytarilmaydi — so'rovingiz Abdulhamidga boradi, u ko'rib chiqib Telegram orqali javob beradi. Davom etasizmi?`)) return;
+  if (!confirm((window.T || String)(`${i.credits} kredit bekor qilinadi va ularni ishlatib bo'lmaydi. To'langan pul avtomatik qaytarilmaydi — so'rovingiz Abdulhamidga boradi, u ko'rib chiqib Telegram orqali javob beradi. Davom etasizmi?`))) return;
   try {
     const r = await fetch("/api/studio/cancel-credits", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
     const d = await r.json().catch(() => ({}));
@@ -592,11 +598,12 @@ function studioResult(r) {
       <button class="btn ghost" type="button" data-act="studio-copy" style="width:100%">📋 Matnni nusxalash</button>${tail}`;
   }
   if (r.kind === "video") {
-    const cap = r.data.caption + (r.data.hashtags.length ? "\n\n" + r.data.hashtags.map(h => "#" + h).join(" ") : "");
+    const cap = r.data.caption + (r.voiced ? "\n\n" + ({ ru: "🎙 Голос диктора — AI", en: "🎙 AI voice-over" }[r.data.lang] || "🎙 Diktor ovozi — AI") : "") + (r.data.hashtags.length ? "\n\n" + r.data.hashtags.map(h => "#" + h).join(" ") : "");
     if (!r.videoUrl) return `${head}<p class="err" role="alert">${esc(r.videoErr || "Video yozilmadi.")}</p>
       <button class="btn" type="button" data-act="studio-rerender" style="width:100%">🎬 Videoni qayta yozish</button><p class="small" style="text-align:center">Qayta yozish kredit yoki bepul imkoniyatni sarflamaydi.</p>${tail}`;
-    return `${head}<video class="reel" src="${r.videoUrl}" controls playsinline loop autoplay muted></video>
+    return `${head}<video class="reel" src="${r.videoUrl}" ${r.poster ? `poster="${r.poster}"` : ""} controls playsinline loop></video>
       <button class="btn" type="button" data-act="studio-dl" style="width:100%">📥 Videoni yuklab olish (${r.ext.toUpperCase()})</button>
+      ${r.voice && r.voice.error ? `<p class="small" style="text-align:center">🔇 ${esc(r.voice.error)}</p>` : r.voice && r.voice.audio && !r.voiced ? '<p class="small" style="text-align:center">🔇 Diktor ovozini qo\'shib bo\'lmadi. «Videoni qayta yozish» bilan yana urinib ko\'ring.</p><button class="btn ghost" type="button" data-act="studio-rerender" style="width:100%">🎬 Videoni qayta yozish</button>' : ""}
       ${r.ext === "webm" ? '<p class="small" style="text-align:center">Bu brauzer videoni WebM formatda yozdi. Instagram uchun MP4 kerak bo\'lsa, Chrome yoki Safari\'ning yangi versiyasida qayta yasang.</p>' : ""}
       <div class="field"><label>Post matni</label><div class="caption-box" id="st-cap">${esc(cap)}</div></div>
       <button class="btn ghost" type="button" data-act="studio-copy" style="width:100%">📋 Matnni nusxalash</button>${tail}`;
@@ -669,9 +676,10 @@ async function sendStudio(form) {
   st.form = Object.fromEntries(new FormData(form));
   if ((st.form.prompt || "").trim().length < 8) { st.err = "Bir-ikki gap bilan batafsilroq yozing."; return render(); }
   if (st.kind === "video" && !(window.StudioTemplate && StudioTemplate.videoSupported())) { st.err = "Bu brauzer video yozishni qo'llamaydi. Chrome yoki Safari'ning yangi versiyasida oching — imkoniyat sarflanmadi."; return render(); }
+  if (st.kind === "video") studioAudio();
   st.err = ""; st.busy = true; render(); scrollTo(0, 0); studioProgress(Date.now());
   try {
-    const r = await fetch("/api/studio/" + st.kind, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(st.form) });
+    const r = await fetch("/api/studio/" + st.kind, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(st.kind === "video" ? { ...st.form, voice: st.voice !== false } : st.form) });
     const data = await r.json().catch(() => ({}));
     if (r.status === 401) { st.busy = false; await signIn("/app.html#studiya"); return; }
     if (!r.ok) throw new Error(data.error || "Sayt chiqmadi. Qayta urinib ko'ring.");
@@ -749,7 +757,7 @@ document.addEventListener("click", async e => {
   if (t.dataset.studioKind) { const st = state.studio; if (st.kind !== t.dataset.studioKind) st.form.prompt = ""; if (t.dataset.studioKind === "post") st.media.images = st.media.images.slice(0, 1); st.kind = t.dataset.studioKind; st.err = ""; render(); return; }
   if (t.dataset.buy) { buyCredits(t.dataset.buy); return; }
   if (t.dataset.act === "credit-cancel") { cancelCredits(); return; }
-  if (t.dataset.act === "studio-rerender" && state.studio.result) { const st = state.studio; st.busy = true; render(); scrollTo(0, 0); await studioRecord(st.result); st.busy = false; render(); scrollTo(0, 0); return; }
+  if (t.dataset.act === "studio-rerender" && state.studio.result) { const st = state.studio; studioAudio(); st.busy = true; render(); scrollTo(0, 0); await studioRecord(st.result); st.busy = false; render(); scrollTo(0, 0); return; }
   if (t.dataset.act === "studio-packs") { state.studio.packs = !state.studio.packs; render(); return; }
   if (t.dataset.act === "studio-copy" && state.studio.result) { const txt = document.getElementById("st-cap").textContent; try { await navigator.clipboard.writeText(txt); t.textContent = "✓ Nusxalandi"; } catch { t.textContent = "Nusxalab bo'lmadi — matnni bosib turing"; } return; }
   if (t.dataset.act === "studio-new") { if (state.studio.result && state.studio.result.videoUrl) URL.revokeObjectURL(state.studio.result.videoUrl); state.studio.result = null; render(); scrollTo(0, 0); return; }
@@ -782,6 +790,7 @@ document.addEventListener("click", async e => {
 document.addEventListener("change", e => {
   if (e.target.dataset && e.target.dataset.up) studioUpload(e.target.dataset.up, e.target.files);
   if (e.target.dataset && e.target.dataset.sound !== undefined) state.studio.sound = e.target.checked;
+  if (e.target.dataset && e.target.dataset.voice !== undefined) state.studio.voice = e.target.checked;
 });
 document.addEventListener("input", e => {
   if (e.target.form && e.target.form.id === "studio-form" && e.target.name) { state.studio.form[e.target.name] = e.target.value; return; }
