@@ -280,6 +280,10 @@ function createStudio({ store, claude, budgetUsd, plans, services, notifyOwner =
     if (source === "plan") { const m = month(); mine.plan = { ...(mine.plan || {}), [m]: ((mine.plan || {})[m] || 0) + 1 }; }
     if (source === "credit") mine.credits = Math.max(0, (mine.credits || 0) - COST[kind]);
     save(uid, mine);
+    // Admin → AI studiya statistikasi: oy bo'yicha turlar va manbalar (bepul / obuna / kredit)
+    const st = { ...(store.get("studio-stat", {}) || {}) }, m = month(), cur = { ...(st[m] || {}) };
+    cur[kind] = (cur[kind] || 0) + 1; cur["src_" + source] = (cur["src_" + source] || 0) + 1; st[m] = cur;
+    store.set("studio-stat", st);
   }
   // To'langan kredit paketi — bir buyurtma bir marta qo'shiladi
   function addCredits(uid, n, orderId) {

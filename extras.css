@@ -166,3 +166,9 @@
 .news-body p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
 .news-more { font-weight: 700; font-size: 14px; margin-top: 2px; }
 .news-more-btn { margin-top: var(--s4); }
+
+/* Promokod */
+.promo-row { display: flex; gap: 8px; }
+.promo-row .input { flex: 1; min-width: 0; text-transform: uppercase; }
+.promo-note { margin: 4px 0 0; font-size: 14px; font-weight: 600; min-height: 0; }
+.promo-note.ok { color: #2f7a3a; } .promo-note.err { color: #9b2c1f; }

@@ -178,6 +178,8 @@ form.addEventListener("submit", async (e) => {
 
   const data = Object.fromEntries(new FormData(form));
   data.lang = document.documentElement.lang || "uz";
+  data.src = window.AHD_SRC ? window.AHD_SRC() : "";          // mijoz qayerdan keldi (src.js)
+  data.promo = String(data.promo || "").trim(); if (!data.promo) delete data.promo;
   const chosen = (window.SERVICES || []).find(x => x.id === data.serviceId);
   if (!chosen || !chosen.perSeat) delete data.seats;
   const teamBox = document.getElementById("team-field");
@@ -395,4 +397,26 @@ renderServices();
   load(true);
   selectEl.addEventListener("change", update);
   form.addEventListener("reset", () => setTimeout(() => load(false)));
+})();
+
+// Promokod: «Qo'llash» — chegirmani oldindan ko'rsatadi (server buyurtmada yana tekshiradi)
+(function () {
+  const btn = document.getElementById("promo-btn"), inp = document.getElementById("promo"), note = document.getElementById("promo-note");
+  if (!btn || !inp || !note) return;
+  const tr = s => (window.T ? window.T(s) : s), fmt = n => Number(n).toLocaleString("ru-RU").replace(/[\s,]/g, " ");
+  async function check() {
+    const code = inp.value.trim(), serviceId = (document.getElementById("serviceId") || {}).value;
+    note.className = "promo-note"; note.textContent = "";
+    if (!code) return;
+    if (!serviceId) { note.classList.add("err"); note.textContent = tr("Avval xizmatni tanlang."); return; }
+    try {
+      const r = await fetch("api/promo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code, serviceId }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || "Promokod qabul qilinmadi.");
+      note.classList.add("ok"); note.textContent = `✅ −${d.percent}% · ${fmt(d.price)} → ${fmt(d.newPrice)} so'm`;
+    } catch (e) { note.classList.add("err"); note.textContent = tr(e.message); }
+  }
+  btn.addEventListener("click", check);
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); check(); } });
+  const sel = document.getElementById("serviceId"); if (sel) sel.addEventListener("change", () => { if (inp.value.trim()) check(); });
 })();

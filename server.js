@@ -17,7 +17,8 @@ const { createTz } = require("./tz");
 const { createKp } = require("./kp");
 const { createTeams } = require("./team");
 const { createPlans } = require("./plans");
-const { createStudio } = require("./studio");
+const { createStudio, SCHEMAS: STUDIO_KINDS } = require("./studio");
+const { createMarketing } = require("./marketing");
 
 const app = express();
 app.disable("x-powered-by");   // server turini oshkor qilmaymiz
@@ -165,6 +166,7 @@ function rateLimit(req, res, next) {
 //    ADMIN_PASSWORD'ning o'zini o'chirmang: AI LEGENDS havolalari shu parol asosida imzolanadi.
 const OWNER_ID = String(TELEGRAM_CHAT_ID || "").trim();
 const ADMIN_IDS = new Set([OWNER_ID, ...String(process.env.ADMIN_TG_IDS || "").split(/[\s,]+/)].map(x => x.trim()).filter(x => /^\d{3,20}$/.test(x)));
+const marketing = createMarketing({ store, readOrders, services: SERVICES, ownerId: OWNER_ID, adminIds: () => ADMIN_IDS, studioKinds: Object.keys(STUDIO_KINDS) });   // marketing.js
 const PASSWORD_ON = !!process.env.ADMIN_PASSWORD && process.env.ADMIN_PASSWORD !== "admin123" && process.env.ADMIN_PASSWORD_LOGIN !== "0";
 const failedLogins = new Map();          // ip -> [noto'g'ri urinish vaqtlari]
 function isOwner(req) {          // egasi yoki ADMIN_TG_IDS dagi admin
@@ -173,10 +175,9 @@ function isOwner(req) {          // egasi yoki ADMIN_TG_IDS dagi admin
   return !!s && ADMIN_IDS.has(String(s.id));
 }
 function requireAdmin(req, res, next) {
-  if (isOwner(req)) {
-    if (req.method !== "GET") { const s = auth.readSession(req); console.log(`🛠 Admin amali: ${req.method} ${req.path} — ${s.id === OWNER_ID ? "egasi" : "admin " + s.id}`); }
-    return next();
-  }
+  // O'zgartiruvchi har bir admin amali harakatlar tarixiga yoziladi (Admin → Jamoa)
+  const audit = who => { if (req.method !== "GET") res.on("finish", () => { if (res.statusCode < 400) marketing.log({ who, name: who === "parol" ? "Parol bilan" : marketing.nameOf(who), action: marketing.actionName(req.method, req.path), path: `${req.method} ${req.path}` }); }); };
+  if (isOwner(req)) { audit(String(auth.readSession(req).id)); return next(); }
   const givenRaw = req.get("x-admin-password") || "";
   if (!givenRaw) return res.status(401).json({ error: "Admin panelga kiring." });
   if (!PASSWORD_ON) return res.status(401).json({ error: "Parol bilan kirish o'chirilgan. Telegram bilan kiring." });
@@ -190,6 +191,7 @@ function requireAdmin(req, res, next) {
     return res.status(401).json({ error: "Parol noto'g'ri." });
   }
   failedLogins.delete(req.ip);
+  audit("parol");
   next();
 }
 
@@ -211,7 +213,7 @@ app.use((req, res, next) => {
 // Papkasiz tuzilishda server fayllari va buyurtmalar brauzerga ko'rinmasin
 if (FLAT) {
   // Server kodi, sozlamalar va ichki papkalar internetdan yashiriladi — QAYSI papkada bo'lishidan qat'i nazar
-  const HIDDEN = /^\/(data|node_modules|fonts|tests|\.github|\.git|github-toliq|testlar|xavfsizlik|play-store|kontent|tekshir-bot|tekshir-android|docs)(\/|$)|(^|\/)(server|bot|agent|call|image|chat|store|auth|payments|legends|legends-darslar|seo|ai-usage|tz|kp|kanal-tarix|studio)\.js$|(^|\/)(package(-lock)?\.json|render\.yaml|README\.(md|txt)|\.env.*|\.gitignore)$/i;
+  const HIDDEN = /^\/(data|node_modules|fonts|tests|\.github|\.git|github-toliq|testlar|xavfsizlik|play-store|kontent|tekshir-bot|tekshir-android|docs)(\/|$)|(^|\/)(server|bot|agent|call|image|chat|store|auth|payments|legends|legends-darslar|seo|ai-usage|tz|kp|kanal-tarix|studio|marketing)\.js$|(^|\/)(package(-lock)?\.json|render\.yaml|README\.(md|txt)|\.env.*|\.gitignore)$/i;
   app.use((req, res, next) => (HIDDEN.test(req.path) ? res.status(404).send("Topilmadi") : next()));
 }
 // Eski portfolio manzillari → yangi portfolio.html
@@ -263,7 +265,11 @@ app.get("/favicon.ico", (req, res) => res.set("Cache-Control", "public, max-age=
 app.get("/healthz", (req, res) => res.send("ok"));
 
 // Admin panel qaysi kirish usullari yoqilganini so'raydi
-app.get("/api/admin/me", (req, res) => res.json({ owner: isOwner(req), telegram: !!ADMIN_IDS.size && !!auth, password: PASSWORD_ON }));
+app.get("/api/admin/me", (req, res) => {
+  const ok = isOwner(req), id = ok ? String(auth.readSession(req).id) : "";
+  res.json({ owner: ok, telegram: !!ADMIN_IDS.size && !!auth, password: PASSWORD_ON, ...(ok ? { name: marketing.nameOf(id), role: id === OWNER_ID ? "Egasi" : "Admin" } : {}) });
+});
+marketing.install(app, requireAdmin);   // yangiliklar, promokodlar, manbalar, kalendar, studiya, jamoa
 
 // Google Play ilovasi (TWA) sayt egasi bir ekanini tekshiradi.
 // Render → Environment: ANDROID_PACKAGE (masalan uz.ahdgital.app) va ANDROID_SHA256 (PWABuilder bergan barmoq izi)
@@ -344,6 +350,14 @@ app.post("/api/orders", rateLimit, async (req, res) => {
     guestOrders.set(req.ip, [...recent, now]);
   }
 
+  // Promokod (marketing.js): faqat oddiy narxli buyurtmaga — obuna/jamoa hisobidan buyurtmaga emas
+  let price = seats ? service.price * seats : planPick ? 0 : teamPick ? teamPick.price : service.price, promo;
+  const promoCode = String(req.body.promo || "").trim();
+  if (promoCode && price > 0 && !planPick && !teamPick) {
+    const r = marketing.applyPromo(promoCode, service.id, price);
+    if (r.error) return res.status(400).json({ error: r.error, promo: true });
+    price = r.price; promo = r.promo;
+  }
   const order = {
     id: crypto.randomUUID(),
     code: crypto.randomBytes(4).toString("hex"),   // qisqa kod: bot havolasi uchun
@@ -351,7 +365,9 @@ app.post("/api/orders", rateLimit, async (req, res) => {
     contact,
     serviceId,
     serviceName: seats ? `${service.name} · ${seats} kishi` : planPick ? `${service.name} · ${SERVICES.find(x => x.id === planPick.sub.serviceId).name}` : teamPick ? `${service.name} · Jamoa` : service.name,
-    price: seats ? service.price * seats : planPick ? 0 : teamPick ? teamPick.price : service.price,
+    price,
+    promo,
+    src: marketing.normSrc(req.body.src) || undefined,   // mijoz qayerdan keldi (src.js)
     seats,
     teamId: teamPick ? teamPick.team.id : undefined,
     planId: planPick ? planPick.sub.id : undefined,

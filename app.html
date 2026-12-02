@@ -217,6 +217,7 @@
     .install { border: 2px dashed var(--accent); background: transparent; }
   </style>
   <script src="/news.js?v=5"></script>
+  <script src="/src.js?v=1"></script>
   <script src="/studio-template.js?v=7"></script>
   <script src="/vendor/mp4-muxer.js?v=1" defer></script>
   <script src="/studio-video.js?v=3" defer></script>
@@ -339,6 +340,7 @@ const screens = {
         <div class="field"><label for="o-name">Ismingiz</label><input id="o-name" name="name" autocomplete="name" value="${esc(u.name || "")}" required></div>
         <div class="field"><label for="o-contact">Telefon yoki Telegram</label><input id="o-contact" name="contact" inputmode="tel" placeholder="+998 90 123 45 67 yoki @username" value="${esc(contact)}" required><span class="small">Shu raqam yoki username orqali bog'lanaman.</span></div>
         <div class="field"><label for="o-service">Xizmat</label><select id="o-service" name="serviceId">${state.services.map(x => `<option value="${x.id}" ${s && x.id === s.id ? "selected" : ""}>${esc(x.name)} — ${fmt(x.price)} so'm / ${esc(x.period)}</option>`).join("")}</select></div>
+        <div class="field"><label for="o-promo">Promokod <span style="font-weight:400;color:var(--muted)">(ixtiyoriy)</span></label><input id="o-promo" name="promo" maxlength="24" placeholder="Masalan: YANGIYIL20" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase"></div>
         <div class="field"><label for="o-msg">Izoh <span style="font-weight:400;color:var(--muted)">(ixtiyoriy)</span></label><textarea id="o-msg" name="message" rows="4" maxlength="1000" placeholder="Nima kerakligini qisqacha yozing">${esc(state.calcNote)}</textarea></div>
         <p class="err" id="o-err" role="alert" hidden></p>
         <button class="btn" type="submit" id="o-send">Buyurtmani yuborish</button>
@@ -828,6 +830,8 @@ async function sendOrder(form) {
   const err = document.getElementById("o-err"), btn = document.getElementById("o-send");
   const body = Object.fromEntries(new FormData(form));
   body.lang = document.documentElement.lang || "uz";
+  body.src = window.AHD_SRC ? window.AHD_SRC() : "ilova";        // mijoz qayerdan keldi (src.js)
+  body.promo = String(body.promo || "").trim(); if (!body.promo) delete body.promo;
   err.hidden = true;
   if ((body.name || "").trim().length < 2) { err.textContent = "Ismingizni kiriting."; err.hidden = false; return; }
   if ((body.contact || "").trim().length < 5) { err.textContent = "Telefon raqam yoki Telegram username kiriting."; err.hidden = false; return; }
