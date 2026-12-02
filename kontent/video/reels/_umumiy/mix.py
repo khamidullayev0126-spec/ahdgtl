@@ -1,18 +1,28 @@
 # Reels 25–27 uchun umumiy: ovozni gaplarga bo'lib yig'ish (ElevenLabs so'z vaqtlaridan) → ref/ovoz.wav, plan/beats.json
 # Ishlatish: cd <reel papkasi> && python3 ../_umumiy/mix.py   (plan/segs.json kerak)
+# Titrash bo'lmasin: (1) tezlik (atempo) butun faylga bir marta qo'llanadi; (2) kesish — ikki so'z orasidagi
+# jimlikning o'rtasidan, bo'laklar ustma-ust tushmaydi (so'z boshi ikki marta eshitilmaydi); (3) gap ichida
+# (gap < 0.25 s) qo'shimcha pauza qo'yilmaydi — ovoz asl holicha uzluksiz; pauza faqat yangi qism boshida.
 import json, subprocess, wave, numpy as np
 SR, TEMPO, SRC = 48000, 1.06, "ref/ovoz-asl.mp3"
-cfg = json.load(open("plan/segs.json"))
-def load(a, b):
-    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", str(max(0, a - .04)), "-to", str(b + .1), "-i", SRC, "-af", f"atempo={TEMPO}",
-                          "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
-    x = np.frombuffer(raw, dtype=np.float32).copy(); f = int(.012 * SR); x[:f] *= np.linspace(0, 1, f); x[-f:] *= np.linspace(1, 0, f)
-    return x
+cfg = json.load(open("plan/segs.json")); SEGS = cfg["segs"]
+raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", SRC, "-af", f"atempo={TEMPO}", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+full = np.frombuffer(raw, dtype=np.float32).copy(); DUR = len(full) / SR
+cuts = []
+for i, (name, a, b, txt, gap) in enumerate(SEGS):
+    s = 0.0 if i == 0 else (SEGS[i - 1][2] + a) / 2           # oldingi so'z oxiri va shu so'z boshi o'rtasi
+    e = (b + SEGS[i + 1][1]) / 2 if i + 1 < len(SEGS) else min(b + .35, DUR * TEMPO)
+    cuts.append((s / TEMPO, e / TEMPO))
 t, parts, seg, subs, talk = 0.3, [], {}, [], []
-for name, a, b, txt, gap in cfg["segs"]:
-    t += gap; x = load(a, b); parts.append((t, x)); e = t + len(x) / SR
-    seg[name] = {"t": round(t, 3), "e": round(e, 3)}
-    subs.append({"t": round(t, 2), "e": round(e + .1, 2), "text": txt}); talk.append([round(t, 2), round(e, 2)]); t = e
+for (name, a, b, txt, gap), (cs, ce) in zip(SEGS, cuts):
+    if gap >= .25: t += gap - .1                                  # yangi qism: biroz ko'proq pauza (asl jimlik ham bor)
+    x = full[int(cs * SR):int(ce * SR)].copy()
+    f = int(.006 * SR); x[:f] *= np.linspace(0, 1, f); x[-f:] *= np.linspace(1, 0, f)   # jimlikda — eshitilmaydi
+    parts.append((t, x))
+    st, en = t + (a / TEMPO - cs), t + (b / TEMPO - cs)          # so'zlarning aniq vaqti (subtitr va animatsiya uchun)
+    seg[name] = {"t": round(st, 3), "e": round(en, 3)}
+    subs.append({"t": round(st, 2), "e": round(en + .12, 2), "text": txt}); talk.append([round(st, 2), round(en, 2)])
+    t += len(x) / SR
 END = round(t + cfg.get("tail", 2.2), 2)
 out = np.zeros(int(END * SR))
 for t0, x in parts: i = int(t0 * SR); out[i:i + len(x)] += x
