@@ -329,3 +329,25 @@ h1, h2 { margin: 0; }
   #ai-body td[data-l]::before { content: attr(data-l) " "; color: var(--muted); font-size: 12px; }
   #ai-body td:nth-child(2) { text-align: right; }
 }
+
+/* ---------- Marketing va jamoa bo'limlari (admin-marketing.js) ---------- */
+.mk-form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: end; }
+.mk-form .mk-wide { grid-column: 1 / -1; }
+.mk-form textarea.input { resize: vertical; }
+.mk-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.mk-checks { display: flex; flex-wrap: wrap; gap: 8px; }
+.mk-checks label, .mk-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; background: var(--panel-2); border-radius: 99px; padding: 6px 12px; cursor: pointer; }
+.mk-btns { display: flex; gap: 8px; grid-column: 1 / -1; }
+.mk-row { display: grid; grid-template-columns: 180px 200px 1fr auto; gap: 8px; }
+.mk-team { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.mk-member { display: flex; gap: 12px; align-items: center; padding: 14px; border: 1px solid var(--line); border-radius: 14px; }
+.mk-member small { display: block; color: var(--muted); font-size: 12.5px; }
+.pill { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.pill.reja { background: var(--info-soft); color: var(--info); } .pill.yasalmoqda { background: var(--warn-soft); color: var(--warn); }
+.pill.tayyor { background: var(--violet-soft); color: var(--violet); } .pill.joylandi { background: var(--ok-soft); color: var(--ok); }
+.pill.on { background: var(--ok-soft); color: var(--ok); } .pill.off { background: var(--panel-2); color: var(--muted); }
+.mk-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+td.mk-title { max-width: 380px; } td.mk-title small { display: block; color: var(--muted); }
+tr.mk-past td { opacity: .6; }
+@media (max-width: 900px) { .mk-form { grid-template-columns: 1fr 1fr; } .mk-3 { grid-template-columns: 1fr; } .mk-row { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .mk-form, .mk-row { grid-template-columns: 1fr; } }

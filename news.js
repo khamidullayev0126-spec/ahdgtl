@@ -78,6 +78,16 @@ window.I18N_EXTRA = Object.assign(window.I18N_EXTRA || {}, {
   "Bitta sahifali biznes saytni AI bilan qanday tez yasash — qadam-baqadam.": ["Как быстро сделать одностраничный сайт для бизнеса с AI — шаг за шагом.", "How to quickly build a one-page business site with AI — step by step."]
 });
 
+// Admin paneldan qo'shilgan yangiliklar (/api/news, marketing.js) — statik ro'yxat ustiga, sana bo'yicha
+window.NEWS_READY = (typeof fetch === "function" && typeof location !== "undefined" && location.protocol !== "file:"
+  ? fetch("/api/news").then(r => (r.ok ? r.json() : [])).catch(() => []) : Promise.resolve([])).then(list => {
+  if (!Array.isArray(list) || !list.length) return 0;
+  const lang = window.I18N_LANG || (document.documentElement.lang || "uz").slice(0, 2), pick = v => (v && (v[lang] || v.uz)) || "";
+  const dyn = list.map(n => ({ date: n.date, icon: n.icon, title: pick(n.title), text: pick(n.text), link: n.link || "", linkText: pick(n.linkText) || "Batafsil" }));
+  window.NEWS = [...dyn, ...(window.NEWS || [])].sort((a, b) => b.date.localeCompare(a.date));
+  return dyn.length;
+});
+
 // Bosh sahifa: <div id="news-list"> bo'lsa — dastlab 3 ta, «Yana ko'rsatish» bilan hammasi
 (function () {
   const box = typeof document !== "undefined" && document.getElementById("news-list");
@@ -97,11 +107,13 @@ window.I18N_EXTRA = Object.assign(window.I18N_EXTRA || {}, {
     }
     return a;
   };
-  const list = window.NEWS || [];
-  list.forEach((n, i) => { const c = card(n); if (i >= 3) c.hidden = true; box.appendChild(c); });
   const more = document.getElementById("news-more");
-  if (more) {
-    more.hidden = list.length <= 3;
-    more.addEventListener("click", () => { box.querySelectorAll(".news-card[hidden]").forEach(c => (c.hidden = false)); more.hidden = true; });
+  function draw() {
+    const list = window.NEWS || [];
+    box.replaceChildren(...list.map((n, i) => { const c = card(n); if (i >= 3) c.hidden = true; return c; }));
+    if (more) more.hidden = list.length <= 3;
   }
+  if (more) more.addEventListener("click", () => { box.querySelectorAll(".news-card[hidden]").forEach(c => (c.hidden = false)); more.hidden = true; });
+  draw();
+  window.NEWS_READY.then(added => { if (added) draw(); });
 })();

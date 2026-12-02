@@ -339,7 +339,10 @@ ${studioInfo(services)}`;
       : "🤖 Mijoz saytdagi tugma orqali botni ochsa, 1 daqiqadan keyin bot undan tasdiq so'raydi.";
     await send(ownerChatId,
       `🆕 Yangi buyurtma #${order.code}\n\n` +
-      `👤 ${order.name}\n📞 ${order.contact}\n📦 ${order.serviceName} — ${fmt(order.price)} so'm\n💬 ${order.message || "—"}\n\n${note}`);
+      `👤 ${order.name}\n📞 ${order.contact}\n📦 ${order.serviceName} — ${fmt(order.price)} so'm` +
+      (order.promo ? `\n🎟 Promokod: ${order.promo.code} (−${order.promo.percent}%, asl narx ${fmt(order.promo.full)} so'm)` : "") +
+      (order.src ? `\n📍 Manba: ${order.src}` : "") +
+      `\n💬 ${order.message || "—"}\n\n${note}`);
     // Yangi buyurtmada telefon qo'ng'irog'i (Render'da CALL_ON_NEW_ORDER=1 bo'lsa)
     if (caller && process.env.CALL_ON_NEW_ORDER === "1") {
       const c = await caller.call(`Yangi buyurtma! ${order.name}, ${order.serviceName}, ${fmt(order.price)} so'm. Telegramni tekshiring.`);

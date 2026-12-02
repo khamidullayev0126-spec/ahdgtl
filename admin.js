@@ -10,8 +10,15 @@ const VIEWS = {
   payments: ["To'lovlar", "Onlayn va qo'lda olingan pullar"],
   clients: ["Mijozlar", "Buyurtma bergan odamlar"],
   ai: ["AI xarajatlari", "Claude API'ga qancha pul ketyapti"],
-  legends: ["AI LEGENDS", "Kurs o'quvchilari va ularning havolalari"]
+  legends: ["AI LEGENDS", "Kurs o'quvchilari va ularning havolalari"],
+  studio: ["AI studiya", "Yaratishlar, kreditlar va xarajat"],
+  sources: ["Manbalar", "Mijozlar qayerdan kelyapti"],
+  promos: ["Promokodlar", "Aksiya va chegirma kodlari"],
+  news: ["Yangiliklar", "Saytdagi «Yangiliklar» bo'limi"],
+  calendar: ["Kontent kalendari", "Reels va postlar rejasi"],
+  team: ["Jamoa va tarix", "Adminlar va kim nima qilgani"]
 };
+window.EXTRA_RENDER = window.EXTRA_RENDER || {};   // admin-marketing.js shu yerga o'z bo'limlarini qo'shadi
 const SERVICES_LIST = window.SERVICES || [];
 const OYLAR = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
 
@@ -114,6 +121,7 @@ function render() {
   if (v === "payments") renderPayments();
   if (v === "clients") renderClients();
   if (v === "ai") loadAi();
+  if (window.EXTRA_RENDER[v]) window.EXTRA_RENDER[v]();
 }
 
 function kpi({ label, value, unit, sub, icon, tone }) {
@@ -501,6 +509,7 @@ if (matchMedia("(display-mode: standalone)").matches || navigator.standalone || 
   let me = { owner: false, telegram: false, password: true };
   try { me = await (await fetch("/api/admin/me")).json(); } catch {}
   owner = !!me.owner;
+  if (me.name) { $("me-name").textContent = me.name; $("me-role").textContent = me.role || "Admin"; $("me-av").textContent = initials(me.name); }
   $("tg-admin").hidden = !me.telegram;
   $("pw-field").hidden = !me.password;
   $("pw-btn").hidden = !me.password;

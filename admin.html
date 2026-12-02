@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="admin.css?v=2">
   <script>try{var t=localStorage.getItem("admin-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
@@ -46,6 +46,14 @@
       <a href="#payments" data-view="payments"><svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2m0 14H4v-6h16zm0-10H4V6h16z"/></svg>To'lovlar</a>
       <a href="#clients" data-view="clients"><svg viewBox="0 0 24 24"><path d="M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6m0 2c-2.3 0-7 1.2-7 3.5V19h14v-2.5C15 14.2 10.3 13 8 13m8 0-.9.1c1.2.8 1.9 2 1.9 3.4V19h6v-2.5c0-2.3-4.7-3.5-7-3.5"/></svg>Mijozlar</a>
       <a href="#ai" data-view="ai"><svg viewBox="0 0 24 24"><path d="M3 3v18h18v-2H5V3zm4 12h2v3H7zm4-5h2v8h-2zm4-3h2v11h-2zm4 6h2v5h-2z"/></svg>AI xarajatlari</a>
+      <a href="#studio" data-view="studio"><svg viewBox="0 0 24 24"><path d="m12 2 2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>AI studiya</a>
+      <p class="side-label">Marketing</p>
+      <a href="#sources" data-view="sources"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m1 17.9V18h-2v1.9A8 8 0 0 1 4.1 13H6v-2H4.1A8 8 0 0 1 11 4.1V6h2V4.1a8 8 0 0 1 6.9 6.9H18v2h1.9a8 8 0 0 1-6.9 6.9M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6"/></svg>Manbalar</a>
+      <a href="#promos" data-view="promos"><svg viewBox="0 0 24 24"><path d="M21.4 11.6 12.4 2.6A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7c0 .6.2 1.1.6 1.4l9 9a2 2 0 0 0 2.8 0l7-7a2 2 0 0 0 0-2.8M5.5 7a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3"/></svg>Promokodlar</a>
+      <a href="#news" data-view="news"><svg viewBox="0 0 24 24"><path d="M20 3H4a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h16a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2M9 17H5v-6h4zm10 0h-8v-2h8zm0-4h-8v-2h8zm0-4H5V7h14z"/></svg>Yangiliklar</a>
+      <a href="#calendar" data-view="calendar"><svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2m0 16H5V10h14zM7 12h5v5H7z"/></svg>Kontent kalendari</a>
+      <p class="side-label">Jamoa</p>
+      <a href="#team" data-view="team"><svg viewBox="0 0 24 24"><path d="M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6m0 2c-2.3 0-7 1.2-7 3.5V19h14v-2.5C15 14.2 10.3 13 8 13m8 0-.9.1c1.2.8 1.9 2 1.9 3.4V19h6v-2.5c0-2.3-4.7-3.5-7-3.5"/></svg>Jamoa va tarix</a>
       <p class="side-label">Kurs</p>
       <a href="#legends" data-view="legends"><svg viewBox="0 0 24 24"><path d="M12 3 1 9l11 6 9-4.9V17h2V9zM5 13.2v4L12 21l7-3.8v-4L12 17z"/></svg>AI LEGENDS</a>
     </nav>
@@ -67,7 +75,7 @@
       <div class="top-actions">
         <button class="icon-btn" id="refresh-btn" aria-label="Yangilash" title="Yangilash"><svg viewBox="0 0 24 24"><path d="M17.6 6.4A8 8 0 1 0 19.7 14h-2.1a6 6 0 1 1-1.4-6.2L13 11h7V4z"/></svg></button>
         <button class="icon-btn" id="theme-btn" aria-label="Rejim" title="Kunduzgi / tungi rejim"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.5 0-1-.1-1.4A5.5 5.5 0 0 1 12.4 3.1z"/></svg></button>
-        <div class="me"><span class="avatar">AH</span><span class="me-name">Abdulhamid<small>Egasi</small></span></div>
+        <div class="me"><span class="avatar" id="me-av">AH</span><span class="me-name"><span id="me-name">Abdulhamid</span><small id="me-role">Egasi</small></span></div>
         <button class="icon-btn" id="logout-btn" aria-label="Chiqish" title="Chiqish"><svg viewBox="0 0 24 24"><path d="M10 17v-3H3v-4h7V7l5 5zm0-15h9a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2h-9v-2h9V4h-9z"/></svg></button>
       </div>
     </header>
@@ -169,6 +177,80 @@
         </article>
       </section>
 
+
+      <!-- ===== AI studiya ===== -->
+      <section class="view" id="view-studio" hidden><div class="kpis" id="st-kpis"></div>
+        <div class="grid-2 grid-2b">
+          <article class="card"><header class="card-h"><div><h2>Oylar bo'yicha yaratishlar</h2><p class="muted">Tur va hisob (bepul / obuna / kredit)</p></div></header><div class="table-wrap" id="st-months"></div></article>
+          <article class="card"><header class="card-h"><div><h2>Bepul imkoniyatlar</h2><p class="muted">Har turdan 3 tadan — jami ishlatilgani</p></div></header><div class="bars" id="st-free"></div></article>
+        </div>
+        <article class="card"><header class="card-h"><div><h2>Kredit bekor qilish so'rovlari</h2><p class="muted">Pul qaytarish — sizning qaroringiz</p></div></header><div class="table-wrap" id="st-cancels"></div></article>
+      </section>
+
+      <!-- ===== Manbalar ===== -->
+      <section class="view" id="view-sources" hidden><div class="kpis" id="src-kpis"></div>
+        <article class="card"><header class="card-h"><div><h2>Mijoz qayerdan keldi</h2><p class="muted">Tashrif — saytga birinchi kirish (sessiyada bir marta); buyurtma — o'sha manbadan kelganlar</p></div>
+          <div class="seg" role="group" aria-label="Davr" id="src-range"><button type="button" data-d="7">7 kun</button><button type="button" data-d="30" class="on">30 kun</button><button type="button" data-d="90">90 kun</button></div></header>
+          <div class="table-wrap" id="src-table"></div></article>
+        <article class="card"><header class="card-h"><div><h2>Kuzatiladigan havola yasash</h2><p class="muted">Instagram bio, Telegram post yoki YouTube tavsifiga shu havolani qo'ying — kim qayerdan kelgani aniq ko'rinadi</p></div></header>
+          <div class="mk-row"><select class="input" id="src-pick"></select><select class="input" id="src-page"><option value="/">Bosh sahifa</option><option value="/app.html">Ilova</option><option value="/app.html#studiya">AI studiya</option><option value="/portfolio.html">Portfolio</option><option value="/#buyurtma">Buyurtma formasi</option></select>
+            <input class="input" id="src-link" readonly><button class="btn btn-ghost" type="button" id="src-copy">Nusxalash</button></div></article>
+      </section>
+
+      <!-- ===== Promokodlar ===== -->
+      <section class="view" id="view-promos" hidden>
+        <article class="card"><header class="card-h"><div><h2>Yangi promokod</h2><p class="muted">Mijoz buyurtma formasida kiritadi — narx avtomatik kamayadi. Obuna/jamoa hisobidan buyurtmaga qo'llanmaydi.</p></div></header>
+          <form id="pr-form" class="mk-form" novalidate>
+            <div class="field"><label for="pr-code">Kod</label><input class="input" id="pr-code" maxlength="24" placeholder="YANGIYIL20" required style="text-transform:uppercase"></div>
+            <div class="field"><label for="pr-pct">Chegirma, %</label><input class="input" id="pr-pct" type="number" min="1" max="90" value="10"></div>
+            <div class="field"><label for="pr-max">Necha marta</label><input class="input" id="pr-max" type="number" min="0" value="0"><small class="muted">0 — cheklanmagan</small></div>
+            <div class="field"><label for="pr-exp">Tugash sanasi</label><input class="input" id="pr-exp" type="date"><small class="muted">bo'sh — muddatsiz</small></div>
+            <div class="field mk-wide"><label>Qaysi xizmatlarga <small class="muted">(hech biri belgilanmasa — hammasiga)</small></label><div class="mk-checks" id="pr-svcs"></div></div>
+            <div class="field mk-wide"><label for="pr-note">Izoh (masalan, qaysi aksiya)</label><input class="input" id="pr-note" maxlength="200" placeholder="Yangi yil aksiyasi · Instagram"></div>
+            <button class="btn btn-primary" type="submit">+ Promokod yaratish</button>
+          </form></article>
+        <article class="card"><header class="card-h"><div><h2>Promokodlar</h2></div></header><div class="table-wrap" id="pr-table"></div></article>
+      </section>
+
+      <!-- ===== Yangiliklar ===== -->
+      <section class="view" id="view-news" hidden>
+        <article class="card"><header class="card-h"><div><h2 id="nw-title">Yangilik qo'shish</h2><p class="muted">Saytdagi «Yangiliklar» bo'limida va ilovada darhol chiqadi. Rus va ingliz matni bo'sh bo'lsa — o'zbekchasi ko'rsatiladi.</p></div></header>
+          <form id="nw-form" class="mk-form" novalidate>
+            <div class="field"><label for="nw-date">Sana</label><input class="input" id="nw-date" type="date"></div>
+            <div class="field"><label for="nw-icon">Emoji</label><input class="input" id="nw-icon" maxlength="4" value="📰"></div>
+            <div class="field mk-wide"><label>Sarlavha</label><div class="mk-3"><input class="input" id="nw-t-uz" maxlength="300" placeholder="O'zbekcha *"><input class="input" id="nw-t-ru" maxlength="300" placeholder="Ruscha"><input class="input" id="nw-t-en" maxlength="300" placeholder="Inglizcha"></div></div>
+            <div class="field mk-wide"><label>Matn</label><div class="mk-3"><textarea class="input" id="nw-x-uz" rows="3" maxlength="300" placeholder="O'zbekcha *"></textarea><textarea class="input" id="nw-x-ru" rows="3" maxlength="300" placeholder="Ruscha"></textarea><textarea class="input" id="nw-x-en" rows="3" maxlength="300" placeholder="Inglizcha"></textarea></div></div>
+            <div class="field"><label for="nw-link">Havola (ixtiyoriy)</label><input class="input" id="nw-link" maxlength="300" placeholder="/app.html#studiya yoki https://…"></div>
+            <div class="field mk-wide"><label>Havola matni</label><div class="mk-3"><input class="input" id="nw-l-uz" maxlength="60" placeholder="Batafsil"><input class="input" id="nw-l-ru" maxlength="60" placeholder="Подробнее"><input class="input" id="nw-l-en" maxlength="60" placeholder="Details"></div></div>
+            <label class="mk-check"><input type="checkbox" id="nw-hidden"> Yashirin (saytda ko'rinmaydi)</label>
+            <div class="mk-btns"><button class="btn btn-primary" type="submit" id="nw-save">+ Yangilik qo'shish</button><button class="btn btn-ghost" type="button" id="nw-cancel" hidden>Bekor qilish</button></div>
+          </form></article>
+        <article class="card"><header class="card-h"><div><h2>Paneldan qo'shilgan yangiliklar</h2><p class="muted">Eski yangiliklar news.js faylida — ular shu ro'yxatda yo'q</p></div></header><div class="table-wrap" id="nw-table"></div></article>
+      </section>
+
+      <!-- ===== Kontent kalendari ===== -->
+      <section class="view" id="view-calendar" hidden>
+        <div class="kpis" id="cal-kpis"></div>
+        <article class="card"><header class="card-h"><div><h2 id="cal-ftitle">Reja qo'shish</h2></div></header>
+          <form id="cal-form" class="mk-form" novalidate>
+            <div class="field"><label for="cal-date">Sana</label><input class="input" id="cal-date" type="date"></div>
+            <div class="field"><label for="cal-type">Tur</label><select class="input" id="cal-type"></select></div>
+            <div class="field"><label for="cal-plat">Platforma</label><select class="input" id="cal-plat"></select></div>
+            <div class="field"><label for="cal-status">Holat</label><select class="input" id="cal-status"></select></div>
+            <div class="field mk-wide"><label for="cal-title">Nima haqida</label><input class="input" id="cal-title" maxlength="160" placeholder="Reels: «…»"></div>
+            <div class="field"><label for="cal-link">Havola (joylangach)</label><input class="input" id="cal-link" maxlength="300" placeholder="https://instagram.com/…"></div>
+            <div class="field"><label for="cal-note">Izoh</label><input class="input" id="cal-note" maxlength="500" placeholder="Kim qiladi, nima kerak…"></div>
+            <div class="mk-btns"><button class="btn btn-primary" type="submit" id="cal-save">+ Qo'shish</button><button class="btn btn-ghost" type="button" id="cal-cancel" hidden>Bekor qilish</button></div>
+          </form></article>
+        <article class="card"><div class="toolbar"><div class="chips" id="cal-chips"></div></div><div class="table-wrap" id="cal-table"></div></article>
+      </section>
+
+      <!-- ===== Jamoa va tarix ===== -->
+      <section class="view" id="view-team" hidden>
+        <article class="card"><header class="card-h"><div><h2>Adminlar</h2><p class="muted">Yangi admin qo'shish: Render → Environment → ADMIN_TG_IDS ga Telegram ID (vergul bilan). O'chirish — ID'ni olib tashlash.</p></div></header><div class="mk-team" id="tm-admins"></div></article>
+        <article class="card"><header class="card-h"><div><h2>Harakatlar tarixi</h2><p class="muted">Oxirgi 200 ta o'zgarish: kim, qachon, nima qildi</p></div></header><div class="table-wrap" id="tm-log"></div></article>
+      </section>
+
       <!-- ===== AI LEGENDS ===== -->
       <section class="view" id="view-legends" hidden>
         <div class="card">
@@ -207,5 +289,6 @@
 <script src="services.js"></script>
 <script src="admin.js"></script>
 <script src="admin-legends.js"></script>
+<script src="admin-marketing.js"></script>
 </body>
 </html>
