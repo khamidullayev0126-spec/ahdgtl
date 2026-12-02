@@ -19,3 +19,6 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#f5ead8;font-fam
 .end .a{margin-top:26px;font:600 32px Figtree;color:#645c50}
 #sub{position:absolute;left:80px;right:80px;top:1580px;text-align:center}
 #sub span{display:inline-block;font:800 50px/1.25 Figtree;font-weight:800;color:#f5ead8;background:#201e1d;padding:14px 30px;border-radius:26px;box-shadow:0 10px 30px rgba(32,30,29,.3)}
+
+/* Silliq harakat: qatlamlar GPU'da, piksel ichida siljiydi (yaxlitlash «titrashi» bo'lmasin) */
+.p,#bg,#sub,.chip{will-change:transform;backface-visibility:hidden}
