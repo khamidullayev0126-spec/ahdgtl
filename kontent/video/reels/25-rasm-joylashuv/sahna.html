@@ -1,0 +1,120 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Reels 25 — «Bu rasm uyingiz manzilini aytib beradi». Rasm va xarita — chizilgan namuna, haqiqiy manzil yo'q;
+     koordinatalar ataylab yopilgan (•••). Telefon/Telegram ekranlari — soddalashtirilgan kartochkalar. -->
+<link rel="stylesheet" href="/f/kontent/video/reels/_umumiy/baza.css">
+<style>
+/* 1 · Hook: rasm → xarita */
+#hook{width:960px;text-align:center}
+#photo{width:720px;margin:0 auto;padding:26px 26px 30px;transform-origin:50% 60%}
+#photo .img{height:520px;border-radius:24px;border:5px solid #201e1d;position:relative;overflow:hidden;
+  background:linear-gradient(#f3d9b8 0 62%,#c99a6b 62% 100%)}
+#photo .win{position:absolute;left:60px;top:50px;width:200px;height:170px;border:8px solid #fffaf2;background:linear-gradient(#a9d3f5,#e5f2fb);border-radius:10px}
+#photo .obj{position:absolute;font-size:120px;line-height:1}
+#photo .nm{margin-top:20px;font:800 40px Figtree;color:#645c50;text-align:left}
+#send{position:absolute;right:30px;top:-40px;z-index:3;font:800 44px Figtree;background:#56633f;color:#fff;padding:14px 28px;border-radius:999px;opacity:0}
+#map{position:absolute;left:50%;top:50%;width:820px;height:640px;margin:-330px 0 0 -410px;padding:0;overflow:hidden;opacity:0}
+.mapbg{position:absolute;inset:0;background:#e9efe0;
+  background-image:linear-gradient(90deg,transparent 0 38%,#fffaf2 38% 43%,transparent 43%),linear-gradient(transparent 0 55%,#fffaf2 55% 61%,transparent 61%),
+  linear-gradient(35deg,transparent 0 46%,#fffaf2 46% 49%,transparent 49%),radial-gradient(circle at 80% 20%,#cfe3bd 0 90px,transparent 91px),radial-gradient(circle at 15% 80%,#bcd7ef 0 110px,transparent 111px)}
+.pin{position:absolute;left:50%;top:50%;font-size:150px;line-height:1;transform:translate(-50%,-100%)}
+.pinlbl{position:absolute;left:50%;top:58%;transform:translateX(-50%);font:800 46px Figtree;background:#201e1d;color:#fff;padding:12px 28px;border-radius:999px;white-space:nowrap}
+.blur{filter:blur(9px)}
+#hook h1{margin-top:60px}
+/* 2 · Rasm ma'lumoti */
+#info{width:940px;padding:44px 48px}
+#info .hd{display:flex;align-items:center;gap:24px;font:800 46px Figtree}
+#info .th{width:130px;height:130px;border-radius:20px;border:5px solid #201e1d;background:linear-gradient(#f3d9b8 0 62%,#c99a6b 62%);display:grid;place-items:center;font-size:70px}
+#info .row{margin-top:26px;font:800 48px Figtree;padding:22px 26px;border-radius:22px;background:#f5ead8;opacity:0;display:flex;gap:18px;align-items:center}
+#info .row.loc{background:#fde3e1;color:#b3261e;border:5px solid #e5484d}
+#info .row code{font:400 44px Mono}
+#exif{margin-top:34px;text-align:center;opacity:0}
+/* 3 · Telegram: fayl vs rasm */
+#tg{width:980px;text-align:center}
+#tg .top{font:800 46px Figtree;margin-bottom:34px;color:#4a3f38}
+#tg .row{display:flex;gap:36px;justify-content:center}
+#tg .c{width:460px;padding:40px 26px;opacity:0}
+#tg .c .i{font-size:110px;line-height:1}
+#tg .c b{display:block;font:400 64px/1.1 Capra;margin-top:14px}
+#tg .c .r{margin-top:26px;font:800 42px/1.2 Figtree;padding:16px 18px;border-radius:22px;opacity:0}
+#tg .c.f{box-shadow:14px 16px 0 #e5484d}
+#tg .c.f .r{background:#fde3e1;color:#b3261e}
+#tg .c.g{box-shadow:14px 16px 0 #56633f}
+#tg .c.g .r{background:#e3ecd6;color:#3f4a2c}
+/* 4 · Sozlama */
+#set{width:940px;padding:46px 48px}
+#set .path{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font:800 38px Figtree;color:#645c50}
+#set .path span{background:#f5ead8;border-radius:16px;padding:10px 18px;opacity:0}
+#set .path i{font-style:normal;opacity:0}
+#set .tg{margin-top:40px;display:flex;align-items:center;justify-content:space-between;font:800 54px Figtree;padding:30px 30px;border-radius:26px;background:#f5ead8}
+#set .sw{width:190px;height:104px;border-radius:999px;border:5px solid #201e1d;position:relative;background:var(--bgc,#56633f)}
+#set .sw i{position:absolute;top:7px;left:var(--x,93px);width:80px;height:80px;border-radius:50%;background:#fff;border:5px solid #201e1d}
+#set .st{margin-top:26px;font:800 46px Figtree;text-align:center;opacity:0}
+#set .an{margin-top:24px;font:600 36px/1.3 Figtree;color:#645c50;text-align:center;opacity:0}
+</style></head><body>
+<div id="bg"></div>
+<div class="chip" id="chip"></div>
+
+<div class="p" id="hook">
+  <div style="position:relative"><div class="card" id="photo"><div class="img">
+    <div class="win"></div><div class="obj" style="left:380px;top:60px">🪴</div><div class="obj" style="left:160px;top:330px">☕</div><div class="obj" style="left:400px;top:330px">📚</div></div>
+    <div class="nm">📷 IMG_0412.jpg</div></div>
+    <div id="send">➤ Yuborildi</div>
+    <div class="card" id="map"><div class="mapbg"></div><div class="pin" id="pin">📍</div><div class="pinlbl">🏠 Uyingiz</div></div></div>
+  <h1 class="cap" id="hh">Bitta rasm — <em>manzilingiz?</em></h1></div>
+
+<div class="p card" id="info">
+  <div class="hd"><div class="th">☕</div><div>IMG_0412.jpg<div style="font:600 36px Figtree;color:#645c50">Rasm haqida ma'lumot</div></div></div>
+  <div class="row" id="r1">📱 Telefon kamerasi</div>
+  <div class="row" id="r2">📅 2-dekabr, 18:42</div>
+  <div class="row loc" id="r3">📍 <code class="blur">41.3•••, 69.2•••</code></div>
+  <div id="exif"><span class="pill">Rasm ichidagi joylashuv ma'lumoti</span></div></div>
+
+<div class="p" id="tg"><div class="top">Telegram'da rasm yuborganda:</div>
+  <div class="row"><div class="card c f" id="cf"><div class="i">📎</div><b>«Fayl» qilib</b><div class="r" id="rf">📍 Joylashuv ham ketadi ⚠️</div></div>
+  <div class="card c g" id="cg"><div class="i">🖼</div><b>«Rasm» qilib</b><div class="r" id="rg">Joylashuv o'chadi ✅</div></div></div></div>
+
+<div class="p card" id="set">
+  <div class="path" id="path"><span>⚙️ Sozlamalar</span><i>›</i><span>Maxfiylik</span><i>›</i><span>Joylashuv</span><i>›</i><span>Kamera</span></div>
+  <div class="tg"><span>📷 Kamera · joylashuv</span><div class="sw" id="sw"><i></i></div></div>
+  <div class="st" id="st"><span class="pill ok">«Hech qachon» ✅</span></div>
+  <div class="an" id="an">Android: Kamera → Sozlamalar → «Joylashuv belgisi» — o'chiq</div></div>
+
+<div class="p card end" id="end"><div class="ph">🔖</div><div class="qq">Saqlab qo'ying va <em>oilangizga</em> yuboring</div>
+  <div class="h">📍 Rasm ≠ manzil</div><div class="a">@ah.digital_01 · ovoz: AI</div></div>
+<div id="sub"><span></span></div>
+
+<script src="/f/kontent/video/reels/_umumiy/baza.js"></script>
+<script>
+window.render = function (t) {
+  const S = B.seg;
+  // 1 · Hook
+  panel($("hook"), t, -1, S.a1.t - .05);
+  const ph = $("photo"), mp = lin(t, S.h2.t - .1, S.h2.t + .4);
+  ph.style.transform = `rotate(${-3 + 3 * ease(lin(t, 0, .6))}deg) scale(${1 - .12 * ease(mp)})`; ph.style.opacity = 1 - .65 * ease(mp);
+  pop($("send"), t, S.h1.e - .9); $("send").style.opacity *= 1 - ease(mp);
+  const m = $("map"); m.style.opacity = ease(mp); m.style.transform = `scale(${.6 + .4 * back(mp)}) rotate(${(1 - ease(mp)) * 6}deg)`;
+  const pd = lin(t, S.h2.t + .35, S.h2.t + .7); $("pin").style.transform = `translate(-50%,${-100 - (1 - ease(pd)) * 160}%) scale(${.6 + .4 * back(pd)})`; $("pin").style.opacity = pd > 0 ? 1 : 0;
+  m.querySelector(".pinlbl").style.opacity = ease(lin(t, S.h2.t + .8, S.h2.t + 1.1));
+  $("hh").style.opacity = ease(lin(t, S.h2.t + .9, S.h2.t + 1.2));
+  chips(t, [["1 · Rasm ichida nima bor? 🔍", S.a1.t, S.b1.t], ["2 · Telegram ⚠️", S.b1.t, S.c1.t], ["3 · Himoya 🛡", S.c1.t, S.e1.t]]);
+  // 2 · Ma'lumot
+  panel($("info"), t, S.a1.t, S.b1.t);
+  pop($("r1"), t, S.a1.t + .4); pop($("r2"), t, S.a1.t + .9);
+  const lp = lin(t, S.a2.t + .5, S.a2.t + .8); $("r3").style.opacity = ease(lp);
+  $("r3").style.transform = `scale(${.9 + .1 * back(lp)}) translateX(${t > S.a2.t + .8 && t < S.a2.t + 1.3 ? Math.sin(t * 60) * 8 : 0}px)`;
+  pop($("exif"), t, S.a3.t + .3);
+  // 3 · Telegram
+  panel($("tg"), t, S.b1.t, S.c1.t);
+  pop($("cf"), t, S.b1.t + .2, 60); pop($("rf"), t, S.b2.t + .2);
+  pop($("cg"), t, S.b3.t, 60); pop($("rg"), t, S.b3.t + 1.0);
+  // 4 · Sozlama
+  panel($("set"), t, S.c1.t, S.e1.t);
+  const sp = [...$("path").children]; sp.forEach((e, i) => { const p = ease(lin(t, S.c1.t + .3 + i * .16, S.c1.t + .55 + i * .16)); e.style.opacity = p; });
+  const off = ease(lin(t, S.c2.t + 1.0, S.c2.t + 1.3)); $("sw").style.setProperty("--x", (93 - 86 * off) + "px"); $("sw").style.setProperty("--bgc", off > .5 ? "#cfc6b8" : "#56633f");
+  pop($("st"), t, S.c2.t + 1.4); pop($("an"), t, S.c2.t + 1.9);
+  // 5 · Yakun
+  const ep = ease(lin(t, S.e1.t, S.e1.t + .45));
+  $("end").style.opacity = ep; $("end").style.transform = `translate(-50%,-50%) translateY(${(1 - ep) * 80}px) scale(${.9 + .1 * back(lin(t, S.e1.t, S.e1.t + .45))})`;
+  subtitle(t, S.a1.t, S.e1.t);
+};
+</script></body></html>

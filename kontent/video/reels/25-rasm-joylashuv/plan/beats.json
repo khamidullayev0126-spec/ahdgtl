@@ -1,0 +1,153 @@
+{
+ "_izoh": "Reels 25 — rasm joylashuvi — mix.py yaratadi.",
+ "end": 28.81,
+ "seg": {
+  "h1": {
+   "t": 0.3,
+   "e": 3.649
+  },
+  "h2": {
+   "t": 3.769,
+   "e": 6.359
+  },
+  "a1": {
+   "t": 6.709,
+   "e": 8.278
+  },
+  "a2": {
+   "t": 8.338,
+   "e": 10.473
+  },
+  "a3": {
+   "t": 10.593,
+   "e": 13.113
+  },
+  "b1": {
+   "t": 13.463,
+   "e": 15.607
+  },
+  "b2": {
+   "t": 15.667,
+   "e": 17.435
+  },
+  "b3": {
+   "t": 17.585,
+   "e": 20.104
+  },
+  "c1": {
+   "t": 20.454,
+   "e": 21.675
+  },
+  "c2": {
+   "t": 21.735,
+   "e": 24.044
+  },
+  "e1": {
+   "t": 24.394,
+   "e": 26.506
+  }
+ },
+ "subs": [
+  {
+   "t": 0.3,
+   "e": 3.75,
+   "text": "Do'stingizga uyda olingan bitta rasmni yubordingiz…"
+  },
+  {
+   "t": 3.77,
+   "e": 6.46,
+   "text": "Endi u uyingiz manzilini bilishi mumkin 📍"
+  },
+  {
+   "t": 6.71,
+   "e": 8.38,
+   "text": "Telefon rasmni saqlaganda,"
+  },
+  {
+   "t": 8.34,
+   "e": 10.57,
+   "text": "qayerda olinganini ham yozib qo'yadi"
+  },
+  {
+   "t": 10.59,
+   "e": 13.21,
+   "text": "Bu — rasm ichidagi joylashuv ma'lumoti"
+  },
+  {
+   "t": 13.46,
+   "e": 15.71,
+   "text": "Telegram'da rasmni FAYL qilib yuborsangiz —"
+  },
+  {
+   "t": 15.67,
+   "e": 17.54,
+   "text": "shu ma'lumot ham birga ketadi ⚠️"
+  },
+  {
+   "t": 17.59,
+   "e": 20.2,
+   "text": "Oddiy RASM qilib yuborsangiz — o'chadi ✅"
+  },
+  {
+   "t": 20.45,
+   "e": 21.78,
+   "text": "Himoya oddiy:"
+  },
+  {
+   "t": 21.74,
+   "e": 24.14,
+   "text": "kamera sozlamalarida joylashuvni o'chiring"
+  },
+  {
+   "t": 24.39,
+   "e": 26.61,
+   "text": "Saqlab qo'ying va oilangizga yuboring 🔖"
+  }
+ ],
+ "talk": [
+  [
+   0.3,
+   3.65
+  ],
+  [
+   3.77,
+   6.36
+  ],
+  [
+   6.71,
+   8.28
+  ],
+  [
+   8.34,
+   10.47
+  ],
+  [
+   10.59,
+   13.11
+  ],
+  [
+   13.46,
+   15.61
+  ],
+  [
+   15.67,
+   17.44
+  ],
+  [
+   17.59,
+   20.1
+  ],
+  [
+   20.45,
+   21.68
+  ],
+  [
+   21.74,
+   24.04
+  ],
+  [
+   24.39,
+   26.51
+  ]
+ ]
+}

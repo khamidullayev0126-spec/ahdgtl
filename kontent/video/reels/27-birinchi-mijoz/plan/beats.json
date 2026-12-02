@@ -1,0 +1,166 @@
+{
+ "_izoh": "Reels 27 — birinchi mijoz — mix.py yaratadi.",
+ "end": 27.34,
+ "seg": {
+  "h1": {
+   "t": 0.3,
+   "e": 3.27
+  },
+  "h2": {
+   "t": 3.42,
+   "e": 4.322
+  },
+  "a1": {
+   "t": 4.672,
+   "e": 7.228
+  },
+  "a2": {
+   "t": 7.348,
+   "e": 10.014
+  },
+  "b1": {
+   "t": 10.364,
+   "e": 12.575
+  },
+  "b2": {
+   "t": 12.635,
+   "e": 14.776
+  },
+  "c1": {
+   "t": 15.126,
+   "e": 16.963
+  },
+  "c2": {
+   "t": 17.083,
+   "e": 18.682
+  },
+  "d1": {
+   "t": 19.032,
+   "e": 19.85
+  },
+  "d2": {
+   "t": 19.97,
+   "e": 21.397
+  },
+  "e1": {
+   "t": 21.747,
+   "e": 24.039
+  },
+  "e2": {
+   "t": 24.119,
+   "e": 25.037
+  }
+ },
+ "subs": [
+  {
+   "t": 0.3,
+   "e": 3.37,
+   "text": "AHdigital'ning birinchi mijozi kim bo'lgan, bilasizmi? 🤔"
+  },
+  {
+   "t": 3.42,
+   "e": 4.42,
+   "text": "Sinfdoshim 🧑‍🎓"
+  },
+  {
+   "t": 4.67,
+   "e": 7.33,
+   "text": "Men unga AHdigital haqida aytib bergandim"
+  },
+  {
+   "t": 7.35,
+   "e": 10.11,
+   "text": "Noyabr boshida u menga video buyurtma qildi 🎬"
+  },
+  {
+   "t": 10.36,
+   "e": 12.67,
+   "text": "Mavzu — O'zbekiston ramzlari:"
+  },
+  {
+   "t": 12.63,
+   "e": 14.88,
+   "text": "bayroq, gerb va madhiya 🇺🇿"
+  },
+  {
+   "t": 15.13,
+   "e": 17.06,
+   "text": "Eng qiyini — dizayn bo'ldi 🎨"
+  },
+  {
+   "t": 17.08,
+   "e": 18.78,
+   "text": "Mana, videodan bir kadr"
+  },
+  {
+   "t": 19.03,
+   "e": 19.95,
+   "text": "Natija?"
+  },
+  {
+   "t": 19.97,
+   "e": 21.5,
+   "text": "Sinfdoshimga yoqdi 👍"
+  },
+  {
+   "t": 21.75,
+   "e": 24.14,
+   "text": "Sizning birinchi mijozingiz kim bo'lgan?"
+  },
+  {
+   "t": 24.12,
+   "e": 25.14,
+   "text": "Izohda yozing 👇"
+  }
+ ],
+ "talk": [
+  [
+   0.3,
+   3.27
+  ],
+  [
+   3.42,
+   4.32
+  ],
+  [
+   4.67,
+   7.23
+  ],
+  [
+   7.35,
+   10.01
+  ],
+  [
+   10.36,
+   12.57
+  ],
+  [
+   12.63,
+   14.78
+  ],
+  [
+   15.13,
+   16.96
+  ],
+  [
+   17.08,
+   18.68
+  ],
+  [
+   19.03,
+   19.85
+  ],
+  [
+   19.97,
+   21.4
+  ],
+  [
+   21.75,
+   24.04
+  ],
+  [
+   24.12,
+   25.04
+  ]
+ ]
+}

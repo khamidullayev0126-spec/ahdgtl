@@ -1,0 +1,106 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Reels 26 — «AI'ni o'qituvchi qildim: 1 ta buyruq». Chat — soddalashtirilgan kartochka (namuna), Claude interfeysining nusxasi emas. -->
+<link rel="stylesheet" href="/f/kontent/video/reels/_umumiy/baza.css">
+<style>
+/* 1 · Hook */
+#hook{width:960px;text-align:center}
+#hook .r{display:flex;align-items:center;gap:26px;padding:34px 40px;margin:0 auto 34px;width:900px;font:800 56px Figtree;text-align:left;opacity:0}
+#hook .r .ic{font-size:90px;line-height:1}
+#hook .r.no{position:relative}
+#hook .r.no::after{content:"";position:absolute;left:30px;top:50%;height:10px;width:calc((100% - 60px) * var(--s,0));background:#e5484d;border-radius:6px}
+#hook .r.yes{box-shadow:14px 16px 0 #56633f}
+#hook h1{margin-top:30px;opacity:0}
+/* 2 · Buyruq */
+#pr{width:960px;padding:0;overflow:hidden}
+#pr .hd{display:flex;align-items:center;gap:16px;padding:26px 34px;border-bottom:5px solid #201e1d;font:800 42px Figtree;background:#f5ead8}
+#pr .hd i{font-style:normal;color:#c67139;font-size:48px}
+#pr .bd{padding:36px 38px 42px;font:400 44px/1.45 Mono;min-height:520px}
+#pr .bd div{white-space:pre-wrap}
+.caret::after{content:"▍";color:#c67139}
+#pr .send{display:flex;justify-content:flex-end;padding:0 34px 30px}
+#pr .send span{width:90px;height:90px;border-radius:50%;background:#c67139;display:grid;place-items:center;color:#fff;font:800 50px Figtree;border:5px solid #201e1d}
+/* 3 · Dars */
+#ch{width:960px}
+.b{max-width:780px;padding:26px 32px;font:800 46px/1.3 Figtree;border:5px solid #201e1d;border-radius:34px;opacity:0;margin-bottom:28px}
+.b.ai{background:#fffaf2;box-shadow:10px 12px 0 #201e1d;border-bottom-left-radius:10px}
+.b.me{background:#c67139;color:#fff;margin-left:auto;box-shadow:10px 12px 0 #201e1d;border-bottom-right-radius:10px;width:fit-content}
+.b small{display:block;font:800 30px Figtree;color:#8a7f70;margin-bottom:6px}
+.b code{font:400 42px Mono;background:#f5ead8;padding:2px 10px;border-radius:10px}
+.b.fix{border-color:#e5484d;box-shadow:10px 12px 0 #e5484d}
+.dots{display:inline-flex;gap:12px;padding:26px 34px;border:5px solid #201e1d;border-radius:34px;background:#fffaf2;opacity:0}
+.dots i{width:20px;height:20px;border-radius:50%;background:#201e1d}
+/* 4 · Natija */
+#res{width:900px;padding:56px 50px;text-align:center}
+#res .k{font:800 40px Figtree;color:#645c50}
+#res .big{font:400 260px/1 Capra;margin-top:6px}
+#res .big em{font-style:normal;color:#c67139}
+#res .row{display:flex;gap:18px;justify-content:center;margin-top:30px}
+#res .row span{font-size:84px;opacity:0}
+#res .tg{margin-top:30px;font:600 34px Figtree;color:#8a7f70}
+/* 5 · Yakun */
+#end .code{margin-top:30px;text-align:left;font:400 34px/1.45 Mono;background:#201e1d;color:#f5ead8;border-radius:26px;padding:28px 30px}
+#end .fan{margin-top:26px;display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+#end .fan span{font:800 36px Figtree;background:#f5ead8;border:4px solid #201e1d;border-radius:999px;padding:10px 22px;opacity:0}
+</style></head><body>
+<div id="bg"></div>
+<div class="chip" id="chip"></div>
+
+<div class="p" id="hook">
+  <div class="card r no" id="hn"><span class="ic">🤖</span><span>AI uy vazifani <b>qilib beradi</b></span></div>
+  <div class="card r yes" id="hy"><span class="ic">🎓</span><span>AI sizni <b style="color:#56633f">o'qitadi</b></span></div>
+  <h1 class="cap" id="hh">1 ta buyruq <em>yetadi</em> 👇</h1></div>
+
+<div class="p card" id="pr"><div class="hd"><i>✳︎</i> Claude · yangi suhbat</div>
+  <div class="bd"><div id="l1"></div><div id="l2"></div><div id="l3"></div></div>
+  <div class="send"><span id="snd">↑</span></div></div>
+
+<div class="p" id="ch">
+  <div class="b ai" id="q"><small>✳︎ Claude · 1-savol</small>She ___ to school every day. <code>(go)</code></div>
+  <div class="dots" id="dots"><i></i><i></i><i></i></div>
+  <div class="b me" id="a">go</div>
+  <div class="b ai fix" id="f"><small>✳︎ Claude</small>❌ Deyarli! <b>She</b> bilan fe'lga <code>-s</code> qo'shiladi: <b style="color:#56633f">goes</b> ✅</div></div>
+
+<div class="p card" id="res"><div class="k">Natija · 5 ta savol</div><div class="big"><em id="n">0</em>/5</div>
+  <div class="row" id="ticks"><span>✅</span><span>✅</span><span>❌</span><span>✅</span><span>✅</span></div><div class="tg">namuna</div></div>
+
+<div class="p card end" id="end"><div class="ph" style="font-size:110px">🔖</div><div class="qq" style="font-size:80px">Buyruqni <em>saqlab qo'ying</em></div>
+  <div class="code">Sen mening o'qituvchimsan. Mavzu: ___. Menga 5 ta savolni bittadan ber. Javobni o'zing aytma — mening javobimni kut. Xato qilsam, sababini 2 gapda tushuntir. Oxirida natijani ayt.</div>
+  <div class="fan" id="fan"><span>➗ Matematika</span><span>🇬🇧 Ingliz tili</span><span>📜 Tarix</span><span>🧪 Kimyo</span></div>
+  <div class="a">@ah.digital_01 · ovoz: AI</div></div>
+<div id="sub"><span></span></div>
+
+<script src="/f/kontent/video/reels/_umumiy/baza.js"></script>
+<script>
+window.render = function (t) {
+  const S = B.seg;
+  // 1 · Hook
+  panel($("hook"), t, -1, S.a1.t - .05);
+  pop($("hn"), t, 0.1, 60); $("hn").style.setProperty("--s", ease(lin(t, S.h1.e - .5, S.h1.e - .1)));
+  $("hn").style.opacity = parseFloat($("hn").style.opacity) * (1 - .45 * lin(t, S.h1.e - .1, S.h1.e + .2));
+  pop($("hy"), t, S.h2.t, 60); pop($("hh"), t, S.h2.t + .35);
+  chips(t, [["1 · Buyruq ✍️", S.a1.t, S.b1.t], ["2 · Dars 📚", S.b1.t, S.c1.t], ["3 · Natija 🏁", S.c1.t, S.e1.t]]);
+  // 2 · Buyruq
+  panel($("pr"), t, S.a1.t, S.b1.t);
+  typed($("l1"), "Sen mening o'qituvchimsan.", t, S.a2.t, S.a2.e);
+  typed($("l2"), "Menga savolni bittadan ber,", t, S.a3.t, S.a3.e);
+  typed($("l3"), "javobni o'zing aytma, xato qilsam — tushuntir.", t, S.a4.t, S.a4.e);
+  const sp = lin(t, S.a4.e + .1, S.a4.e + .35); $("snd").style.transform = `scale(${1 + .25 * Math.sin(Math.PI * sp)})`;
+  // 3 · Dars
+  panel($("ch"), t, S.b1.t, S.c1.t);
+  pop($("q"), t, S.b1.t + .1, 40);
+  const dw = t > S.b2.t && t < S.b2.t + 1.0; $("dots").style.opacity = dw ? 1 : 0; $("dots").style.display = t < S.b2.t + 1.0 ? "inline-flex" : "none";
+  [...$("dots").children].forEach((d, i) => (d.style.opacity = .3 + .7 * Math.max(0, Math.sin(t * 9 - i))));
+  pop($("a"), t, S.b2.t + 1.0, 40); $("a").style.display = t >= S.b2.t + 1.0 ? "block" : "none";
+  pop($("f"), t, S.b3.t + .4, 40);
+  $("f").style.transform += ` translateX(${t > S.b3.t + .4 && t < S.b3.t + .8 ? Math.sin(t * 60) * 6 : 0}px)`;
+  // 4 · Natija
+  panel($("res"), t, S.c1.t, S.e1.t);
+  [...$("ticks").children].forEach((e, i) => pop(e, t, S.c1.t + .3 + i * .18, 20));
+  $("n").textContent = [...$("ticks").children].filter((e, i) => i !== 2 && t >= S.c1.t + .3 + i * .18).length;
+  // 5 · Yakun
+  const ep = ease(lin(t, S.e1.t, S.e1.t + .45));
+  $("end").style.opacity = ep; $("end").style.transform = `translate(-50%,-50%) translateY(${(1 - ep) * 80}px) scale(${.9 + .1 * back(lin(t, S.e1.t, S.e1.t + .45))})`;
+  [...$("fan").children].forEach((e, i) => pop(e, t, S.e2.t + i * .15, 20));
+  subtitle(t, S.a1.t, S.e1.t);
+};
+</script></body></html>

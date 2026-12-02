@@ -1,0 +1,100 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Reels 27 — «AHdigital'ning birinchi mijozi». Faktlar Abdulhamiddan: noyabr boshi, sinfdoshi, video buyurtma, eng qiyini — dizayn,
+     mijozga yoqdi. Videodagi kadr — haqiqiy; sinfdoshning ismi xiralashtirilgan (ref/kadr.jpg). -->
+<link rel="stylesheet" href="/f/kontent/video/reels/_umumiy/baza.css">
+<style>
+/* 1 · Hook */
+#hook{width:960px;text-align:center}
+#q{width:820px;margin:0 auto;padding:50px 40px}
+#q .k{font:800 42px Figtree;color:#645c50}
+#q .big{font:400 300px/1 Capra;color:#c67139;margin-top:10px;display:inline-block}
+#ans{position:absolute;left:50%;top:50%;width:760px;padding:44px 40px;transform:translate(-50%,-50%);opacity:0;box-shadow:14px 16px 0 #56633f}
+#ans .e{font-size:170px;line-height:1}
+#ans b{display:block;font:400 110px/1 Capra;margin-top:14px}
+#hook h1{margin-top:44px;opacity:0}
+/* 2 · Boshlanishi */
+#st{width:940px}
+#st .c{padding:34px 40px;display:flex;align-items:center;gap:28px;font:800 52px/1.2 Figtree;margin-bottom:40px;opacity:0}
+#st .c .i{font-size:100px;line-height:1}
+#st .c small{display:block;font:600 36px Figtree;color:#645c50}
+#st .c.v{box-shadow:14px 16px 0 #c67139}
+/* 3 · Mavzu */
+#tm{width:980px;text-align:center}
+#tm .ttl{font:400 84px/1.05 Capra}
+#tm .row{display:flex;gap:26px;justify-content:center;margin-top:50px}
+#tm .s{width:300px;padding:34px 16px;opacity:0}
+#tm .s .i{font-size:120px;line-height:1.1}
+#tm .s b{display:block;font:800 46px Figtree;margin-top:14px}
+/* 4 · Dizayn va kadr */
+#ds{width:980px;text-align:center}
+#pal{display:flex;gap:18px;justify-content:center;opacity:0}
+#pal i{width:120px;height:120px;border-radius:28px;border:5px solid #201e1d;box-shadow:8px 10px 0 #201e1d}
+#ds .lbl{margin-top:30px;font:400 76px Capra;opacity:0}
+#frame{margin-top:40px;padding:18px;opacity:0;position:relative}
+#frame img{display:block;width:100%;border-radius:22px;border:4px solid #201e1d}
+#frame .n{position:absolute;right:-20px;bottom:-34px;transform:rotate(-4deg);font:800 30px Figtree;background:#201e1d;color:#f5ead8;padding:10px 20px;border-radius:999px}
+/* 5 · Natija */
+#rs{width:860px;padding:60px 40px;text-align:center}
+#rs .i{font-size:200px;line-height:1}
+#rs b{display:block;font:400 104px/1.05 Capra;margin-top:20px}
+#rs b em{font-style:normal;color:#56633f}
+</style></head><body>
+<div id="bg"></div>
+<div class="chip" id="chip"></div>
+
+<div class="p" id="hook"><div style="position:relative">
+  <div class="card" id="q"><div class="k">AHdigital'ning birinchi mijozi</div><div class="big" id="qm">?</div></div>
+  <div class="card" id="ans"><div class="e">🧑‍🎓</div><b>Sinfdoshim</b></div></div>
+  <h1 class="cap" id="hh">Birinchi buyurtma — <em>sinfdoshdan</em></h1></div>
+
+<div class="p" id="st">
+  <div class="card c" id="s1"><span class="i">💬</span><span>AHdigital haqida aytib berdim<small>sinfdoshimga</small></span></div>
+  <div class="card c v" id="s2"><span class="i">🗓️</span><span>Noyabr boshi<small>🎬 video buyurtma</small></span></div></div>
+
+<div class="p" id="tm"><div class="ttl">O'zbekiston <em style="font-style:normal;color:#c67139">ramzlari</em></div>
+  <div class="row"><div class="card s" id="t1"><div class="i">🇺🇿</div><b>Bayroq</b></div><div class="card s" id="t2"><div class="i">🕊️</div><b>Gerb</b></div><div class="card s" id="t3"><div class="i">🎵</div><b>Madhiya</b></div></div></div>
+
+<div class="p" id="ds"><div id="pal"><i style="background:#0099b5"></i><i style="background:#fff"></i><i style="background:#1eb53a"></i><i style="background:#ce1126"></i></div>
+  <div class="lbl" id="lbl">🎨 Eng qiyini — <span style="color:#c67139">dizayn</span></div>
+  <div class="card" id="frame"><img src="ref/kadr.jpg"><span class="n">Videodan kadr · ism yashirilgan</span></div></div>
+
+<div class="p card" id="rs"><div class="i" id="th">👍</div><b>Sinfdoshimga <em>yoqdi</em></b></div>
+
+<div class="p card end" id="end"><div class="ph">🤔</div><div class="qq">Sizning birinchi mijozingiz <em>kim bo'lgan?</em></div>
+  <div class="h">Izohda yozing 👇</div><div class="a">@ah.digital_01 · ovoz: AI</div></div>
+<div id="sub"><span></span></div>
+
+<script src="/f/kontent/video/reels/_umumiy/baza.js"></script>
+<script>
+window.render = function (t) {
+  const S = B.seg;
+  // 1 · Hook
+  panel($("hook"), t, -1, S.a1.t - .05);
+  $("qm").style.transform = `rotate(${Math.sin(t * 5) * 8}deg) scale(${1 + .06 * Math.sin(t * 7)})`;
+  const ap = lin(t, S.h2.t - .05, S.h2.t + .35);
+  $("q").style.opacity = 1 - .7 * ease(ap); $("q").style.transform = `scale(${1 - .1 * ease(ap)})`;
+  $("ans").style.opacity = ease(ap); $("ans").style.transform = `translate(-50%,-50%) scale(${.5 + .5 * back(ap)}) rotate(${(1 - ease(ap)) * -8}deg)`;
+  pop($("hh"), t, S.h2.t + .45);
+  chips(t, [["1 · Qanday boshlandi 💬", S.a1.t, S.b1.t], ["2 · Mavzu 🇺🇿", S.b1.t, S.c1.t], ["3 · Eng qiyini 🎨", S.c1.t, S.d1.t], ["4 · Natija 🏁", S.d1.t, S.e1.t]]);
+  // 2 · Boshlanishi
+  panel($("st"), t, S.a1.t, S.b1.t);
+  pop($("s1"), t, S.a1.t + .2, 60); pop($("s2"), t, S.a2.t + .2, 60);
+  // 3 · Mavzu
+  panel($("tm"), t, S.b1.t, S.c1.t);
+  pop($("t1"), t, S.b2.t, 60); pop($("t2"), t, S.b2.t + .55, 60); pop($("t3"), t, S.b2.t + 1.05, 60);
+  // 4 · Dizayn va kadr
+  panel($("ds"), t, S.c1.t, S.d1.t);
+  const pp = lin(t, S.c1.t + .15, S.c1.t + .5); $("pal").style.opacity = ease(pp);
+  [...$("pal").children].forEach((e, i) => { const q = lin(t, S.c1.t + .15 + i * .1, S.c1.t + .45 + i * .1); e.style.transform = `translateY(${(1 - ease(q)) * 60}px) rotate(${(1 - ease(q)) * 20}deg)`; });
+  pop($("lbl"), t, S.c1.t + .5);
+  const fp = lin(t, S.c2.t, S.c2.t + .45); $("frame").style.opacity = ease(fp);
+  $("frame").style.transform = `translateY(${(1 - ease(fp)) * 120}px) rotate(${-2 + (1 - ease(fp)) * -6}deg) scale(${.9 + .1 * back(fp)})`;
+  // 5 · Natija
+  panel($("rs"), t, S.d1.t, S.e1.t);
+  const tp = lin(t, S.d2.t, S.d2.t + .4); $("th").style.transform = `scale(${.4 + .6 * back(tp)}) rotate(${(1 - ease(tp)) * -30}deg)`;
+  // 6 · Yakun
+  const ep = ease(lin(t, S.e1.t, S.e1.t + .45));
+  $("end").style.opacity = ep; $("end").style.transform = `translate(-50%,-50%) translateY(${(1 - ep) * 80}px) scale(${.9 + .1 * back(lin(t, S.e1.t, S.e1.t + .45))})`;
+  subtitle(t, S.a1.t, S.e1.t);
+};
+</script></body></html>

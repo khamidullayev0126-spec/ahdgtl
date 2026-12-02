@@ -1,0 +1,90 @@
+{
+ "_izoh": "Reels 26 — AI o'qituvchi",
+ "tail": 2.3,
+ "segs": [
+  [
+   "h1",
+   0.0,
+   2.56,
+   "AI uy vazifangizni qilib bermasin",
+   0
+  ],
+  [
+   "h2",
+   2.64,
+   3.68,
+   "U sizni o'qitsin 🎓",
+   0.1
+  ],
+  [
+   "a1",
+   4.08,
+   6.0,
+   "Claude'ga mana shu buyruqni yozing:",
+   0.35
+  ],
+  [
+   "a2",
+   6.08,
+   7.68,
+   "«Sen mening o'qituvchimsan.",
+   0.08
+  ],
+  [
+   "a3",
+   7.76,
+   9.36,
+   "Menga savolni bittadan ber,",
+   0.06
+  ],
+  [
+   "a4",
+   9.44,
+   12.48,
+   "javobni o'zing aytma, xato qilsam — tushuntir»",
+   0.06
+  ],
+  [
+   "b1",
+   12.56,
+   13.76,
+   "U savol beradi…",
+   0.35
+  ],
+  [
+   "b2",
+   13.84,
+   15.12,
+   "…javobingizni kutadi",
+   0.1
+  ],
+  [
+   "b3",
+   15.16,
+   17.92,
+   "Xato qilsangiz — nega xatoligini tushuntiradi",
+   0.25
+  ],
+  [
+   "c1",
+   17.96,
+   19.76,
+   "Oxirida natijani aytadi",
+   0.35
+  ],
+  [
+   "e1",
+   19.84,
+   20.88,
+   "Buyruqni saqlab qo'ying —",
+   0.35
+  ],
+  [
+   "e2",
+   21.12,
+   22.64,
+   "har qanday fanga ishlaydi 🔖",
+   0.06
+  ]
+ ]
+}
