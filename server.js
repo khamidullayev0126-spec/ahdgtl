@@ -156,21 +156,27 @@ function rateLimit(req, res, next) {
 }
 
 // ---------- Admin tekshiruvi ----------
-// 1) Telegram bilan kirgan EGASI (Telegram ID = TELEGRAM_CHAT_ID) — parolsiz kiradi.
+// 1) Telegram bilan kirgan EGASI (Telegram ID = TELEGRAM_CHAT_ID) yoki qo'shimcha adminlar (ADMIN_TG_IDS —
+//    vergul bilan Telegram ID'lar, masalan jamoa a'zolari) — parolsiz, to'liq ruxsat bilan kiradi.
+//    Ruxsatni olish: Render'da ID'ni ADMIN_TG_IDS dan o'chirish kifoya.
 // 2) Parol — faqat Render'da ADMIN_PASSWORD o'rnatilgan va u "admin123" bo'lmasa ishlaydi.
 //    Noto'g'ri parol: bitta IP'dan 15 daqiqada 5 martadan ko'p urinish bloklanadi.
 //    ADMIN_PASSWORD_LOGIN=0 — parol bilan kirishni butunlay o'chiradi (faqat Telegram qoladi).
 //    ADMIN_PASSWORD'ning o'zini o'chirmang: AI LEGENDS havolalari shu parol asosida imzolanadi.
 const OWNER_ID = String(TELEGRAM_CHAT_ID || "").trim();
+const ADMIN_IDS = new Set([OWNER_ID, ...String(process.env.ADMIN_TG_IDS || "").split(/[\s,]+/)].map(x => x.trim()).filter(x => /^\d{3,20}$/.test(x)));
 const PASSWORD_ON = !!process.env.ADMIN_PASSWORD && process.env.ADMIN_PASSWORD !== "admin123" && process.env.ADMIN_PASSWORD_LOGIN !== "0";
 const failedLogins = new Map();          // ip -> [noto'g'ri urinish vaqtlari]
-function isOwner(req) {
-  if (!OWNER_ID || !auth) return false;      // auth pastda yaratiladi; so'rovlar undan keyin keladi
+function isOwner(req) {          // egasi yoki ADMIN_TG_IDS dagi admin
+  if (!ADMIN_IDS.size || !auth) return false;      // auth pastda yaratiladi; so'rovlar undan keyin keladi
   const s = auth.readSession(req);
-  return !!s && String(s.id) === OWNER_ID;
+  return !!s && ADMIN_IDS.has(String(s.id));
 }
 function requireAdmin(req, res, next) {
-  if (isOwner(req)) return next();
+  if (isOwner(req)) {
+    if (req.method !== "GET") { const s = auth.readSession(req); console.log(`🛠 Admin amali: ${req.method} ${req.path} — ${s.id === OWNER_ID ? "egasi" : "admin " + s.id}`); }
+    return next();
+  }
   const givenRaw = req.get("x-admin-password") || "";
   if (!givenRaw) return res.status(401).json({ error: "Admin panelga kiring." });
   if (!PASSWORD_ON) return res.status(401).json({ error: "Parol bilan kirish o'chirilgan. Telegram bilan kiring." });
@@ -257,7 +263,7 @@ app.get("/favicon.ico", (req, res) => res.set("Cache-Control", "public, max-age=
 app.get("/healthz", (req, res) => res.send("ok"));
 
 // Admin panel qaysi kirish usullari yoqilganini so'raydi
-app.get("/api/admin/me", (req, res) => res.json({ owner: isOwner(req), telegram: !!OWNER_ID && !!auth, password: PASSWORD_ON }));
+app.get("/api/admin/me", (req, res) => res.json({ owner: isOwner(req), telegram: !!ADMIN_IDS.size && !!auth, password: PASSWORD_ON }));
 
 // Google Play ilovasi (TWA) sayt egasi bir ekanini tekshiradi.
 // Render → Environment: ANDROID_PACKAGE (masalan uz.ahdgital.app) va ANDROID_SHA256 (PWABuilder bergan barmoq izi)

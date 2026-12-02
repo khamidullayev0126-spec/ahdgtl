@@ -2,6 +2,12 @@
 // Yangi xabar qo'shish: ro'yxat BOSHIGA obyekt qo'shing (eng yangisi birinchi). Faqat haqiqatan bo'lgan narsalar, sanasi bilan.
 // Tarjima: pastdagi I18N_EXTRA lug'atiga "O'zbekcha": ["Ruscha", "Inglizcha"] qo'shing.
 window.NEWS = [
+  { date: "2026-12-02", icon: "📣", title: "Afruz Khayitov — AHdigital'ning marketing direktori (CMO)",
+    text: "Jamoamizda yangi lavozim: Afruz Khayitov AHdigital'ning CMO'si — marketing yo'nalishiga mas'ul.",
+    link: "/#jamoa", linkText: "Jamoa" },
+  { date: "2026-12-02", icon: "🎞", title: "AI studiya videolari yangi ko'rinishda",
+    text: "Studiya yasaydigan Reels endi kartalar, sahna yorliqlari, ajratilgan subtitr va fon musiqasi bilan chiqadi. Raqam va foizlarni AI o'ylab topmaydi — faqat siz aytganlari qo'yiladi.",
+    link: "/app.html#studiya", linkText: "Studiyani ochish" },
   { date: "2026-12-01", icon: "🎬", title: "AI studiyada Reels video — diktor ovozi bilan",
     text: "Bitta gap yozing — AI ssenariy yozadi, diktor ovozi bilan o'qiydi va rasmlaringizdan 15–30 soniyalik vertikal video yasaydi. Video telefoningizning o'zida tayyorlanadi.",
     link: "/app.html#studiya", linkText: "Studiyani ochish" },
@@ -35,6 +41,11 @@ window.NEWS = [
 
 window.I18N_EXTRA = Object.assign(window.I18N_EXTRA || {}, {
   "Yangiliklar": ["Новости", "News"],
+  "Afruz Khayitov — AHdigital'ning marketing direktori (CMO)": ["Афруз Хаитов — директор по маркетингу (CMO) AHdigital", "Afruz Khayitov — AHdigital's Chief Marketing Officer (CMO)"],
+  "Jamoamizda yangi lavozim: Afruz Khayitov AHdigital'ning CMO'si — marketing yo'nalishiga mas'ul.": ["Новая должность в команде: Афруз Хаитов — CMO AHdigital, отвечает за маркетинг.", "A new role on our team: Afruz Khayitov is AHdigital's CMO, in charge of marketing."],
+  "Jamoa": ["Команда", "Team"],
+  "AI studiya videolari yangi ko'rinishda": ["Новый вид видео в AI-студии", "AI studio videos get a new look"],
+  "Studiya yasaydigan Reels endi kartalar, sahna yorliqlari, ajratilgan subtitr va fon musiqasi bilan chiqadi. Raqam va foizlarni AI o'ylab topmaydi — faqat siz aytganlari qo'yiladi.": ["Reels из студии теперь с карточками, метками сцен, выделенными субтитрами и фоновой музыкой. Цифры и проценты AI не придумывает — только те, что указали вы.", "Studio Reels now come with cards, scene labels, highlighted subtitles and background music. AI never makes up numbers or percentages — only the ones you give."],
   "AI studiya: sayt, Instagram post va slaydlar bitta gap bilan": ["AI-студия: сайт, пост для Instagram и слайды одной фразой", "AI studio: a website, an Instagram post or slides from one sentence"],
   "Ilovada yangi bo'lim: vizitka sayt, menyu sayt, Instagram post va taqdimot slaydlarini AI bir gapdan yasaydi. Har turdan 3 tasi bepul, keyin — kreditlar yoki Pro/Max obunasi.": ["Новый раздел в приложении: AI делает сайт-визитку, сайт-меню, пост для Instagram и слайды презентации из одной фразы. По 3 каждого типа бесплатно, дальше — кредиты или подписка Pro/Max.", "A new section in the app: AI builds a business card site, a menu site, an Instagram post or presentation slides from one sentence. 3 of each type are free, then credits or a Pro/Max plan."],
   "AI studiyada Reels video — diktor ovozi bilan": ["Reels-видео в AI-студии — с голосом диктора", "Reels videos in the AI studio — with a voice-over"],
