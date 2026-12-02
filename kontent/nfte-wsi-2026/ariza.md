@@ -1,0 +1,64 @@
+# NFTE World Series of Innovation 2026–27 — tayyorgarlik
+
+**Muddat:** 13-dekabr 2026, 23:59 (AQSh sharqiy vaqti) = **14-dekabr, 09:59 Toshkent**. Xavfsiz reja: **11-dekabrgacha topshirish**.
+**Liga:** Imagination League (5–12 yosh) · yakka yoki 4 kishigacha jamoa · bepul · onlayn (innovation.nfte.com).
+**Shart:** 18 yoshgacha bo'lganlar uchun ota-ona (yoki o'qituvchi) rozilik beradi va topshirishda yordam beradi — arizani **oyim bilan birga** topshiraman.
+**Format (Imagination League):** onlayn forma; kichik yoshlilar uchun rasm/chizma, model va qisqa tavsif (oldingi yillarda 4 katakli storyboard). Aniq savollar formani ochganda ko'rinadi.
+
+## Qaysi challenge
+| Challenge | SDG | Mavzu | AHdigital'ga mosligi |
+|---|---|---|---|
+| **Aflatoun Kidpreneurs Challenge** ✅ | SDG 8 — munosib ish va iqtisodiy o'sish | Atrofingizdagi muammoni hal qiladigan kichik biznes yoki pul topish g'oyasi | AHdigital — aynan shu: haqiqiy kichik biznes |
+| MetLife Good Health & Well-Being | SDG 3 — sog'liq va farovonlik | Uyda yoki maktabda odamlarning sog'lom bo'lishiga yordam beradigan g'oya (oldingi yil matni) | Mos emas |
+
+**Tanlov: Aflatoun Kidpreneurs Challenge — AHdigital bilan.**
+
+## Haqiqiy faktlar (faqat shular ishlatiladi)
+- AHdigital — Abdulhamid Xamidullayev (11 yosh, Toshkent) asos solgan raqamli studiya; Afruz Khayitov — CMO (marketing).
+- Xizmatlar va narxlar (ah-digital.uz): Claude Video — 30 000 so'm; vizitka yoki menyu sayt — 65 000 so'm; slayd va postlar — 130 000 so'm; katta sayt — 1 500 000 so'm; Pro obuna — 2 150 000 so'm/oy.
+- AI studiya (ilovada): bitta gapdan vizitka sayt, menyu sayt, Instagram post, slaydlar va Reels video — har turdan 3 tasi bepul; keyin kredit (10 ta — 20 000 so'm) yoki obuna.
+- Birinchi mijoz — sinfdosh, noyabr boshida video buyurtma qilgan (O'zbekiston ramzlari mavzusi). Eng qiyini — dizayn. Mijozga yoqdi.
+- To'lov: Click va Payme.
+- ❗ Raqamlar (mijozlar soni, daromad) — faqat o'zim aniq bilganini yozaman; bilmasam yozmayman.
+
+## Javoblar qoralamasi (inglizcha — formaga; o'zbekcha — tushunish uchun)
+> Bu qoralama. Formadagi savollar boshqacha bo'lsa, moslab o'zgartiramiz. O'z so'zlarim bilan aytish muhim — hakamlar bolaning o'z fikrini ko'rmoqchi.
+
+**1. Problem / Muammo** — ⚠️ bu sizning kuzatuvingiz bo'lishi kerak: atrofingizda shunday do'konlar borligini o'zingiz ko'rgan bo'lsangiz yozing, misol keltiring.
+EN: Many small businesses near me — bakeries, cafés, barbershops, tutors — have no website and no good videos. Designers are expensive and the owners have no time, so new customers can't find them online.
+UZ: Atrofimdagi ko'p kichik bizneslar — novvoyxona, kafe, sartaroshxona, repetitorlar — saytsiz va yaxshi videosiz. Dizayner qimmat, egalarining vaqti yo'q, shuning uchun yangi mijozlar ularni internetda topa olmaydi.
+
+**2. My idea / G'oyam**
+EN: I started AHdigital, a small digital studio. I use AI (Claude) to make short videos, simple websites and menu sites with a QR code — fast and cheap. In our app there is an "AI studio": a business owner writes one sentence and gets a website, an Instagram post, slides or a short video. Each type can be tried 3 times for free.
+UZ: Men AHdigital degan kichik raqamli studiya ochdim. AI (Claude) yordamida qisqa video, oddiy sayt va QR kodli menyu sayt yasayman — tez va arzon. Ilovamizda «AI studiya» bor: biznes egasi bitta gap yozadi va sayt, Instagram post, slayd yoki qisqa video oladi. Har turini 3 marta bepul sinab ko'rish mumkin.
+
+**3. How it makes money / Qanday pul topadi**
+EN: Customers pay per order: a video costs 30,000 UZS and a business-card or menu website costs 65,000 UZS. In the AI studio, after the free tries, people buy credits (10 credits for 20,000 UZS) or a monthly plan. Payments go through Click and Payme.
+UZ: Mijoz har buyurtma uchun to'laydi: video — 30 000 so'm, vizitka yoki menyu sayt — 65 000 so'm. AI studiyada bepul imkoniyat tugagach, kredit (10 ta — 20 000 so'm) yoki oylik obuna sotib olinadi. To'lov Click va Payme orqali.
+
+**4. First customer / Birinchi mijoz**
+EN: My first customer was my classmate. In early November he ordered a video about the national symbols of Uzbekistan. The hardest part was the design. He liked the result.
+UZ: Birinchi mijozim — sinfdoshim. Noyabr boshida u O'zbekiston ramzlari haqida video buyurtma qildi. Eng qiyini dizayn bo'ldi. Natija unga yoqdi.
+
+**5. Impact (SDG 8) / Ta'siri**
+EN: When small businesses look professional online, more customers find them and they can grow. It also creates real work for young people: our team already has a CMO, my friend Afruz.
+UZ: Kichik biznes internetda chiroyli ko'rinsa, ko'proq mijoz topadi va o'sadi. Bu yoshlar uchun haqiqiy ish ham yaratadi: jamoamizda allaqachon CMO bor — do'stim Afruz.
+
+**6. Next step / Keyingi qadam**
+EN: Next, I want to help more shops in my neighbourhood and make the AI studio easier for people who don't use computers much.
+UZ: Keyin mahallamdagi ko'proq do'konlarga yordam bermoqchiman va AI studiyani kompyuterni kam ishlatadigan odamlar uchun osonroq qilmoqchiman.
+
+## Storyboard (4 katak) — `storyboard.png`
+1. Muammo: do'kon egasi — sayt yo'q, mijoz topa olmayapti.
+2. G'oya: AHdigital — bola AI bilan sayt/video yasaydi.
+3. Natija: telefonda sayt va video, mijozlar keladi.
+4. Biznes: narxlar va «3 tasi bepul».
+
+## Reja
+| Sana | Ish |
+|---|---|
+| 3–4-dekabr | Oyim bilan innovation.nfte.com'da ro'yxatdan o'tish, challenge sahifasi va forma savollarini skrinshot qilish |
+| 5–8-dekabr | Javoblarni o'z so'zlarim bilan yakunlash, storyboard (chizilgan yoki tayyor rasm) |
+| 9–10-dekabr | Tekshirish: imlo, faktlar, oyim o'qib chiqadi |
+| **11-dekabr** | **Topshirish** (muddatdan 2 kun oldin) |
+| 2027 fevral–aprel | Natijalar |
