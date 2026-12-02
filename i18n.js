@@ -30,6 +30,8 @@
     "⭐ Fikr qoldirish": ["⭐ Оставить отзыв", "⭐ Leave a review"],
     "Asoschi": ["Основатель", "Founder"],
     "Hammuassis": ["Сооснователь", "Co-founder"],
+    "CMO": ["CMO", "CMO"],
+    "CMO · Marketing direktori": ["CMO · Директор по маркетингу", "CMO · Chief Marketing Officer"],
     "Portfolio": ["Портфолио", "Portfolio"],
     "Savollar": ["Вопросы", "FAQ"],
     "Aloqa": ["Контакты", "Contact"],

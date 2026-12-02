@@ -106,4 +106,4 @@ Slaydlar: https://claude.ai/artifact/KnvdkwL99LFXhjikqiS4ky (har slaydda EN/UZ n
 
 **6. You're a student — why you?**
 "Because I've already done it while being a student: after school I built a 24/7 Telegram bot, a native Android app in Kotlin, a website and an online game — with 141 automated tests. I work about two hours every day after classes and more on weekends. I know one person can't do everything — that's why I'm here this weekend: to find co-founders who are strong where I'm weak, in marketing and business. And my parents support me."
-*(Raqamlarni o'zingizdagi haqiqiyga moslang. Afruz — AHdigital sherigi, Tekshir'da emas: uni Tekshir hammuassisi deb aytmang.)*
+*(Raqamlarni o'zingizdagi haqiqiyga moslang. Afruz — AHdigital'ning CMO'si (marketing direktori), Tekshir'da emas: uni Tekshir hammuassisi deb aytmang.)*
