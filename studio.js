@@ -22,6 +22,7 @@ const { buildSite, PALETTES, STYLES } = require("./studio-template");
 
 const FREE = 3;
 const KEY = "studio-limit";                  // store: { [userId]: { vizitka: n, menyu: n, post: n, slayd: n, credits: n, plan: { "YYYY-MM": n }, orders: [id] } }
+const VISUALS = ["stat", "vs", "checklist", "chat", "progress", "steps", "emoji", "card", "photo"];
 const COST = { vizitka: 1, menyu: 1, post: 1, slayd: 1, video: 1 };
 const PLAN_LIMIT = { pro: 50, max: 200 };     // oyiga, hamma turlar birga
 // AI yordamchilar (chat.js, bot.js) uchun qisqa ma'lumot — narxlar services.js dan olinadi
@@ -78,7 +79,10 @@ const SCHEMAS = {
   video: {
     type: "object", additionalProperties: false,
     properties: { ...common, introSay: { type: "string" }, scenes: { type: "array", items: { type: "object", additionalProperties: false, properties: {
-      emoji: { type: "string" }, title: { type: "string" }, text: { type: "string" }, say: { type: "string" } }, required: ["emoji", "title", "text", "say"] } },
+      emoji: { type: "string" }, label: { type: "string" }, title: { type: "string" }, text: { type: "string" }, say: { type: "string" },
+      visual: { type: "object", additionalProperties: false, properties: { type: { type: "string", enum: VISUALS }, big: { type: "string" }, small: { type: "string" },
+        items: { type: "array", items: { type: "string" } }, a: { type: "string" }, b: { type: "string" }, pct: { type: "integer" } }, required: ["type", "big", "small", "items", "a", "b", "pct"] } },
+      required: ["emoji", "label", "title", "text", "say", "visual"] } },
       cta: { type: "string" }, outroSay: { type: "string" }, caption: { type: "string" }, hashtags: { type: "array", items: { type: "string" } } },
     required: [...Object.keys(common), "introSay", "scenes", "cta", "outroSay", "caption", "hashtags"]
   },
@@ -91,7 +95,7 @@ const SCHEMAS = {
   }
 };
 const TASK = {
-  video: "Qisqa vertikal Reels video (15–30 soniya, diktor ovozi bilan). Diktor matni: introSay — 1-sahnada aytiladigan gap (5–12 so'z), har sahnada say (6–16 so'z: ekrandagi title'ni so'zma-so'z takrorlamay, tabiiy og'zaki tilda tushuntiradi), outroSay — oxirida harakatga chaqiruv (4–10 so'z). Diktor matnida telefon raqam, havola, @username va raqamlar yozilmaydi: raqamni so'z bilan yoz (20% → yigirma foiz). Hamma diktor matni birga 75 so'zdan oshmasin. Ekrandagi matn: name — biznes yoki brend nomi, tagline — 1-sahnadagi kichik yozuv (3–8 so'z); scenes — 4–5 ta sahna, har birida title (2–6 so'z, katta harf bilan o'qiladigan zarbdor gap), text (4–12 so'z izoh, bo'sh bo'lishi mumkin) va bitta emoji. Birinchi sahna — diqqatni tortuvchi savol yoki muammo, oxirgisi — taklif. cta — oxirgi kadrdagi harakatga chaqiruv 2–4 so'z; caption — Reels ostidagi matn 2–4 qator; hashtags — 3–6 ta, # belgisisiz.",
+  video: "Qisqa vertikal Reels video (15–30 soniya, diktor ovozi bilan). Diktor matni: introSay — 1-sahnada aytiladigan gap (5–12 so'z), har sahnada say (6–16 so'z: ekrandagi title'ni so'zma-so'z takrorlamay, tabiiy og'zaki tilda tushuntiradi), outroSay — oxirida harakatga chaqiruv (4–10 so'z). Diktor matnida telefon raqam, havola, @username va raqamlar yozilmaydi: raqamni so'z bilan yoz (20% → yigirma foiz). Hamma diktor matni birga 75 so'zdan oshmasin. Har sahnada: label — yuqoridagi yorliq (1–3 so'z: «Muammo», «Yechim», «Narx», «Qanday ishlaydi»); visual — sahna ma'nosini ko'rsatadigan BITTA element, sahnalarda turli xil bo'lsin: stat (big — katta raqam yoki qisqa ibora masalan «20%», «1 kun», «24/7»; small — izoh; a — burchakdagi kichik muhr, ixtiyoriy), vs (a — chapdagi «oldin/muammo», b — o'ngdagi «keyin/yechim», 1–4 so'zdan; small — izoh), checklist (items — 2–4 ta qisqa band, boshida emoji bo'lishi mumkin), chat (items — 2 ta xabar: mijoz savoli va javob, har biri 3–10 so'z), progress (a — nima, pct — foiz 1–100, faqat ma'noli bo'lsa), steps (items — 3 ta qadam, har biri 1–3 so'z), emoji (big — bitta emoji, pct — soni 3–12, small — izoh), card (big — 2–6 so'zli asosiy gap, small — izoh), photo (mijoz rasmi, small — izoh; faqat rasm yuklangan bo'lsa). Ishlatilmagan maydonlar bo'sh: bo'sh satr, bo'sh ro'yxat yoki 0. Raqam va foizni o'ylab topma — stat/progress'dagi son mijoz aytgan bo'lsin, aks holda card, checklist, vs yoki steps tanla. Ekrandagi matn: name — biznes yoki brend nomi, tagline — 1-sahnadagi kichik yozuv (3–8 so'z); scenes — 4–5 ta sahna, har birida title (2–6 so'z, katta harf bilan o'qiladigan zarbdor gap), text (4–12 so'z izoh, bo'sh bo'lishi mumkin) va bitta emoji. Birinchi sahna — diqqatni tortuvchi savol yoki muammo, oxirgisi — taklif. cta — oxirgi kadrdagi harakatga chaqiruv 2–4 so'z; caption — Reels ostidagi matn 2–4 qator; hashtags — 3–6 ta, # belgisisiz.",
   post: "Instagram post (1080×1350 rasm + matn): headline — rasm ustidagi asosiy gap, 3–7 so'z, diqqatni tortsin; sub — 6–14 so'z; bullets — 0–3 ta juda qisqa band (har biri 2–5 so'z); cta — harakatga chaqiruv 2–4 so'z; caption — post ostidagi matn 2–5 qator, emoji bilan; hashtags — 3–6 ta, # belgisisiz. name — biznes yoki brend nomi.",
   slayd: "Taqdimot slaydlari: name — taqdimot sarlavhasi, tagline — kichik sarlavha; slides — 5–8 ta slayd, har birida title (3–7 so'z), 2–4 ta qisqa band (har biri 3–10 so'z) va bitta emoji; closing — oxirgi slayd uchun 1 gap (rahmat yoki aloqa). Faktlarni o'ylab topma: raqam, foiz va manba faqat mijoz aytgan bo'lsa.",
   vizitka: "Vizitka sayt: 3–6 ta xizmat (services). Narx yozma.",
@@ -139,7 +143,8 @@ function clean(kind, d) {
     return out.headline ? out : null;
   }
   if (kind === "video") {
-    out.scenes = (Array.isArray(d.scenes) ? d.scenes : []).slice(0, 6).map(x => ({ emoji: emo(x.emoji, "✨"), title: cut(x.title, 60), text: cut(x.text, 110), say: cut(x.say, 160) })).filter(x => x.title);
+    const vis = v => { v = v && typeof v === "object" ? v : {}; return { type: VISUALS.includes(v.type) ? v.type : "card", big: cut(v.big, 40), small: cut(v.small, 80), items: strs(v.items, 4, 60), a: cut(v.a, 40), b: cut(v.b, 40), pct: Math.max(0, Math.min(100, Math.round(Number(v.pct) || 0))) }; };
+    out.scenes = (Array.isArray(d.scenes) ? d.scenes : []).slice(0, 6).map(x => ({ emoji: emo(x.emoji, "✨"), label: cut(x.label, 30), title: cut(x.title, 60), text: cut(x.text, 110), say: cut(x.say, 160), visual: vis(x.visual) })).filter(x => x.title);
     Object.assign(out, { introSay: cut(d.introSay, 140), outroSay: cut(d.outroSay, 120), cta: cut(d.cta, 40), caption: String(d.caption || "").slice(0, 1200).trim(), hashtags: strs(d.hashtags, 8, 40).map(h => h.replace(/^#+/, "").replace(/\s+/g, "")) });
     return out.scenes.length >= 2 ? out : null;
   }
@@ -171,7 +176,7 @@ function fakeClaude() {
     const text = messages[0].content;
     if (/kazino/i.test(text)) return { model: MODEL, stop_reason: "end_turn", usage: {}, content: [{ type: "text", text: JSON.stringify({ ok: false, reason: "Bunday sayt yasay olmaymiz.", lang: "uz", name: "", tagline: "", emoji: "", palette: "olive", about: "", services: [], categories: [] }) }] };
     if (/Instagram post/.test(text)) return { model: MODEL, stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: "text", text: JSON.stringify({ ok: true, reason: "", lang: "uz", name: "Shirin Tort", tagline: "", emoji: "🎂", palette: "plum", style: "playful", headline: "Bayramingizga shirin tort", sub: "Ismingiz yozilgan tort — buyurtma bilan", bullets: ["Tabiiy mahsulot", "Yetkazib berish"], cta: "Hozir yozing", caption: "🎂 Tort kerakmi?\nYozing!", hashtags: ["#tort", "samarqand"] }) }] };
-    if (/Reels video/.test(text)) return { model: MODEL, stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: "text", text: JSON.stringify({ ok: true, reason: "", lang: "uz", name: "Shirin Tort", tagline: "Samarqanddagi uy tortlari", emoji: "🎂", palette: "plum", style: "playful", introSay: "Shirin Tort sizni kutmoqda.", scenes: [{ emoji: "🎉", title: "Bayram yaqinmi?", text: "Tort hali tanlanmaganmi?", say: "Bayram yaqin, lekin tort hali yo'qmi?" }, { emoji: "🎂", title: "Ismingiz bilan tort", text: "Buyurtma 1 kun oldin", say: "Ismingiz yozilgan tortni bir kun oldin buyurtma qiling." }, { emoji: "🚗", title: "Uyingizgacha", text: "", say: "Uyingizgacha o'zimiz olib boramiz." }], cta: "Hozir yozing", outroSay: "Hoziroq yozing!", caption: "🎂 Tort kerakmi?", hashtags: ["#tort"] }) }] };
+    if (/Reels video/.test(text)) return { model: MODEL, stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: "text", text: JSON.stringify({ ok: true, reason: "", lang: "uz", name: "Shirin Tort", tagline: "Samarqanddagi uy tortlari", emoji: "🎂", palette: "plum", style: "playful", introSay: "Shirin Tort sizni kutmoqda.", scenes: [{ emoji: "🎉", label: "Muammo", title: "Bayram yaqinmi?", text: "Tort hali tanlanmaganmi?", say: "Bayram yaqin, lekin tort hali yo'qmi?", visual: { type: "chat", big: "", small: "", items: ["Ertaga tug'ilgan kun, tort bormi?", "Bor! Ismingiz bilan yozamiz 🎂"], a: "", b: "", pct: 0 } }, { emoji: "🎂", label: "Yechim", title: "Ismingiz bilan tort", text: "Buyurtma 1 kun oldin", say: "Ismingiz yozilgan tortni bir kun oldin buyurtma qiling.", visual: { type: "stat", big: "1 kun", small: "oldin buyurtma bering", a: "Tabiiy", b: "", pct: 0 } }, { emoji: "🚗", label: "Yetkazish", title: "Uyingizgacha", text: "", say: "Uyingizgacha o'zimiz olib boramiz.", visual: { type: "steps", big: "", small: "", items: ["Yozasiz", "Pishiramiz", "Olib boramiz"], a: "", b: "", pct: 0 } }], cta: "Hozir yozing", outroSay: "Hoziroq yozing!", caption: "🎂 Tort kerakmi?", hashtags: ["#tort"] }) }] };
     if (/Taqdimot slaydlari/.test(text)) return { model: MODEL, stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: "text", text: JSON.stringify({ ok: true, reason: "", lang: "uz", name: "Firibgarlikdan himoya", tagline: "Oila uchun 5 qoida", emoji: "🛡", palette: "navy", style: "bold", slides: [{ emoji: "🔐", title: "SMS kodni aytmang", bullets: ["Bank hech qachon so'ramaydi"] }, { emoji: "🔗", title: "Havolani tekshiring", bullets: ["Harfma-harf o'qing"] }], closing: "Rahmat!" }) }] };
     const menyu = /Menyu sayt/.test(text);
     const data = { ok: true, reason: "", lang: "uz", name: "Shirin <b>Tort</b>", tagline: "Uyda pishirilgan mazali tortlar", emoji: "🎂", palette: "plum", style: "playful",
@@ -301,7 +306,8 @@ function createStudio({ store, claude, budgetUsd, plans, services, notifyOwner =
   async function generate(kind, body) {
     const prompt = cut(body.prompt, 400);
     const items = kind === "menyu" ? String(body.items || "").split("\n").map(l => cut(l, 120)).filter(Boolean).slice(0, 60).join("\n") : "";
-    const user = `${TASK[kind]}\n\n<mijoz_tasviri>\n${prompt}\n</mijoz_tasviri>` + (items ? `\n\n<taomlar_royxati>\n${items}\n</taomlar_royxati>` : "");
+    const photos = kind === "video" ? Math.max(0, Math.min(6, Math.round(Number(body.photos) || 0))) : 0;
+    const user = `${TASK[kind]}${kind === "video" ? (photos ? `\n\nMijoz ${photos} ta rasm yukladi — 1–2 sahnada visual.type = photo ishlat.` : "\n\nMijoz rasm yuklamadi — photo ishlatma.") : ""}\n\n<mijoz_tasviri>\n${prompt}\n</mijoz_tasviri>` + (items ? `\n\n<taomlar_royxati>\n${items}\n</taomlar_royxati>` : "");
     const r = await client.beta.messages.create({
       model: MODEL,
       max_tokens: 8000,

@@ -51,231 +51,305 @@
     return words.map(x => ({ w: x.w, line: x.line, t: LEAD + x.t }));
   }
 
-  // ---------------- Bezaklar (bir marta tayyorlanadi) ----------------
-  function makeGrain() {
-    const c = Object.assign(document.createElement("canvas"), { width: 256, height: 256 }), x = c.getContext("2d"), img = x.createImageData(256, 256), r = rng(7);
-    for (let i = 0; i < img.data.length; i += 4) { const v = r() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
-    x.putImageData(img, 0, 0); return c;
+  // ---------------- Uslub: och fon, burchakda doiralar, qalin chiziqli kartalar (AHdigital Reels uslubi) ----------------
+  const INK = "#1d1b1a", PAPER = "#fffdf8";
+  const lum = hex => { const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; };
+  const popS = (lt, delay, dur = .45) => easeBack((lt - delay) / dur);
+  const fadeA = (lt, delay, dur = .3) => clamp((lt - delay) / dur);
+  function withPop(ctx, cx, cy, s, a, fn) { if (s <= 0.001 || a <= 0) return; ctx.save(); ctx.globalAlpha *= clamp(a); ctx.translate(cx, cy); ctx.scale(s, s); ctx.translate(-cx, -cy); fn(); ctx.restore(); }
+  function card(ctx, x, y, w, h, { fill = PAPER, r = 36, sh = 16, line = 6 } = {}) {
+    ctx.fillStyle = INK; rr(ctx, x + sh, y + sh, w, h, r); ctx.fill();
+    ctx.fillStyle = fill; rr(ctx, x, y, w, h, r); ctx.fill(); ctx.lineWidth = line; ctx.strokeStyle = INK; ctx.stroke();
   }
-  function makeDecor(seed, n) {
-    const r = rng(seed), list = [];
-    for (let i = 0; i < n; i++) list.push({ kind: ["ring", "dot", "plus", "spark", "ring"][Math.floor(r() * 5)], x: r(), y: r(), s: 18 + r() * 70, sp: .2 + r() * .6, rot: r() * 6, a: .12 + r() * .22 });
-    return list;
+  function centerText(ctx, text, cx, cy, font, color, maxW) {
+    ctx.font = font; ctx.fillStyle = color; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    let s = String(text); if (maxW) while (s.length > 3 && ctx.measureText(s).width > maxW) s = s.slice(0, -2) + "…";
+    ctx.fillText(s, cx, cy); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
   }
-
-  // ---------------- Bitta bo'lakni chizish ----------------
-  function drawBg(ctx, V, i, lt) {
-    const { p, imgs } = V, g = V.plan.segs[i], k = clamp(lt / g.dur), t = g.start + lt;
-    const im = imgs.length ? imgs[i % imgs.length] : null;
-    if (im) {
-      const sc = Math.max(W / im.width, H / im.height) * (1.08 + .12 * k), dx = (i % 2 ? -1 : 1) * 50 * (k - .5), dy = (i % 3 - 1) * 30 * k;
-      ctx.drawImage(im, (W - im.width * sc) / 2 + dx, (H - im.height * sc) / 2 + dy, im.width * sc, im.height * sc);
-      ctx.fillStyle = hexA(p.dark, .42); ctx.fillRect(0, 0, W, H);   // matn o'qilsin: rasm biroz qorong'ilashadi
-      const gr = ctx.createLinearGradient(0, 0, 0, H);
-      gr.addColorStop(0, "rgba(0,0,0,.5)"); gr.addColorStop(.25, "rgba(0,0,0,.05)"); gr.addColorStop(.5, hexA(p.dark, .55)); gr.addColorStop(1, hexA(p.dark, .97));
-      ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
-    } else {
-      const gr = ctx.createLinearGradient(0, 0, W, H), alt = i % 2;
-      gr.addColorStop(0, alt ? p.accent : p.dark); gr.addColorStop(1, alt ? p.dark : p.accent);
-      ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
-      const blob = (x, y, rad, col, a) => { const rg = ctx.createRadialGradient(x, y, 0, x, y, rad); rg.addColorStop(0, hexA(col, a)); rg.addColorStop(1, hexA(col, 0)); ctx.fillStyle = rg; ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2); };
-      blob(W * (.78 + .1 * Math.sin(t * .7)), H * (.18 + .05 * Math.cos(t * .9)), 700, p.accent2, .55);
-      blob(W * (.15 + .1 * Math.cos(t * .5)), H * (.72 + .06 * Math.sin(t * .8)), 650, alt ? p.dark : p.accent, .6);
-      blob(W * .5, H * (.45 + .05 * Math.sin(t * 1.1)), 500, "#ffffff", .08);
-    }
-    // bezaklar — sekin suzadi
-    ctx.save();
-    for (const o of V.decor[i % V.decor.length]) {
-      const x = o.x * W + Math.sin(t * o.sp + o.rot) * 40, y = ((o.y - t * o.sp * .02) % 1 + 1) % 1 * H, a = o.a * (im ? .6 : 1);
-      ctx.globalAlpha = a; ctx.strokeStyle = ctx.fillStyle = "#fff"; ctx.lineWidth = 5;
-      ctx.save(); ctx.translate(x, y); ctx.rotate(o.rot + t * o.sp);
-      if (o.kind === "ring") { ctx.beginPath(); ctx.arc(0, 0, o.s, 0, 7); ctx.stroke(); }
-      else if (o.kind === "dot") { ctx.beginPath(); ctx.arc(0, 0, o.s * .18, 0, 7); ctx.fill(); }
-      else if (o.kind === "plus") { ctx.fillRect(-o.s * .4, -4, o.s * .8, 8); ctx.fillRect(-4, -o.s * .4, 8, o.s * .8); }
-      else { ctx.beginPath(); for (let j = 0; j < 8; j++) { const rad = j % 2 ? o.s * .12 : o.s * .45, an = j * Math.PI / 4; ctx.lineTo(Math.cos(an) * rad, Math.sin(an) * rad); } ctx.closePath(); ctx.fill(); }
-      ctx.restore();
-    }
-    ctx.restore(); ctx.globalAlpha = 1;
+  // Bir necha qatorga sig'adigan matn (markazda). Qaytaradi: balandlik
+  function block(ctx, text, cx, top, { font, weight, size, min, maxW, maxLines, color, lh = 1.12 }) {
+    const fit = fitText(ctx, text, font, weight, maxW, maxLines, size, min);
+    ctx.fillStyle = color; ctx.textAlign = "center"; ctx.textBaseline = "top";
+    fit.lines.forEach((l, j) => ctx.fillText(l, cx, top + j * fit.px * lh));
+    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    return fit.lines.length * fit.px * lh;
   }
-
-  // So'zma-so'z chiqadigan sarlavha. hi — ajratiladigan so'z (marker bilan). Natija: matnning yuqori va pastki chegarasi.
-  function kinetic(ctx, V, text, { x, y, maxW, maxLines, size, min, align = "left", lt, delay = 0, hi = -1, color = "#fff", font }) {
-    const fit = fitText(ctx, text, font, V.st.w, maxW, maxLines, size, min), lh = fit.px * 1.1;
-    ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
-    let yy = y, wi = 0;
+  function chip(ctx, V, text, cx, cy, { fill = V.chipFill, color = V.chipInk, size = 38, a = 1, mono = false } = {}) {
+    if (a <= 0 || !text) return;
+    ctx.save(); ctx.globalAlpha *= a; ctx.font = `700 ${size}px ${mono ? "ui-monospace, Menlo, monospace" : V.I}`;
+    const tw = Math.min(ctx.measureText(text).width, W - 200), h = size * 1.9, w = tw + size * 1.6;
+    ctx.fillStyle = fill; rr(ctx, cx - w / 2, cy - h / 2, w, h, h / 2); ctx.fill();
+    centerText(ctx, text, cx, cy + 2, `700 ${size}px ${mono ? "ui-monospace, Menlo, monospace" : V.I}`, color, W - 200);
+    ctx.restore();
+  }
+  // Sarlavha: so'zma-so'z chiqadi, asosiy so'z rangli
+  function title(ctx, V, text, cy, lt, delay, { size = 112, min = 64, maxLines = 3 } = {}) {
+    const F = V.F, fit = fitText(ctx, text, F, V.st.w, W - 160, maxLines, size, min), lh = fit.px * 1.1, hi = hiIndex(text);
+    let y = cy - (fit.lines.length - 1) * lh / 2, wi = 0;
     for (const line of fit.lines) {
-      const ws = line.split(" "), total = ctx.measureText(line).width;
-      let cx = align === "center" ? x - total / 2 : x;
+      const ws = line.split(" "), sp = ctx.measureText(" ").width, total = ctx.measureText(line).width;
+      let x = W / 2 - total / 2;
       for (const w of ws) {
-        const a = clamp((lt - delay - wi * .07) / .35), e = easeBack(a), ww = ctx.measureText(w).width, sp = ctx.measureText(" ").width;
-        if (a > 0) {
-          ctx.save(); ctx.translate(cx + ww / 2, yy - fit.px * .35); ctx.scale(.6 + .4 * e, .6 + .4 * e); ctx.translate(0, (1 - e) * 40);
-          ctx.globalAlpha = clamp(a * 2);
-          if (wi === hi) {   // marker: chapdan o'ngga chiziladi
-            const m = easeOut((lt - delay - wi * .07 - .25) / .4);
-            ctx.fillStyle = V.p.accent2; rr(ctx, -ww / 2 - 14, -fit.px * .62, (ww + 28) * m, fit.px * 1.02, 14); ctx.fill();
-            ctx.fillStyle = m > .5 ? V.p.dark : color;
-          } else { ctx.fillStyle = color; ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 6; }
-          ctx.fillText(w, -ww / 2, fit.px * .35); ctx.shadowColor = "transparent";
-          ctx.restore();
-        }
-        cx += ww + sp; wi++;
+        const ww = ctx.measureText(w).width, a = clamp((lt - delay - wi * .06) / .3), e = easeBack(a);
+        if (a > 0) { ctx.save(); ctx.globalAlpha *= clamp(a * 1.5); ctx.translate(x + ww / 2, y); ctx.scale(.7 + .3 * e, .7 + .3 * e); ctx.translate(0, (1 - e) * 30);
+          ctx.font = `${V.st.w} ${fit.px}px ${F}`; ctx.textBaseline = "middle"; ctx.fillStyle = wi === hi ? V.p.accent : V.ink; ctx.fillText(w, -ww / 2, 0); ctx.restore(); }
+        x += ww + sp; wi++;
       }
-      yy += lh;
+      y += lh;
     }
-    ctx.globalAlpha = 1;
-    return { top: y - fit.px, bottom: y + (fit.lines.length - 1) * lh, px: fit.px };
+    return { top: cy - (fit.lines.length - 1) * lh / 2 - fit.px / 2, bottom: cy + (fit.lines.length - 1) * lh / 2 + fit.px / 2 };
   }
-  const hiIndex = text => { const ws = String(text).split(/\s+/); let best = -1, len = 3; ws.forEach((w, i) => { const l = w.replace(/[^\p{L}\d]/gu, "").length; if (l > len) { len = l; best = i; } }); return best; };
+  const hiIndex = text => { const ws = String(text).split(/\s+/); let best = -1, len = 3; ws.forEach((w, i) => { const l = w.replace(/[^\p{L}\d%]/gu, "").length + (/\d/.test(w) ? 10 : 0); if (l > len) { len = l; best = i; } }); return best; };
+  function emojiAt(ctx, V, e, x, y, size) { ctx.font = `${size}px ${V.I}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#000"; ctx.fillText(e, x, y + size * .05); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; }
+  function photoFit(ctx, im, x, y, w, h) { const s = Math.max(w / im.width, h / im.height); ctx.save(); rr(ctx, x, y, w, h, 22); ctx.clip(); ctx.drawImage(im, x + (w - im.width * s) / 2, y + (h - im.height * s) / 2, im.width * s, im.height * s); ctx.restore(); }
 
-  function sticker(ctx, V, emoji, x, y, size, lt, delay, t) {
-    const a = clamp((lt - delay) / .55); if (a <= 0) return;
-    const e = easeBack(a), wob = Math.sin(t * 3.2) * .06, fl = Math.sin(t * 2.1) * 10;
-    ctx.save(); ctx.translate(x, y + fl); ctx.rotate(wob + (1 - e) * -.6); ctx.scale(e, e);
-    ctx.fillStyle = "rgba(255,255,255,.95)"; ctx.shadowColor = "rgba(0,0,0,.25)"; ctx.shadowBlur = 30; ctx.shadowOffsetY = 12;
-    ctx.beginPath(); ctx.arc(0, 0, size * .62, 0, 7); ctx.fill(); ctx.shadowColor = "transparent";
-    ctx.font = `${size * .72}px ${V.I}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#000"; ctx.fillText(emoji, 0, size * .04);
-    ctx.restore(); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+  function drawBg(ctx, V, t) {
+    const { p } = V;
+    ctx.fillStyle = V.bg; ctx.fillRect(0, 0, W, H);
+    const wob = Math.sin(t * .9) * 18;
+    ctx.fillStyle = hexA(p.accent2, V.dark ? .35 : .55); ctx.beginPath(); ctx.arc(W + 30, -30, 360 + wob, 0, 7); ctx.fill();
+    ctx.fillStyle = hexA(p.accent, V.dark ? .3 : .22); ctx.beginPath(); ctx.arc(-50, H + 40, 400 - wob, 0, 7); ctx.fill();
+    ctx.fillStyle = hexA(p.accent, .1); ctx.beginPath(); ctx.arc(W - 120, H * .62 + wob, 90, 0, 7); ctx.fill();
   }
-  function burst(ctx, x, y, lt, delay, col) {   // emoji chiqqanda halqalar
-    const a = (lt - delay) / .8; if (a <= 0 || a >= 1) return;
-    ctx.save(); ctx.strokeStyle = col; for (let j = 0; j < 2; j++) { const q = clamp(a - j * .15); ctx.globalAlpha = (1 - q) * .8; ctx.lineWidth = 10 * (1 - q); ctx.beginPath(); ctx.arc(x, y, 120 + 260 * easeOut(q), 0, 7); ctx.stroke(); } ctx.restore();
-  }
-  function pill(ctx, V, text, x, y, lt, delay, align = "left") {
-    const a = easeOut((lt - delay) / .45); if (a <= 0) return;
-    ctx.font = `600 44px ${V.I}`; const lines = wrap(ctx, text, W - 220).slice(0, 2);
-    lines.forEach((l, j) => {
-      const tw = ctx.measureText(l).width, bx = align === "center" ? x - tw / 2 - 30 : x, by = y + j * 78 + (1 - a) * 30;
-      ctx.globalAlpha = a; ctx.fillStyle = "rgba(255,255,255,.16)"; rr(ctx, bx, by - 50, tw + 60, 70, 35); ctx.fill();
-      ctx.fillStyle = "#fff"; ctx.fillText(l, bx + 30, by);
+
+  // ---------------- Vizual elementlar (Claude har sahnaga bittasini tanlaydi) ----------------
+  const AREA = { cx: W / 2, cy: 1030, w: 900, h: 620 };
+  function vStat(ctx, V, v, lt) {
+    const w = 780, h = 460, x = W / 2 - w / 2, y = AREA.cy - h / 2 - 20;
+    withPop(ctx, W / 2, AREA.cy, popS(lt, .3), fadeA(lt, .3), () => {
+      card(ctx, x, y, w, h);
+      const m = String(v.big).match(/^([^\d]*)(\d+(?:[.,]\d+)?)(.*)$/), k = easeOut((lt - .45) / .9);
+      let big = v.big;
+      if (m) { const n = parseFloat(m[2].replace(",", ".")), dec = (m[2].split(/[.,]/)[1] || "").length; big = m[1] + (n * k).toFixed(dec).replace(".", m[2].includes(",") ? "," : ".") + m[3]; }
+      ctx.font = `${V.st.w} 200px ${V.F}`; let px = 200; while (px > 90 && ctx.measureText(big).width > w - 100) { px -= 10; ctx.font = `${V.st.w} ${px}px ${V.F}`; }
+      centerText(ctx, big, W / 2, y + h * .44, `${V.st.w} ${px}px ${V.F}`, INK);
+      if (v.small) centerText(ctx, v.small, W / 2, y + h * .8, `600 42px ${V.I}`, "#6b625b", w - 80);
     });
-    ctx.globalAlpha = 1;
+    if (v.a) withPop(ctx, W / 2 + 300, AREA.cy - 250, popS(lt, 1.2, .4), 1, () => {
+      ctx.save(); ctx.translate(W / 2 + 300, AREA.cy - 250); ctx.rotate(.12); ctx.font = `800 40px ${V.I}`;
+      const tw = ctx.measureText(v.a).width + 60; ctx.fillStyle = V.p.accent; rr(ctx, -tw / 2, -40, tw, 80, 14); ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(v.a, 0, 3); ctx.restore();
+    });
   }
-  // Karaoke subtitr: joriy gapning 4 so'zlik bo'lagi, aytilayotgan so'z ajratiladi
-  function subtitles(ctx, V, i, t) {
-    const ws = V.words.filter(w => w.line === i); if (!ws.length || t < ws[0].t - .1) return;
-    const chunks = []; let cur = [];
-    for (const w of ws) { if (cur.length >= 4 || cur.reduce((n, x) => n + x.w.length + 1, 0) + w.w.length > 24) { chunks.push(cur); cur = []; } cur.push(w); }
-    if (cur.length) chunks.push(cur);
-    let ch = chunks[0]; for (const c of chunks) if (c[0].t <= t) ch = c;
-    const active = ch.filter(w => w.t <= t).length - 1;
-    ctx.font = `800 64px ${V.I}`; ctx.textBaseline = "alphabetic"; ctx.lineJoin = "round";
-    const sp = ctx.measureText(" ").width, total = ch.reduce((n, w) => n + ctx.measureText(w.w.toUpperCase()).width, 0) + sp * (ch.length - 1);
-    const lines = total > W - 140 ? [ch.slice(0, Math.ceil(ch.length / 2)), ch.slice(Math.ceil(ch.length / 2))] : [ch];
-    lines.forEach((ln, li) => {
-      const lw = ln.reduce((n, w) => n + ctx.measureText(w.w.toUpperCase()).width, 0) + sp * (ln.length - 1);
-      let x = (W - lw) / 2; const y = H - 380 + li * 84;
-      for (const w of ln) {
-        const txt = w.w.toUpperCase(), ww = ctx.measureText(txt).width, on = ch.indexOf(w) === active, pop = on ? 1 + .1 * (1 - clamp((t - w.t) / .2)) : 1;
-        ctx.save(); ctx.translate(x + ww / 2, y); ctx.scale(pop, pop);
-        ctx.lineWidth = 14; ctx.strokeStyle = "rgba(0,0,0,.7)"; ctx.strokeText(txt, -ww / 2, 0);
-        ctx.fillStyle = on ? V.p.accent2 : ch.indexOf(w) < active ? "#fff" : "rgba(255,255,255,.8)"; ctx.fillText(txt, -ww / 2, 0);
-        ctx.restore(); x += ww + sp;
+  function vVs(ctx, V, v, lt) {
+    const w = 400, h = 430, y = AREA.cy - h / 2 - 20;
+    const side = (x, text, dark, delay) => withPop(ctx, x + w / 2, y + h / 2, popS(lt, delay), fadeA(lt, delay), () => {
+      card(ctx, x, y, w, h, { fill: dark ? (V.dark ? V.p.accent : INK) : PAPER });
+      block(ctx, text, x + w / 2, y + 70, { font: V.F, weight: V.st.w, size: 76, min: 40, maxW: w - 60, maxLines: 4, color: dark ? (V.dark ? V.p.dark : "#fff") : INK });
+    });
+    side(W / 2 - w - 30, v.a || "", false, .3);
+    side(W / 2 + 30, v.b || "", true, .75);
+    withPop(ctx, W / 2, AREA.cy, popS(lt, .55, .35), 1, () => { ctx.fillStyle = V.p.accent; ctx.beginPath(); ctx.arc(W / 2, AREA.cy - 20, 56, 0, 7); ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke(); centerText(ctx, "vs", W / 2, AREA.cy - 20, `900 48px ${V.I}`, "#fff"); });
+    if (v.small) centerText(ctx, v.small, W / 2, y + h + 80, `600 40px ${V.I}`, V.muted, W - 160);
+  }
+  function vChecklist(ctx, V, v, lt) {
+    const items = (v.items || []).slice(0, 4), rowH = 128, gap = 34, total = items.length * rowH + (items.length - 1) * gap, y0 = AREA.cy - total / 2 - 10;
+    items.forEach((it, j) => {
+      const y = y0 + j * (rowH + gap), d = .3 + j * .35, a = easeOut((lt - d) / .4);
+      if (a <= 0) return;
+      ctx.save(); ctx.globalAlpha *= a; ctx.translate((1 - a) * -120, 0);
+      card(ctx, 90, y, 900, rowH, { r: 28, sh: 12 });
+      const em = /^\p{Extended_Pictographic}/u.test(it) ? [...it][0] : null, txt = em ? it.slice(em.length).trim() : it;
+      const ck = popS(lt, d + .25, .35);
+      withPop(ctx, 170, y + rowH / 2, ck, 1, () => { ctx.fillStyle = V.p.accent2; ctx.beginPath(); ctx.arc(170, y + rowH / 2, 42, 0, 7); ctx.fill(); emojiAt(ctx, V, em || "✅", 170, y + rowH / 2, 48); });
+      ctx.font = `700 44px ${V.I}`; ctx.fillStyle = INK; ctx.textBaseline = "middle"; let s = txt; while (s.length > 3 && ctx.measureText(s).width > 740) s = s.slice(0, -2) + "…"; ctx.fillText(s, 236, y + rowH / 2 + 2); ctx.textBaseline = "alphabetic";
+      ctx.restore();
+    });
+  }
+  function bubble(ctx, V, text, right, y, lt, delay) {
+    const a = easeOut((lt - delay) / .35); if (a <= 0) return 0;
+    ctx.font = `600 44px ${V.I}`; const lines = wrap(ctx, text, 620).slice(0, 3), tw = Math.max(...lines.map(l => ctx.measureText(l).width)), w = tw + 80, h = lines.length * 58 + 56;
+    const x = right ? W - 90 - w : 90;
+    withPop(ctx, right ? x + w : x, y + h, .8 + .2 * a, a, () => {
+      card(ctx, x, y, w, h, { fill: right ? V.p.accent : PAPER, r: 34, sh: 10 });
+      ctx.font = `600 44px ${V.I}`; ctx.fillStyle = right ? "#fff" : INK; lines.forEach((l, j) => ctx.fillText(l, x + 40, y + 70 + j * 58));
+    });
+    return h;
+  }
+  function vChat(ctx, V, v, lt) {
+    const items = (v.items || []).slice(0, 3); let y = AREA.cy - 280;
+    items.forEach((it, j) => {
+      const d = .3 + j * .9;
+      if (j > 0 && lt > d - .6 && lt < d) {   // yozmoqda… nuqtalari
+        const x = j % 2 ? W - 90 - 170 : 90; card(ctx, x, y, 170, 90, { fill: j % 2 ? V.p.accent : PAPER, r: 45, sh: 8 });
+        for (let q = 0; q < 3; q++) { ctx.fillStyle = j % 2 ? "#fff" : INK; ctx.globalAlpha = .4 + .6 * Math.max(0, Math.sin(lt * 9 - q)); ctx.beginPath(); ctx.arc(x + 50 + q * 35, y + 45, 10, 0, 7); ctx.fill(); }
+        ctx.globalAlpha = 1;
       }
+      const h = bubble(ctx, V, it, j % 2 === 1, y, lt, d); y += (h || 0) + 50;
+    });
+  }
+  function vProgress(ctx, V, v, lt) {
+    const w = 900, h = 320, x = 90, y = AREA.cy - h / 2 - 20, pct = clamp((v.pct || 0) / 100), k = easeOut((lt - .6) / 1.1);
+    withPop(ctx, W / 2, AREA.cy, popS(lt, .3), fadeA(lt, .3), () => {
+      card(ctx, x, y, w, h);
+      ctx.font = `700 46px ${V.I}`; ctx.fillStyle = INK; let s = v.a || v.small || ""; while (s.length > 3 && ctx.measureText(s).width > w - 260) s = s.slice(0, -2) + "…"; ctx.fillText(s, x + 50, y + 90);
+      centerText(ctx, Math.round((v.pct || 0) * k) + "%", x + w - 110, y + 78, `${V.st.w} 64px ${V.F}`, V.p.accent);
+      ctx.fillStyle = hexA(V.p.accent, .18); rr(ctx, x + 50, y + 160, w - 100, 56, 28); ctx.fill();
+      ctx.fillStyle = V.p.accent; rr(ctx, x + 50, y + 160, Math.max(56, (w - 100) * pct * k), 56, 28); ctx.fill();
+      if (v.small && v.a) { ctx.font = `500 36px ${V.I}`; ctx.fillStyle = "#6b625b"; ctx.fillText(v.small, x + 50, y + 272); }
+    });
+  }
+  function vSteps(ctx, V, v, lt) {
+    const items = (v.items || []).slice(0, 3), n = items.length || 1, xs = items.map((_, j) => W / 2 + (j - (n - 1) / 2) * 310), y = AREA.cy - 90;
+    const lk = easeOut((lt - .4) / (n * .45));
+    ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.setLineDash([18, 16]); ctx.beginPath(); ctx.moveTo(xs[0], y); ctx.lineTo(xs[0] + (xs[n - 1] - xs[0]) * lk, y); ctx.stroke(); ctx.setLineDash([]);
+    items.forEach((it, j) => {
+      const d = .35 + j * .45;
+      withPop(ctx, xs[j], y, popS(lt, d), fadeA(lt, d), () => {
+        ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(xs[j] + 10, y + 10, 90, 0, 7); ctx.fill();
+        ctx.fillStyle = j === n - 1 ? V.p.accent : PAPER; ctx.beginPath(); ctx.arc(xs[j], y, 90, 0, 7); ctx.fill(); ctx.lineWidth = 6; ctx.stroke();
+        centerText(ctx, String(j + 1), xs[j], y + 4, `${V.st.w} 90px ${V.F}`, j === n - 1 ? "#fff" : INK);
+        block(ctx, it, xs[j], y + 130, { font: V.I, weight: 700, size: 40, min: 30, maxW: 280, maxLines: 3, color: V.ink });
+      });
+    });
+  }
+  function vEmoji(ctx, V, v, sc, lt) {
+    const e = [...String(v.big || sc.emoji || "⭐")].filter(ch => !/[\s\d]/.test(ch)).join("") || sc.emoji, n = Math.max(1, Math.min(12, Math.round(v.pct || 8))), cols = n > 8 ? 4 : n > 4 ? 4 : n, rows = Math.ceil(n / cols);
+    const cw = 820, ch = rows * 170 + 80, x = W / 2 - cw / 2, y = AREA.cy - ch / 2 - 40;
+    withPop(ctx, W / 2, AREA.cy, popS(lt, .2), fadeA(lt, .2), () => card(ctx, x, y, cw, ch));
+    for (let j = 0; j < n; j++) {
+      const cx = W / 2 + ((j % cols) - (cols - 1) / 2) * 180, cy = y + 40 + 85 + Math.floor(j / cols) * 170;
+      withPop(ctx, cx, cy, popS(lt, .45 + j * .1, .3), 1, () => emojiAt(ctx, V, e, cx, cy, 110));
+    }
+    if (v.small) centerText(ctx, v.small, W / 2, y + ch + 90, `700 46px ${V.I}`, V.ink, W - 160);
+  }
+  function vCard(ctx, V, v, sc, lt) {
+    const w = 820, h = 520, x = W / 2 - w / 2, y = AREA.cy - h / 2 - 20;
+    withPop(ctx, W / 2, AREA.cy, popS(lt, .3), fadeA(lt, .3), () => {
+      card(ctx, x, y, w, h);
+      emojiAt(ctx, V, sc.emoji || "✨", W / 2, y + 130, 140);
+      const top = y + 240;
+      if (v.big) block(ctx, v.big, W / 2, top, { font: V.F, weight: V.st.w, size: 76, min: 44, maxW: w - 100, maxLines: 2, color: INK });
+      if (v.small) centerText(ctx, v.small, W / 2, y + h - 70, `600 40px ${V.I}`, "#6b625b", w - 80);
+    });
+  }
+  function vPhoto(ctx, V, v, sc, lt, k) {
+    const im = V.imgs[k % V.imgs.length], w = 760, h = 700, x = W / 2 - w / 2, y = AREA.cy - h / 2 - 30, a = popS(lt, .25, .5);
+    withPop(ctx, W / 2, AREA.cy, a, fadeA(lt, .25), () => {
+      ctx.save(); ctx.translate(W / 2, AREA.cy); ctx.rotate((k % 2 ? 1 : -1) * .035); ctx.translate(-W / 2, -AREA.cy);
+      card(ctx, x, y, w, h, { r: 30 });
+      const z = 1 + .06 * clamp(lt / 3.4); ctx.save(); rr(ctx, x + 30, y + 30, w - 60, h - 150, 22); ctx.clip(); ctx.translate(W / 2, y + 30 + (h - 150) / 2); ctx.scale(z, z); ctx.translate(-W / 2, -(y + 30 + (h - 150) / 2)); photoFit(ctx, im, x + 30, y + 30, w - 60, h - 150); ctx.restore();
+      centerText(ctx, v.small || v.big || "", W / 2, y + h - 62, `700 42px ${V.I}`, INK, w - 80);
+      ctx.restore();
+    });
+  }
+  function visual(ctx, V, sc, lt, k) {
+    const v = sc.visual || {}, type = v.type === "photo" && !V.imgs.length ? "card" : v.type;
+    if (type === "stat" && v.big) return vStat(ctx, V, v, lt);
+    if (type === "vs" && v.a && v.b) return vVs(ctx, V, v, lt);
+    if (type === "checklist" && (v.items || []).length) return vChecklist(ctx, V, v, lt);
+    if (type === "chat" && (v.items || []).length) return vChat(ctx, V, v, lt);
+    if (type === "progress" && v.pct) return vProgress(ctx, V, v, lt);
+    if (type === "steps" && (v.items || []).length) return vSteps(ctx, V, v, lt);
+    if (type === "emoji") return vEmoji(ctx, V, v, sc, lt);
+    if (type === "photo") return vPhoto(ctx, V, v, sc, lt, k);
+    if (V.imgs.length && !v.big) return vPhoto(ctx, V, { small: v.small }, sc, lt, k);
+    return vCard(ctx, V, { big: v.big || sc.text, small: v.big ? v.small : "" }, sc, lt);
+  }
+
+  // Pastdagi qora subtitr: diktor aytayotgan so'z ajratiladi; ovoz bo'lmasa — sahna matni
+  function caption(ctx, V, i, t, lt, text) {
+    let words = null, active = -1;
+    const ws = V.words.filter(w => w.line === i);
+    if (ws.length) {
+      if (t < ws[0].t - .1) return;
+      const chunks = []; let cur = [];
+      for (const w of ws) { if (cur.length >= 5 || cur.reduce((n, x) => n + x.w.length + 1, 0) + w.w.length > 30) { chunks.push(cur); cur = []; } cur.push(w); }
+      if (cur.length) chunks.push(cur);
+      let ch = chunks[0]; for (const c of chunks) if (c[0].t <= t) ch = c;
+      words = ch.map(w => w.w); active = ch.filter(w => w.t <= t).length - 1;
+    } else if (text) { if (lt < .9) return; words = String(text).split(/\s+/); }
+    if (!words) return;
+    ctx.font = `800 50px ${V.I}`;
+    const lines = []; let line = [];
+    for (const [j, w] of words.entries()) { const tryL = [...line, w].join(" "); if (ctx.measureText(tryL).width > W - 260 && line.length) { lines.push(line); line = []; } line.push(w); line.idx = line.idx ?? j; }
+    if (line.length) lines.push(line);
+    const show = lines.slice(0, 2), h = show.length * 66 + 50, wMax = Math.max(...show.map(l => ctx.measureText(l.join(" ")).width)) + 90, y = 1560 - h / 2;
+    ctx.fillStyle = V.chipFill; rr(ctx, W / 2 - wMax / 2, y, wMax, h, 26); ctx.fill();
+    let gi = 0;
+    show.forEach((l, li) => {
+      const lw = ctx.measureText(l.join(" ")).width; let x = W / 2 - lw / 2; const yy = y + 58 + li * 66;
+      for (const w of l) { ctx.fillStyle = gi === active ? V.p.accent2 : V.chipInk; ctx.fillText(w, x, yy); x += ctx.measureText(w + " ").width; gi++; }
     });
   }
 
   function drawSeg(ctx, V, i, lt) {
-    const { d, c, p, st, plan } = V, g = plan.segs[i], t = g.start + lt, F = V.F, I = V.I, P = 80;
-    const beat = Math.exp(-((t % V.beat) / .12));   // musiqa zarbiga mos «puls»
-    drawBg(ctx, V, i, lt);
+    const { d, c, plan } = V, g = plan.segs[i], t = g.start + lt;
     if (g.type === "intro") {
-      const cy = 640;
-      burst(ctx, W / 2, cy, lt, .15, V.p.accent2);
-      if (V.logo) {
-        const e = easeBack((lt - .1) / .6); ctx.save(); ctx.translate(W / 2, cy + Math.sin(t * 2) * 10); ctx.scale(e, e);
-        ctx.fillStyle = "#fff"; rr(ctx, -150, -150, 300, 300, 70); ctx.fill(); const s2 = Math.min(240 / V.logo.width, 240 / V.logo.height);
-        ctx.drawImage(V.logo, -V.logo.width * s2 / 2, -V.logo.height * s2 / 2, V.logo.width * s2, V.logo.height * s2); ctx.restore();
-      } else sticker(ctx, V, d.emoji || "✨", W / 2, cy, 330, lt, .1, t);
-      ctx.font = `${st.w} 130px ${F}`;
-      kinetic(ctx, V, d.name, { x: W / 2, y: 1040, maxW: W - 2 * P, maxLines: 3, size: 150, min: 84, align: "center", lt, delay: .45, hi: hiIndex(d.name), font: F });
-      if (d.tagline) { ctx.textAlign = "left"; pill(ctx, V, d.tagline, W / 2, 1330, lt, 1.05, "center"); }
-    } else if (g.type === "scene") {
-      const sc = g.sc, left = g.k % 2 === 0, hasImg = V.imgs.length > 0;
-      // sahna raqami
-      const na = easeOut((lt - .05) / .4);
-      ctx.globalAlpha = na; ctx.font = `${st.w} 54px ${F}`; ctx.fillStyle = V.p.accent2;
-      const no = String(g.k + 1).padStart(2, "0"); ctx.textAlign = left ? "left" : "center"; ctx.fillText(no, left ? P : W / 2, hasImg ? 1010 : 790); ctx.globalAlpha = 1; ctx.textAlign = "left";
-      // stiker
-      if (left) sticker(ctx, V, sc.emoji, W - 260, hasImg ? 420 : 520, 300 * (1 + .03 * beat), lt, .05, t);
-      else sticker(ctx, V, sc.emoji, W / 2, hasImg ? 420 : 520, 300 * (1 + .03 * beat), lt, .05, t);
-      ctx.font = `${st.w} 120px ${F}`;
-      const r = kinetic(ctx, V, sc.title, { x: left ? P : W / 2, y: hasImg ? 1130 : 950, maxW: W - 2 * P, maxLines: 3, size: 128, min: 76, align: left ? "left" : "center", lt, delay: .25, hi: hiIndex(sc.title), font: F });
-      const la = easeOut((lt - .5) / .4);
-      ctx.fillStyle = V.p.accent2; ctx.globalAlpha = la; rr(ctx, left ? P : W / 2 - 80, r.bottom + 50, 160 * la, 14, 7); ctx.fill(); ctx.globalAlpha = 1;
-      if (V.words.length) subtitles(ctx, V, i, t);
-      else if (sc.text) { ctx.font = `600 44px ${I}`; pill(ctx, V, sc.text, left ? P : W / 2, r.bottom + 170, lt, .8, left ? "left" : "center"); }
-    } else {
-      ctx.font = `${st.w} 110px ${F}`;
-      if (V.logo) { const e = easeBack(lt / .5); ctx.save(); ctx.translate(W / 2, 330); ctx.scale(e, e); ctx.fillStyle = "#fff"; rr(ctx, -95, -95, 190, 190, 46); ctx.fill(); const s2 = Math.min(150 / V.logo.width, 150 / V.logo.height); ctx.drawImage(V.logo, -V.logo.width * s2 / 2, -V.logo.height * s2 / 2, V.logo.width * s2, V.logo.height * s2); ctx.restore(); }
-      else sticker(ctx, V, d.emoji || "✨", W / 2, 330, 200, lt, 0, t);
-      kinetic(ctx, V, d.name, { x: W / 2, y: 640, maxW: W - 2 * P, maxLines: 2, size: 120, min: 72, align: "center", lt, delay: .15, hi: -1, font: F });
-      if (d.cta) {
-        const a = easeBack((lt - .55) / .5), pulse = 1 + .05 * beat;
-        ctx.font = `800 64px ${I}`; const tw = ctx.measureText(d.cta).width, bw = tw + 150, bh = 150;
-        if (a > 0) {
-          ctx.save(); ctx.translate(W / 2, 900); ctx.scale(a * pulse, a * pulse);
-          ctx.shadowColor = hexA(p.accent2, .6); ctx.shadowBlur = 50; ctx.fillStyle = p.accent2; rr(ctx, -bw / 2, -bh / 2, bw, bh, 75); ctx.fill(); ctx.shadowColor = "transparent";
-          ctx.fillStyle = p.dark; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(d.cta, 0, 4); ctx.restore();
-          // bosayotgan barmoq
-          const tap = Math.max(0, Math.sin((t - .55) * 5)); ctx.font = `110px ${I}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.globalAlpha = clamp((lt - 1) / .3); ctx.fillStyle = "#000";
-          ctx.fillText("👆", W / 2 + bw / 2 - 40, 1010 + tap * 24); ctx.globalAlpha = 1; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
-        }
-      }
-      const lines = [c.phone && ["📞", c.phone], c.telegram && ["✈️", "@" + c.telegram], c.instagram && ["📸", "@" + c.instagram], c.address && ["📍", c.address]].filter(Boolean);
-      lines.forEach(([ic, tx], j) => {
-        const a = easeOut((lt - 1.1 - j * .15) / .45); if (a <= 0) return;
-        const y = 1180 + j * 140, x = P + (1 - a) * -120;
-        ctx.globalAlpha = a; ctx.fillStyle = "rgba(255,255,255,.14)"; rr(ctx, x, y - 70, W - 2 * P, 112, 30); ctx.fill();
-        ctx.font = `52px ${I}`; ctx.fillStyle = "#000"; ctx.textBaseline = "middle"; ctx.fillText(ic, x + 36, y - 12);
-        ctx.font = `700 46px ${I}`; ctx.fillStyle = "#fff"; ctx.fillText(String(tx).slice(0, 34), x + 120, y - 12); ctx.textBaseline = "alphabetic";
+      if (V.logo || V.imgs.length) {
+        const im = V.logo || V.imgs[0], logo = !!V.logo, s = 380;
+        withPop(ctx, W / 2, 620, popS(lt, .1, .55), 1, () => {
+          ctx.save(); ctx.translate(W / 2, 620); ctx.rotate(-.04 + .02 * Math.sin(t * 2)); ctx.translate(-W / 2, -620);
+          if (logo) { card(ctx, W / 2 - s / 2, 620 - s / 2, s, s, { r: 60 }); const k2 = Math.min((s - 80) / im.width, (s - 80) / im.height); ctx.drawImage(im, W / 2 - im.width * k2 / 2, 620 - im.height * k2 / 2, im.width * k2, im.height * k2); }
+          else { card(ctx, W / 2 - 330, 620 - 260, 660, 520, { r: 30 }); photoFit(ctx, im, W / 2 - 300, 620 - 230, 600, 460); }
+          ctx.restore();
+        });
+      } else withPop(ctx, W / 2, 620, popS(lt, .1, .55), 1, () => {
+        ctx.save(); ctx.translate(W / 2, 620); ctx.rotate(-.06 + .03 * Math.sin(t * 2)); ctx.translate(-W / 2, -620);
+        card(ctx, W / 2 - 170, 620 - 170, 340, 340, { r: 70, fill: V.p.accent2 }); emojiAt(ctx, V, d.emoji || "✨", W / 2, 620, 190); ctx.restore();
       });
-      ctx.globalAlpha = 1;
+      title(ctx, V, d.name, 1030, lt, .45, { size: 140, min: 80 });
+      chip(ctx, V, d.tagline, W / 2, 1290, { a: fadeA(lt, 1.0), size: 40 });
+      caption(ctx, V, i, t, lt, "");
+    } else if (g.type === "scene") {
+      const sc = g.sc;
+      chip(ctx, V, `${g.k + 1} · ${sc.label || sc.emoji}`, W / 2, 230, { a: fadeA(lt, .05), size: 36 });
+      title(ctx, V, sc.title, 460, lt, .15, { size: 108, min: 64 });
+      visual(ctx, V, sc, lt, g.k);
+      caption(ctx, V, i, t, lt, sc.text);
+    } else {
+      const lines = [c.phone && "📞 " + c.phone, c.telegram && "@" + c.telegram, c.instagram && "📸 @" + c.instagram, c.address && "📍 " + c.address].filter(Boolean).slice(0, 3);
+      const nf = fitText(ctx, d.name, V.F, V.st.w, 800, 2, 100, 60), nameH = nf.lines.length * nf.px * 1.12;
+      const w = 900, h = 260 + nameH + 70 + (d.cta ? 210 : 0) + lines.length * 96 + 40, x = W / 2 - w / 2, y = Math.max(300, 860 - h / 2);
+      withPop(ctx, W / 2, y + h / 2, popS(lt, .05, .5), fadeA(lt, .05), () => {
+        card(ctx, x, y, w, h);
+        if (V.logo) { const k2 = Math.min(150 / V.logo.width, 150 / V.logo.height); ctx.drawImage(V.logo, W / 2 - V.logo.width * k2 / 2, y + 150 - V.logo.height * k2 / 2, V.logo.width * k2, V.logo.height * k2); }
+        else emojiAt(ctx, V, d.emoji || "✨", W / 2, y + 150, 130);
+        const hh = block(ctx, d.name, W / 2, y + 260, { font: V.F, weight: V.st.w, size: 100, min: 60, maxW: w - 100, maxLines: 2, color: INK });
+        let yy = y + 260 + hh + 70;
+        if (d.cta) {
+          const pulse = 1 + .045 * Math.exp(-((t % V.beat) / .12)); ctx.font = `800 54px ${V.I}`; const bw = ctx.measureText(d.cta).width + 120;
+          withPop(ctx, W / 2, yy + 50, popS(lt, .6, .4) * pulse, 1, () => { ctx.fillStyle = INK; rr(ctx, W / 2 - bw / 2, yy, bw, 104, 52); ctx.fill(); centerText(ctx, d.cta, W / 2, yy + 54, `800 54px ${V.I}`, "#fff"); });
+          if (lt > 1.1) { const tap = Math.max(0, Math.sin((t - 1.1) * 5)); emojiAt(ctx, V, "👆", W / 2 + bw / 2 - 30, yy + 140 + tap * 22, 90); }
+          yy += 210;
+        }
+        lines.forEach((l, j) => chip(ctx, V, l, W / 2, yy + j * 96, { fill: INK, color: "#fff", size: 38, a: fadeA(lt, 1.1 + j * .15), mono: l.startsWith("@") }));
+      });
+      if (V.badge) centerText(ctx, "AHdigital AI studiyasida yasalgan", W / 2, H - 120, `600 30px ${V.I}`, V.muted);
+      caption(ctx, V, i, t, lt, "");
     }
   }
 
-  // ---------------- Butun kadr: o'tishlar, hikoya chiziqlari, don ----------------
+  // ---------------- Butun kadr ----------------
   function videoFrame(ctx, t, V) {
     const { plan } = V;
-    ctx.save(); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.globalAlpha = 1; ctx.lineJoin = "round";
-    ctx.fillStyle = V.p.dark; ctx.fillRect(0, 0, W, H);   // oldingi kadr qolmasin (shaffof o'tishlarda)
+    ctx.save(); ctx.globalAlpha = 1; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.lineJoin = "round"; ctx.setLineDash([]);
     let i = plan.segs.findIndex(g => t >= g.start && t < g.start + g.dur); if (i < 0) i = plan.segs.length - 1;
     const g = plan.segs[i], lt = t - g.start;
-    if (i > 0 && lt < TR) {
-      const k = easeInOut(lt / TR), prev = plan.segs[i - 1], plt = prev.dur + lt, kind = i % 4;
-      if (kind === 0) {            // diagonal parda
-        drawSeg(ctx, V, i - 1, plt);
-        const x = W * 1.6 * k, sl = W * .6;
-        ctx.save(); ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(x, 0); ctx.lineTo(x - sl, H); ctx.lineTo(-10, H); ctx.closePath(); ctx.clip(); drawSeg(ctx, V, i, lt); ctx.restore();
-        ctx.fillStyle = V.p.accent2; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 70, 0); ctx.lineTo(x + 70 - sl, H); ctx.lineTo(x - sl, H); ctx.closePath(); ctx.fill();
-      } else if (kind === 1) {     // doira ochiladi
-        drawSeg(ctx, V, i - 1, plt);
-        ctx.save(); ctx.beginPath(); ctx.arc(W / 2, H * .45, Math.hypot(W, H) * k, 0, 7); ctx.clip(); drawSeg(ctx, V, i, lt); ctx.restore();
-      } else if (kind === 2) {     // yuqoriga surish
-        ctx.save(); ctx.translate(0, -H * k); drawSeg(ctx, V, i - 1, plt); ctx.restore();
-        ctx.save(); ctx.translate(0, H * (1 - k)); drawSeg(ctx, V, i, lt); ctx.restore();
-      } else {                     // kattalashib chaqnash
-        ctx.save(); ctx.globalAlpha = 1 - k; ctx.translate(W / 2, H / 2); ctx.scale(1 + .25 * k, 1 + .25 * k); ctx.translate(-W / 2, -H / 2); drawSeg(ctx, V, i - 1, plt); ctx.restore();
-        ctx.save(); ctx.globalAlpha = k; ctx.translate(W / 2, H / 2); ctx.scale(1.15 - .15 * k, 1.15 - .15 * k); ctx.translate(-W / 2, -H / 2); drawSeg(ctx, V, i, lt); ctx.restore();
-        ctx.fillStyle = `rgba(255,255,255,${.5 * Math.sin(Math.PI * k)})`; ctx.fillRect(0, 0, W, H);
-      }
+    drawBg(ctx, V, t);
+    const OUT = .28;
+    if (i > 0 && lt < OUT) {   // oldingi sahna yuqoriga ketadi, yangisi pastdan keladi
+      const k = easeInOut(lt / OUT), prev = plan.segs[i - 1];
+      ctx.save(); ctx.globalAlpha = 1 - k; ctx.translate(0, -70 * k); drawSeg(ctx, V, i - 1, prev.dur + lt); ctx.restore();
+      ctx.save(); ctx.globalAlpha = k; ctx.translate(0, 60 * (1 - k)); drawSeg(ctx, V, i, lt); ctx.restore();
     } else drawSeg(ctx, V, i, lt);
-    // don (plyonka effekti)
-    if (V.grain) { ctx.globalAlpha = .05; ctx.globalCompositeOperation = "overlay"; const off = Math.floor(t * FPS) * 37 % 256; ctx.translate(-off, -off); ctx.fillStyle = V.grainPat; ctx.fillRect(off, off, W, H); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1; }
     // hikoya chiziqlari va nom
     const n = plan.segs.length, gap = 10, bw = (W - 2 * 44 - gap * (n - 1)) / n;
     for (let j = 0; j < n; j++) {
       const x = 44 + j * (bw + gap), f = j < i ? 1 : j > i ? 0 : clamp(lt / g.dur);
-      ctx.fillStyle = "rgba(255,255,255,.3)"; rr(ctx, x, 40, bw, 8, 4); ctx.fill();
-      if (f > 0) { ctx.fillStyle = "#fff"; rr(ctx, x, 40, Math.max(8, bw * f), 8, 4); ctx.fill(); }
+      ctx.fillStyle = hexA(V.dark ? "#ffffff" : INK, .15); rr(ctx, x, 40, bw, 8, 4); ctx.fill();
+      if (f > 0) { ctx.fillStyle = V.dark ? "#fff" : INK; rr(ctx, x, 40, Math.max(8, bw * f), 8, 4); ctx.fill(); }
     }
-    if (g.type !== "intro") {
-      let nx = 44;
-      if (V.logo) { ctx.save(); rr(ctx, 44, 78, 76, 76, 22); ctx.fillStyle = "#fff"; ctx.fill(); ctx.clip(); const s2 = Math.min(62 / V.logo.width, 62 / V.logo.height); ctx.drawImage(V.logo, 44 + (76 - V.logo.width * s2) / 2, 78 + (76 - V.logo.height * s2) / 2, V.logo.width * s2, V.logo.height * s2); ctx.restore(); nx = 136; }
-      ctx.font = `700 38px ${V.I}`; ctx.fillStyle = "#fff"; ctx.textBaseline = "middle"; ctx.fillText(String(V.d.name || "").slice(0, 28), nx, 117); ctx.textBaseline = "alphabetic";
-    }
-    if (V.badge) { ctx.font = `600 28px ${V.I}`; ctx.fillStyle = "rgba(255,255,255,.65)"; ctx.textAlign = "right"; ctx.fillText(g.type === "outro" ? "AHdigital AI studiyasida yasalgan" : "AHdigital AI", W - 44, H - 50); ctx.textAlign = "left"; }
+    if (g.type === "scene") { ctx.font = `700 34px ${V.I}`; ctx.fillStyle = V.muted; ctx.textBaseline = "middle"; ctx.fillText(String(V.d.name || "").slice(0, 30), 44, 100); ctx.textBaseline = "alphabetic"; }
+    if (V.badge && g.type !== "outro") { ctx.font = `600 28px ${V.I}`; ctx.fillStyle = V.muted; ctx.textAlign = "right"; ctx.fillText("AHdigital AI", W - 44, H - 50); ctx.textAlign = "left"; }
     ctx.restore();
+  }
+
+  // Rang va shrift sozlamalari (renderVideo va testlar ishlatadi)
+  function styleOf(V) {
+    const dark = lum(V.p.bg) < .45;
+    return Object.assign(V, { dark, bg: V.p.bg, ink: dark ? V.p.ink : INK, muted: dark ? hexA("#ffffff", .6) : "#6b625b", chipFill: dark ? V.p.accent2 : INK, chipInk: dark ? V.p.dark : "#fff",
+      F: `"${V.st.font}", Inter, system-ui, sans-serif`, I: `Inter, system-ui, sans-serif` });
   }
 
   // ---------------- Tovush: musiqa (sintez), effektlar, diktor ----------------
@@ -442,9 +516,7 @@
     const seed = hash(d.name + (d.scenes || []).map(s => s.title).join("|"));
     const plan = videoPlan(d, timing), bpm = 100 + (seed % 19), beat = 60 / bpm;
     const cv = Object.assign(document.createElement("canvas"), { width: W, height: H }), ctx = cv.getContext("2d");
-    const grain = makeGrain();
-    const V = { d, c, p, st, imgs, logo, plan, words, seed, beat, badge: opts.badge !== false, grain: true, grainPat: ctx.createPattern(grain, "repeat"),
-      decor: [0, 1, 2, 3].map(j => makeDecor(seed + j * 101, 9)), F: `"${st.font}", Inter, system-ui, sans-serif`, I: `Inter, system-ui, sans-serif` };
+    const V = styleOf({ d, c, p, st, imgs, logo, plan, words, seed, beat, badge: opts.badge !== false });
     const audioOpts = { music: opts.music !== false, sfx: opts.sound !== false, voice: voiceBuf };
     const needAudio = audioOpts.music || audioOpts.sfx || !!voiceBuf;
     let blob = null, engine = "webcodecs";
@@ -476,7 +548,7 @@
     return { blob, ext: /mp4/.test(type) ? "mp4" : "webm", mime: type, duration: plan.total, voiced: !!voiceBuf, poster, engine };
   }
 
-  const api = { renderVideo, videoFrame, videoPlan, voiceTiming, voiceWords, videoSupported, buildAudio, W, H, FPS, LEAD };
+  const api = { renderVideo, videoFrame, videoPlan, voiceTiming, voiceWords, videoSupported, buildAudio, styleOf, W, H, FPS, LEAD };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.StudioVideo = api;
 })(typeof window !== "undefined" ? window : globalThis);

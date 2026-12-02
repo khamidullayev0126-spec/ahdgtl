@@ -219,7 +219,7 @@
   <script src="/news.js?v=4"></script>
   <script src="/studio-template.js?v=7"></script>
   <script src="/vendor/mp4-muxer.js?v=1" defer></script>
-  <script src="/studio-video.js?v=1" defer></script>
+  <script src="/studio-video.js?v=3" defer></script>
   <script src="/i18n-app.js"></script>
   <script src="/i18n.js"></script>
 </head>
@@ -682,7 +682,7 @@ async function sendStudio(form) {
   if (st.kind === "video") studioAudio();
   st.err = ""; st.busy = true; render(); scrollTo(0, 0); studioProgress(Date.now());
   try {
-    const r = await fetch("/api/studio/" + st.kind, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(st.kind === "video" ? { ...st.form, voice: st.voice !== false } : st.form) });
+    const r = await fetch("/api/studio/" + st.kind, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(st.kind === "video" ? { ...st.form, voice: st.voice !== false, photos: st.media.images.length } : st.form) });
     const data = await r.json().catch(() => ({}));
     if (r.status === 401) { st.busy = false; await signIn("/app.html#studiya"); return; }
     if (!r.ok) throw new Error(data.error || "Sayt chiqmadi. Qayta urinib ko'ring.");
