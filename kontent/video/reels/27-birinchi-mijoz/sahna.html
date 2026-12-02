@@ -67,7 +67,7 @@
 <script src="/f/kontent/video/reels/_umumiy/baza.js"></script>
 <script>
 window.render = function (t) {
-  const S = B.seg;
+  const S = B.seg; ambient(t);
   // 1 · Hook
   panel($("hook"), t, -1, S.a1.t - .05);
   $("qm").style.transform = `rotate(${Math.sin(t * 5) * 8}deg) scale(${1 + .06 * Math.sin(t * 7)})`;
@@ -94,7 +94,7 @@ window.render = function (t) {
   const tp = lin(t, S.d2.t, S.d2.t + .4); $("th").style.transform = `scale(${.4 + .6 * back(tp)}) rotate(${(1 - ease(tp)) * -30}deg)`;
   // 6 · Yakun
   const ep = ease(lin(t, S.e1.t, S.e1.t + .45));
-  $("end").style.opacity = ep; $("end").style.transform = `translate(-50%,-50%) translateY(${(1 - ep) * 80}px) scale(${.9 + .1 * back(lin(t, S.e1.t, S.e1.t + .45))})`;
+  $("end").style.opacity = ep; $("end").style.transform = `translate(-50%,-50%) translateY(${(1 - ep) * 80}px) scale(${.9 + .1 * back(lin(t, S.e1.t, S.e1.t + .45))}) ${fl(t, S.e1.t)}`;
   subtitle(t, S.a1.t, S.e1.t);
 };
 </script></body></html>

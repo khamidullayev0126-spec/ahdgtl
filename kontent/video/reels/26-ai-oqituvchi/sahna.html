@@ -72,7 +72,7 @@
 <script src="/f/kontent/video/reels/_umumiy/baza.js"></script>
 <script>
 window.render = function (t) {
-  const S = B.seg;
+  const S = B.seg; ambient(t);
   // 1 · Hook
   panel($("hook"), t, -1, S.a1.t - .05);
   pop($("hn"), t, 0.1, 60); $("hn").style.setProperty("--s", ease(lin(t, S.h1.e - .5, S.h1.e - .1)));
@@ -99,7 +99,7 @@ window.render = function (t) {
   $("n").textContent = [...$("ticks").children].filter((e, i) => i !== 2 && t >= S.c1.t + .3 + i * .18).length;
   // 5 · Yakun
   const ep = ease(lin(t, S.e1.t, S.e1.t + .45));
-  $("end").style.opacity = ep; $("end").style.transform = `translate(-50%,-50%) translateY(${(1 - ep) * 80}px) scale(${.9 + .1 * back(lin(t, S.e1.t, S.e1.t + .45))})`;
+  $("end").style.opacity = ep; $("end").style.transform = `translate(-50%,-50%) translateY(${(1 - ep) * 80}px) scale(${.9 + .1 * back(lin(t, S.e1.t, S.e1.t + .45))}) ${fl(t, S.e1.t)}`;
   [...$("fan").children].forEach((e, i) => pop(e, t, S.e2.t + i * .15, 20));
   subtitle(t, S.a1.t, S.e1.t);
 };

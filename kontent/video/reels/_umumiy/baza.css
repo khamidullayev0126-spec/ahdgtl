@@ -5,7 +5,7 @@
 @font-face{font-family:Capra;src:url(/f/Caprasimo.ttf)}
 *{margin:0;box-sizing:border-box}
 html,body{width:1080px;height:1920px;overflow:hidden;background:#f5ead8;font-family:Figtree,"Noto Color Emoji",sans-serif;color:#201e1d}
-#bg{position:absolute;inset:0;background-image:radial-gradient(circle at 92% 8%,#ffc6a5 0 230px,transparent 231px),radial-gradient(circle at 6% 92%,#ccdbb2 0 260px,transparent 261px),
+#bg{position:absolute;inset:-60px;background-image:radial-gradient(circle at 92% 8%,#ffc6a5 0 230px,transparent 231px),radial-gradient(circle at 6% 92%,#ccdbb2 0 260px,transparent 261px),
   linear-gradient(rgba(32,30,29,.05) 2px,transparent 2px),linear-gradient(90deg,rgba(32,30,29,.05) 2px,transparent 2px);background-size:auto,auto,60px 60px,60px 60px}
 .p{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);opacity:0}
 .chip{position:absolute;left:50%;top:150px;transform:translateX(-50%);font:800 40px Figtree;background:#201e1d;color:#f5ead8;padding:14px 34px;border-radius:999px;opacity:0;white-space:nowrap}
@@ -18,4 +18,4 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#f5ead8;font-fam
 .end .h{margin-top:36px;display:inline-block;background:#201e1d;color:#f5ead8;font:800 52px Figtree;padding:22px 48px;border-radius:999px}
 .end .a{margin-top:26px;font:600 32px Figtree;color:#645c50}
 #sub{position:absolute;left:80px;right:80px;top:1580px;text-align:center}
-#sub span{display:inline-block;font:800 50px/1.25 Figtree;color:#f5ead8;background:#201e1d;padding:14px 30px;border-radius:26px;box-shadow:0 10px 30px rgba(32,30,29,.3)}
+#sub span{display:inline-block;font:800 50px/1.25 Figtree;font-weight:800;color:#f5ead8;background:#201e1d;padding:14px 30px;border-radius:26px;box-shadow:0 10px 30px rgba(32,30,29,.3)}
