@@ -46,7 +46,7 @@ UZ: Toshkentdagi mahallamizda sayti va yaxshi videosi yo'q kichik do'kon va kafe
 Rasm: peshtaxta ortida do'kon egasi, do'kon bo'm-bo'sh.
 
 **2. What problem are they having?** — qolip: «It's hard for them because ___.» + bitta misol
-EN: It's hard for them because people look for places on their phones first, but these shops are not online. For example, the bakery near my home has no website. A designer costs a lot and the owners have no time. So they get fewer customers and earn less money.
+EN: It's hard for them because people look for places on their phones first, but these shops are not online. For example, the bakery near my home is not even on Google Maps. A designer costs a lot and the owners have no time. So they get fewer customers and earn less money.
 UZ: Odamlar avval telefonda qidiradi, bu do'konlar esa internetda yo'q. Dizayner qimmat, egalarining vaqti yo'q. Shuning uchun mijoz kam, daromad kam.
 Rasm: telefon ekranida «topilmadi», egasi xafa.
 
@@ -66,7 +66,7 @@ Rasm: 3 qadam strelka bilan — telefonda gap yozish → sayt/video tayyor → d
 | Bet | Rasm o'rniga |
 |---|---|
 | 6. Who | Nonvoyxonaning tashqaridan surati (odamlarsiz, o'zim olaman) |
-| 7. Problem | Xaritada nonvoyxona — «Website» yo'q (skrinshot) |
+| 7. Problem | Google Maps'da nonvoyxona nomi bo'yicha qidiruv — natija yo'q (faqat shu qism, ko'chalar xaritasisiz) |
 | 8. Idea | AHdigital ilovasidagi AI studiya (skrinshot) |
 | 9. How | 3 skrinshot: bitta gap yozish → tayyor sayt → to'lov oynasi |
 
