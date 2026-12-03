@@ -33,7 +33,7 @@ Ariza 2 qismdan iborat: **(A)** saytdagi forma maydonlari va **(B)** rasmiy **en
 | NFTE Global Innovation Network Member | N/A |
 | NFTE Innovation Day | No |
 | How many students | 2 |
-| Team Leader Name / Age / Gender | Abdulhamid Xamidullayev / 11 / Male |
+| Team Leader Name / Age / Gender | Abdulhamid Xamidullayev / 11 / o'zim tanlayman |
 | Team Leader Email | maktab emaili EMAS — oyim tanlagan shaxsiy email |
 | Team Leader School | o'z maktabim nomi |
 | Race/ethnicity | o'zim tanlayman yoki «Prefer not to answer» |
