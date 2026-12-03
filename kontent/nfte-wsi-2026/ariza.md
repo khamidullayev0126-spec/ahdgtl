@@ -22,8 +22,35 @@
 - To'lov: Click va Payme.
 - ❗ Raqamlar (mijozlar soni, daromad) — faqat o'zim aniq bilganini yozaman; bilmasam yozmayman.
 
+## Onlayn forma (wsi.awardsplatform.com) — namuna PDF bo'yicha
+Ariza 2 qismdan iborat: **(A)** saytdagi forma maydonlari va **(B)** rasmiy **entry template** (PDF/JPG/PNG/MP4, jamoaga 1 ta) — faqat rasmiy shablon qabul qilinadi.
+
+| Maydon | Nima yoziladi |
+|---|---|
+| Name of your idea | AHdigital |
+| Team Country | Uzbekistan |
+| Why is contributing important (≤275 so'z) | pastdagi qoralama — o'z so'zlarim bilan |
+| NFTE Global Innovation Network Member | N/A |
+| NFTE Innovation Day | No |
+| How many students | 2 |
+| Team Leader Name / Age / Gender | Abdulhamid Xamidullayev / 11 / Male |
+| Team Leader Email | maktab emaili EMAS — oyim tanlagan shaxsiy email |
+| Team Leader School | o'z maktabim nomi |
+| Race/ethnicity | o'zim tanlayman yoki «Prefer not to answer» |
+| City / State/Province / Country | Tashkent / Tashkent / Uzbekistan |
+| Parent or Guardian Email (ixtiyoriy) | oyimning emaili |
+| Team Member 2 | Afruz — ma'lumotlarini Afruzning o'zi va ota-onasidan so'rayman |
+| Upload | to'ldirilgan rasmiy entry template |
+| 2 ta belgi | Participation agreement + NFTE AI Usage Guide (o'qib chiqib belgilanadi) |
+
+**AI qoidasi:** AI yordamidan foydalanish mumkin, lekin javobgarlik bizda — matn o'z fikrimiz bo'lishi kerak. Qoralamalarni o'z so'zlarim bilan qayta yozaman.
+
+**Why is contributing to this challenge important to you/your team** (qoralama, ~150 so'z)
+EN: I am 11 years old and I live in Tashkent, Uzbekistan. I started AHdigital because I saw that small businesses need websites and videos, but they can't always pay a designer. My first customer was my classmate. When he liked his video, I understood that what I make can be useful to real people. This challenge asks for a small business that solves a problem around you — that is exactly what our team is trying to do. My friend Afruz is our CMO and helps with marketing. We want to make our idea better, hear what the judges think, and show other kids in Uzbekistan that you can start a real business at our age.
+UZ: Men 11 yoshdaman, Toshkentda yashayman. AHdigital'ni kichik bizneslarga sayt va video kerakligini, lekin ular har doim ham dizaynerga pul to'lay olmasligini ko'rganim uchun ochdim. Birinchi mijozim — sinfdoshim. Unga videosi yoqqanida, yasagan narsam haqiqiy odamlarga foydali bo'lishini tushundim. Bu challenge atrofingdagi muammoni hal qiladigan kichik biznesni so'raydi — jamoamiz aynan shuni qilyapti. Do'stim Afruz — CMO, marketingda yordam beradi. G'oyamizni yaxshilash, hakamlar fikrini eshitish va O'zbekistondagi boshqa bolalarga bizning yoshda ham haqiqiy biznes ochish mumkinligini ko'rsatmoqchimiz.
+
 ## Javoblar qoralamasi (inglizcha — formaga; o'zbekcha — tushunish uchun)
-> Bu qoralama. Formadagi savollar boshqacha bo'lsa, moslab o'zgartiramiz. O'z so'zlarim bilan aytish muhim — hakamlar bolaning o'z fikrini ko'rmoqchi.
+> Bu qoralama — 1–6 javoblar **rasmiy entry template** savollariga moslanadi (shablon hali olinmadi). O'z so'zlarim bilan aytish muhim — hakamlar bolaning o'z fikrini ko'rmoqchi.
 
 **1. Problem / Muammo** — ⚠️ bu sizning kuzatuvingiz bo'lishi kerak: atrofingizda shunday do'konlar borligini o'zingiz ko'rgan bo'lsangiz yozing, misol keltiring.
 EN: Many small businesses near me — bakeries, cafés, barbershops, tutors — have no website and no good videos. Designers are expensive and the owners have no time, so new customers can't find them online.
