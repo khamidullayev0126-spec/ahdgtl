@@ -41,12 +41,12 @@ Hakamlar husnixat, rasm chiroyi, imlo yoki sifatni baholamaydi — faqat g'oyani
 
 ### 4 savol — yo'riqnomadagi gap qolipi + qoralama (o'z so'zlarim bilan qayta yozaman)
 **1. Who are you trying to help?** — qolip: «I want to help ___ who ___.»
-EN: I want to help small shop and café owners in my neighbourhood in Tashkent who don't have a website or good videos. *(+ bitta haqiqiy misol: men ko'rgan do'kon — ___)*
-UZ: Toshkentdagi mahallamizda sayti va yaxshi videosi yo'q kichik do'kon va kafe egalariga yordam bermoqchiman.
+EN: I want to help small shop and café owners in my neighbourhood in Tashkent who don't have a website or good videos — like the bakery near my home and my school.
+UZ: Toshkentdagi mahallamizda sayti va yaxshi videosi yo'q kichik do'kon va kafe egalariga yordam bermoqchiman — masalan, uyim va maktabim yonidagi nonvoyxona.
 Rasm: peshtaxta ortida do'kon egasi, do'kon bo'm-bo'sh.
 
 **2. What problem are they having?** — qolip: «It's hard for them because ___.» + bitta misol
-EN: It's hard for them because people look for places on their phones first, but these shops are not online. A designer costs a lot and the owners have no time. So they get fewer customers and earn less money.
+EN: It's hard for them because people look for places on their phones first, but these shops are not online. For example, the bakery near my home has no website. A designer costs a lot and the owners have no time. So they get fewer customers and earn less money.
 UZ: Odamlar avval telefonda qidiradi, bu do'konlar esa internetda yo'q. Dizayner qimmat, egalarining vaqti yo'q. Shuning uchun mijoz kam, daromad kam.
 Rasm: telefon ekranida «topilmadi», egasi xafa.
 
@@ -59,6 +59,16 @@ Rasm: Abdulhamid va Afruz noutbukda, ekranda sayt va video, AHdigital logosi.
 EN: First, the owner writes one sentence about the shop in our app. Then, AI and our team make a website, a QR menu or a video. The owner can try 3 for free, then pays with Click or Payme (a video is 30,000 UZS). This helps because customers find the shop, the shop earns more, and kids like us get real work.
 UZ: Avval egasi ilovamizda do'koni haqida bitta gap yozadi. Keyin AI va jamoamiz sayt, QR menyu yoki video yasaydi. 3 tasini bepul sinaydi, keyin Click yoki Payme orqali to'laydi (video — 30 000 so'm). Bu foydali, chunki mijozlar do'konni topadi, do'kon ko'proq ishlaydi, bizdek bolalar esa haqiqiy ish qiladi.
 Rasm: 3 qadam strelka bilan — telefonda gap yozish → sayt/video tayyor → do'konda navbat.
+
+**Haqiqiy misol (tasdiqlangan):** uyim va maktabim yonidagi nonvoyxonaning sayti yo'q.
+
+**Rasm o'rniga (rasm chizish shart emas — shablonda «type if preferred» deyilgan):** raqamli variant — matnni o'zim teraman, rasmlar o'rniga o'zim olgan suratlar va ilovamiz skrinshotlari:
+| Bet | Rasm o'rniga |
+|---|---|
+| 6. Who | Nonvoyxonaning tashqaridan surati (odamlarsiz, o'zim olaman) |
+| 7. Problem | Xaritada nonvoyxona — «Website» yo'q (skrinshot) |
+| 8. Idea | AHdigital ilovasidagi AI studiya (skrinshot) |
+| 9. How | 3 skrinshot: bitta gap yozish → tayyor sayt → to'lov oynasi |
 
 **1-bet:** Innovation Name — AHdigital · Team Member Names — Abdulhamid, Afruz.
 
