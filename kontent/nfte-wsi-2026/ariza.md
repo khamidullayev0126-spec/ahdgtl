@@ -22,17 +22,45 @@
 - To'lov: Click va Payme.
 - ❗ Raqamlar (mijozlar soni, daromad) — faqat o'zim aniq bilganini yozaman; bilmasam yozmayman.
 
-## Rasmiy entry template (Imagination League) — 4 katak
-Saytda ko'rindi: varaqda 4 katak, har birida **rasm** + ostida **2 qator** yozuv. Chop etib, **qo'lda chizamiz** (Abdulhamid + Afruz), keyin skan/rasm qilib yuklaymiz. AI chizgan rasm ishlatilmaydi — AI qoidasi va hakamlar bolaning o'z ishini ko'rmoqchi.
+## Rasmiy entry form (Imagination League) — 9 bet, yotiq A4
+Fayl: «Entry Form Template to Upload» (Resources → Imagination League Entry Form).
+- 1-bet: **Innovation Name** + **Team Member Names**.
+- 2–5-betlar: 4 savol, butun bet — faqat rasm uchun katta katak.
+- 6–9-betlar: o'sha 4 savol, chapda rasm, o'ngda yozuv chiziqlari.
+- **Chop etiladi: 1 + 6, 7, 8, 9-betlar** (rasm + yozuv). Oq-qora printer yetarli; rasmlar rangli qalam bilan.
+- Javob yozma, chizma, terilgan yoki **30–60 soniyali video** bo'lishi mumkin (yangilik). Kattalardan biri onlayn topshiradi.
 
-| Katak | Rasm g'oyasi | 2 qator (EN) | UZ |
-|---|---|---|---|
-| 1. Who has a problem? | Do'kon/kafe egasi peshtaxta ortida, do'kon bo'sh | Small shop and café owners near us. | Atrofimizdagi kichik do'kon va kafe egalari. |
-| 2. What's the problem? | Telefon ekranida «topilmadi», egasi xafa | They have no website or good videos, and designers cost a lot, so new customers can't find them. | Sayti va yaxshi videosi yo'q, dizayner qimmat — yangi mijoz ularni topa olmaydi. |
-| 3. What is the solution? | Ikki bola noutbukda sayt/video yasayapti, AHdigital logosi | AHdigital: kids who make cheap, fast websites, QR menus and short videos with AI. | AHdigital: AI bilan arzon va tez sayt, QR menyu va qisqa video yasaymiz. |
-| 4. How will the solution work? | Egasi telefonda buyurtma beradi → to'laydi → do'konga mijozlar keladi | The owner orders in our app and pays with Click or Payme (video 30,000 UZS, website 65,000 UZS). | Egasi ilovamizda buyurtma beradi, Click yoki Payme orqali to'laydi (video 30 000, sayt 65 000 so'm). |
+### Hakamlar mezoni (Rubric 2026) — har biri 0–4 ball, jami 16
+| Mezon | 4 ball uchun |
+|---|---|
+| Customer and problem | Muammo aniq va **konkret**; kimga ta'sir qilishi va **nega ular uchun muhimligi** jonli ko'rsatilgan |
+| Creativity of the solution | G'oya original, kutilmagan, yangicha yondashuv |
+| How the solution works | **Qadam-baqadam**: qanday ishlaydi va **har qadamda kim foyda oladi** |
+| Challenge / SDG alignment | Challenge maqsadiga (SDG 8 — munosib ish va iqtisodiy o'sish) to'g'ridan-to'g'ri javob |
+Hakamlar husnixat, rasm chiroyi, imlo yoki sifatni baholamaydi — faqat g'oyaning kuchi va aniqligini.
 
-1-katakdagi misol (do'kon/kafe) — o'zim ko'rgan haqiqiy misol bo'lishi kerak; boshqacha bo'lsa almashtiraman.
+### 4 savol — yo'riqnomadagi gap qolipi + qoralama (o'z so'zlarim bilan qayta yozaman)
+**1. Who are you trying to help?** — qolip: «I want to help ___ who ___.»
+EN: I want to help small shop and café owners in my neighbourhood in Tashkent who don't have a website or good videos. *(+ bitta haqiqiy misol: men ko'rgan do'kon — ___)*
+UZ: Toshkentdagi mahallamizda sayti va yaxshi videosi yo'q kichik do'kon va kafe egalariga yordam bermoqchiman.
+Rasm: peshtaxta ortida do'kon egasi, do'kon bo'm-bo'sh.
+
+**2. What problem are they having?** — qolip: «It's hard for them because ___.» + bitta misol
+EN: It's hard for them because people look for places on their phones first, but these shops are not online. A designer costs a lot and the owners have no time. So they get fewer customers and earn less money.
+UZ: Odamlar avval telefonda qidiradi, bu do'konlar esa internetda yo'q. Dizayner qimmat, egalarining vaqti yo'q. Shuning uchun mijoz kam, daromad kam.
+Rasm: telefon ekranida «topilmadi», egasi xafa.
+
+**3. What is your idea?** — qolip: «My idea is called ___. It would ___.»
+EN: My idea is called AHdigital. It is a digital studio run by kids. With AI, we make a website, a QR menu or a short video for a shop — fast and cheap. In our app, the owner can write just one sentence and get a website.
+UZ: G'oyam — AHdigital. Bolalar boshqaradigan raqamli studiya. AI yordamida do'konga sayt, QR menyu yoki qisqa video yasaymiz — tez va arzon. Ilovamizda egasi bitta gap yozsa, sayt tayyor bo'ladi.
+Rasm: Abdulhamid va Afruz noutbukda, ekranda sayt va video, AHdigital logosi.
+
+**4. How will your idea work?** — qolip: «First, ___. Then, ___. This helps because ___.»
+EN: First, the owner writes one sentence about the shop in our app. Then, AI and our team make a website, a QR menu or a video. The owner can try 3 for free, then pays with Click or Payme (a video is 30,000 UZS). This helps because customers find the shop, the shop earns more, and kids like us get real work.
+UZ: Avval egasi ilovamizda do'koni haqida bitta gap yozadi. Keyin AI va jamoamiz sayt, QR menyu yoki video yasaydi. 3 tasini bepul sinaydi, keyin Click yoki Payme orqali to'laydi (video — 30 000 so'm). Bu foydali, chunki mijozlar do'konni topadi, do'kon ko'proq ishlaydi, bizdek bolalar esa haqiqiy ish qiladi.
+Rasm: 3 qadam strelka bilan — telefonda gap yozish → sayt/video tayyor → do'konda navbat.
+
+**1-bet:** Innovation Name — AHdigital · Team Member Names — Abdulhamid, Afruz.
 
 ## Onlayn forma (wsi.awardsplatform.com) — namuna PDF bo'yicha
 Ariza 2 qismdan iborat: **(A)** saytdagi forma maydonlari va **(B)** rasmiy **entry template** (PDF/JPG/PNG/MP4, jamoaga 1 ta) — faqat rasmiy shablon qabul qilinadi.
