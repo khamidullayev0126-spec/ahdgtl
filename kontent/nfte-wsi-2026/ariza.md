@@ -22,6 +22,18 @@
 - To'lov: Click va Payme.
 - ❗ Raqamlar (mijozlar soni, daromad) — faqat o'zim aniq bilganini yozaman; bilmasam yozmayman.
 
+## Rasmiy entry template (Imagination League) — 4 katak
+Saytda ko'rindi: varaqda 4 katak, har birida **rasm** + ostida **2 qator** yozuv. Chop etib, **qo'lda chizamiz** (Abdulhamid + Afruz), keyin skan/rasm qilib yuklaymiz. AI chizgan rasm ishlatilmaydi — AI qoidasi va hakamlar bolaning o'z ishini ko'rmoqchi.
+
+| Katak | Rasm g'oyasi | 2 qator (EN) | UZ |
+|---|---|---|---|
+| 1. Who has a problem? | Do'kon/kafe egasi peshtaxta ortida, do'kon bo'sh | Small shop and café owners near us. | Atrofimizdagi kichik do'kon va kafe egalari. |
+| 2. What's the problem? | Telefon ekranida «topilmadi», egasi xafa | They have no website or good videos, and designers cost a lot, so new customers can't find them. | Sayti va yaxshi videosi yo'q, dizayner qimmat — yangi mijoz ularni topa olmaydi. |
+| 3. What is the solution? | Ikki bola noutbukda sayt/video yasayapti, AHdigital logosi | AHdigital: kids who make cheap, fast websites, QR menus and short videos with AI. | AHdigital: AI bilan arzon va tez sayt, QR menyu va qisqa video yasaymiz. |
+| 4. How will the solution work? | Egasi telefonda buyurtma beradi → to'laydi → do'konga mijozlar keladi | The owner orders in our app and pays with Click or Payme (video 30,000 UZS, website 65,000 UZS). | Egasi ilovamizda buyurtma beradi, Click yoki Payme orqali to'laydi (video 30 000, sayt 65 000 so'm). |
+
+1-katakdagi misol (do'kon/kafe) — o'zim ko'rgan haqiqiy misol bo'lishi kerak; boshqacha bo'lsa almashtiraman.
+
 ## Onlayn forma (wsi.awardsplatform.com) — namuna PDF bo'yicha
 Ariza 2 qismdan iborat: **(A)** saytdagi forma maydonlari va **(B)** rasmiy **entry template** (PDF/JPG/PNG/MP4, jamoaga 1 ta) — faqat rasmiy shablon qabul qilinadi.
 
