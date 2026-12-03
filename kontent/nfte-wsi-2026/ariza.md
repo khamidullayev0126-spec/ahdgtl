@@ -2,6 +2,7 @@
 
 **Muddat:** 13-dekabr 2026, 23:59 (AQSh sharqiy vaqti) = **14-dekabr, 09:59 Toshkent**. Xavfsiz reja: **11-dekabrgacha topshirish**.
 **Liga:** Imagination League (5–12 yosh) · yakka yoki 4 kishigacha jamoa · bepul · onlayn (innovation.nfte.com).
+**Jamoa:** Abdulhamid (11, CEO) + Afruz (11, CMO) — ikkalamiz Imagination League'da. Afruz: ta'sir qismi, storyboard, marketing. Afruzning ota-onasi ham rozilik beradi.
 **Shart:** 18 yoshgacha bo'lganlar uchun ota-ona (yoki o'qituvchi) rozilik beradi va topshirishda yordam beradi — arizani **oyim bilan birga** topshiraman.
 **Format (Imagination League):** onlayn forma; kichik yoshlilar uchun rasm/chizma, model va qisqa tavsif (oldingi yillarda 4 katakli storyboard). Aniq savollar formani ochganda ko'rinadi.
 
