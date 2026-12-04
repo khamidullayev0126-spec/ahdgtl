@@ -4,10 +4,10 @@
   const box = document.getElementById("stars"), st = [];
   for (let i = 0; i < 110; i++) {
     const e = document.createElement("i"), r = 1.5 + rnd() * 4;
-    e.style.cssText = `left:${rnd() * 1200}px;top:${rnd() * 2040}px;width:${r}px;height:${r}px`;
-    box.appendChild(e); st.push([e, rnd() * 6.28, .6 + rnd() * 1.8, .25 + rnd() * .6]);
+    e.style.cssText = `left:${rnd() * 1200}px;top:${rnd() * 2600}px;width:${r}px;height:${r}px`;
+    box.appendChild(e); st.push([e, rnd() * 6.28, .6 + rnd() * 1.8, .25 + rnd() * .6, 6 + rnd() * 16]);
   }
-  window.stars = t => st.forEach(([e, ph, f, a]) => (e.style.opacity = (a * (.55 + .45 * Math.sin(t * f + ph))).toFixed(3)));
+  window.stars = t => st.forEach(([e, ph, f, a, v]) => { e.style.opacity = (a * (.55 + .45 * Math.sin(t * f + ph))).toFixed(3); e.style.transform = `translate3d(0,${(-t * v).toFixed(2)}px,0)`; });
 })();
 // Panel: paydo bo'lish / ketish (yuqoriga yengil suzib)
 function show(el, t, a, b, from = 90, scaleFrom = .92) {
@@ -29,4 +29,7 @@ function envOpen(el, t, a) {
   el.style.setProperty("--o", p);
   return p;
 }
-function common(t, from, to) { ambient(t); stars(t); subtitle(t, from, to); }
+function common(t, from, to) {   // fon ham sekin kattalashadi — kadr hech qachon qotib qolmaydi
+  ambient(t); stars(t); subtitle(t, from, to);
+  document.getElementById("bg").style.transform += ` scale(${(1 + t * .004).toFixed(4)}) rotate(${(Math.sin(t * .2) * .6).toFixed(3)}deg)`;
+}

@@ -14,7 +14,17 @@ for i, (name, a, b, txt, gap) in enumerate(SEGS):
     e = (b + SEGS[i + 1][1]) / 2 if i + 1 < len(SEGS) else min(b + .35, DUR * TEMPO)
     cuts.append((s / TEMPO, e / TEMPO))
 t, parts, seg, subs, talk = cfg.get("lead", 0.3), [], {}, [], []
-for (name, a, b, txt, gap), (cs, ce) in zip(SEGS, cuts):
+if cfg.get("nocut"):   # Reels 28: ovoz kesilmaydi — asl fayl butunligicha, faqat boshiga "lead" jimlik (titrash yo'q)
+    lead = t; x = full.copy(); f = int(.01 * SR); x[:f] *= np.linspace(0, 1, f); x[-f:] *= np.linspace(1, 0, f)
+    parts = [(lead, x)]
+    for name, a, b, txt, gap in SEGS:
+        st, en = lead + a / TEMPO, lead + b / TEMPO
+        seg[name] = {"t": round(st, 3), "e": round(en, 3)}
+        subs.append({"t": round(st, 2), "e": round(en + .12, 2), "text": txt}); talk.append([round(st, 2), round(en, 2)])
+    t = lead + len(x) / SR
+    SEGS_DONE = True
+else: SEGS_DONE = False
+for (name, a, b, txt, gap), (cs, ce) in ([] if SEGS_DONE else zip(SEGS, cuts)):
     if gap >= .25: t += gap - .1                                  # yangi qism: biroz ko'proq pauza (asl jimlik ham bor)
     x = full[int(cs * SR):int(ce * SR)].copy()
     f = int(.006 * SR); x[:f] *= np.linspace(0, 1, f); x[-f:] *= np.linspace(1, 0, f)   # jimlikda — eshitilmaydi

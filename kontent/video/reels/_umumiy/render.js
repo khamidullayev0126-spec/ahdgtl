@@ -39,9 +39,16 @@ const srv = http.createServer((req, res) => {
     }
     const voice = path.join(DIR, "ref/ovoz.wav"), sfx = path.join(DIR, "ref/sfx.wav");
     const out = path.join(DIR, (scale < 1 ? "korish-" : "") + NAME + ".mp4");
+    // Ovoz: effektlar diktor gapirganda pasayadi (sidechain), balandlik 2 bosqichda bir xil (linear) — "titrash"/pompalash yo'q
+    const DUCK = process.env.DUCK !== "0";
+    const mixF = `[1:a]volume=1.0,asplit=2[v][vk];[2:a]volume=0.5[s0];` + (DUCK ? `[s0][vk]sidechaincompress=threshold=0.02:ratio=4:attack=15:release=250[s]` : `[vk]anullsink;[s0]anull[s]`) + `;[v][s]amix=inputs=2:normalize=0:duration=first`;
+    const meas = require("child_process").spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-ss", String(t0), "-i", voice, "-ss", String(t0), "-i", sfx,
+      "-filter_complex", mixF.replace("[1:a]", "[0:a]").replace("[2:a]", "[1:a]") + `,loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json`, "-t", String(t1 - t0), "-f", "null", "-"]).stderr;
+    const m = JSON.parse(String(meas).match(/\{[\s\S]*?\}/)[0]);
+    const ln = `loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true`;
     execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-framerate", String(fps), "-i", path.join(dir, "%05d.jpg"),
       "-ss", String(t0), "-i", voice, "-ss", String(t0), "-i", sfx,
-      "-filter_complex", "[1:a]volume=1.0[v];[2:a]volume=0.5[s];[v][s]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=11,apad[a]",
+      "-filter_complex", mixF + `,${ln},aresample=48000,apad[a]`,
       "-map", "0:v", "-map", "[a]", "-t", String(t1 - t0), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", scale < 1 ? "28" : "18",
       "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", out]);
     console.log("✅", path.basename(out), n, "kadr");

@@ -4,7 +4,7 @@ Joylash tartibi: 1-qism → ertasi kuni 2-qism → yana ertasi 3-qism (1-qismda 
 Har birida Instagram'da **«AI label» / «Подпись ИИ»** ni yoqing — ovoz ElevenLabs'da yaratilgan.
 Videolarda: «Hikoya o'ylab topilgan · Ovoz AI yordamida yaratilgan» yozuvi bor.
 
-## 1-qism · `28-2045-xat-1/28-2045-xat-1.mp4` (29 s)
+## 1-qism · `28-2045-xat-1/28-2045-xat-1.mp4` (28 s)
 ```
 📩 Telefonimga 2045-yildan xat keldi. Yuboruvchi — men.
 
@@ -18,7 +18,7 @@ Har kuni ozgina kod yoz. Ko'p emas — lekin har kuni.
 #dasturlash #kod #motivatsiya #AHdigital #2045yildanxat
 ```
 
-## 2-qism · `28-2045-xat-2/28-2045-xat-2.mp4` (28 s)
+## 2-qism · `28-2045-xat-2/28-2045-xat-2.mp4` (27 s)
 ```
 ✉️ 2045-yildan xat — 2-qism: xatolar haqida.
 
@@ -33,7 +33,7 @@ Sizda «xato jurnali» bormi? 👇
 #dasturlash #xato #organish #AHdigital #2045yildanxat
 ```
 
-## 3-qism · `28-2045-xat-3/28-2045-xat-3.mp4` (26 s)
+## 3-qism · `28-2045-xat-3/28-2045-xat-3.mp4` (25 s)
 ```
 ✉️ 2045-yildan oxirgi xat.
 

@@ -23,8 +23,8 @@
 #pw .f{display:flex;align-items:center;gap:30px;padding:40px 46px;font:800 64px Mono;letter-spacing:.12em;text-align:left}
 #pw .f span:first-child{font-size:96px;letter-spacing:0}
 #pw .s{display:inline-block;margin-top:60px;background:#f5ead8;color:#201e1d;font:400 80px Capra;padding:26px 50px;border-radius:50px;border-bottom-left-radius:10px;opacity:0}
-#kd{width:960px;text-align:left}
-#kd .ln{font:400 104px/1.2 Mono;color:#f5ead8;text-shadow:0 0 30px rgba(255,198,165,.5)}#kd .ln b{font-weight:400;color:#ffc6a5}
+#kd{width:900px;text-align:left}
+#kd .ln{font:400 96px/1.2 Mono;color:#f5ead8;text-shadow:0 0 30px rgba(255,198,165,.5)}#kd .ln b{font-weight:400;color:#ffc6a5}
 #kd .num{font:400 40px Mono;color:rgba(245,234,216,.35);margin-bottom:20px}
 </style></head><body>
 <div id="bg"><div id="stars"></div></div>
@@ -62,7 +62,7 @@ window.render = function (t) {
   show($("lt"), t, S.a.t - .05, S.b1.t, 140);
   typed($("ltx"), "Bu — oxirgi xat.", t, S.a.t, S.a.e - .1);
   // telefon: firibgar xabar → bot javobi
-  show($("ph"), t, S.b1.t, S.c.t, 160);
+  show($("ph"), t, S.b1.t - .3, S.c.t, 160);
   pop($("m1"), t, S.b1.t + .4, 40); pop($("m2"), t, S.b1.t + 1.9, 40);
   // tarozi
   show($("sc"), t, S.c.t, S.d1.t);
@@ -74,10 +74,16 @@ window.render = function (t) {
   $("pt").textContent = "•".repeat(Math.round(10 * lin(t, S.d1.t + .3, S.d1.e)));
   pop($("ps"), t, S.d2.t + .1, 40);
   // kelajak = yoz()
-  show($("kd"), t, S.e1.t, S.f.e + 1.4, 40, 1);
-  const n = Math.round(15 * lin(t, S.f.t, S.f.e)), L = "kelajak = yoz()";
-  $("kl").innerHTML = L.slice(0, n).replace("kelajak", "<b>kelajak</b>").replace("<b>kel", "<b>kel");
-  $("kl").classList.toggle("caret", Math.floor(t * 2.2) % 2 === 0 || (t > S.f.t && t < S.f.e));
+  const kp = show($("kd"), t, S.e1.t, S.f.e + 1.4, 40, 1);
+  $("kd").style.transform += ` scale(${(1 + .03 * lin(t, S.e1.t, S.f.e + 1.4)).toFixed(4)})`;
+  const Q = "kelajak = ???", P = "kelajak = ", Y = "yoz()";
+  let txt;
+  if (t < S.e2.t) txt = Q.slice(0, Math.round(Q.length * lin(t, S.e1.t + .2, S.e1.e)));               // "Endi eng muhimi."
+  else if (t < S.f.t) txt = Q.slice(0, Q.length - Math.round(3 * lin(t, S.e2.t + .9, S.e2.e)));        // "Kelajakni senga aytmayman." — ??? o'chadi
+  else txt = P + Y.slice(0, Math.round(Y.length * lin(t, S.f.t + .5, S.f.e - .1)));                     // "Uni sen o'zing yozasan."
+  const sh = t >= S.e2.t && t < S.e2.t + .9 ? Math.sin(t * 60) * 6 : 0;
+  $("kl").innerHTML = txt.replace("kelajak", "<b>kelajak</b>").replace("???", `<i style="font-style:normal;color:#ff8fa3;display:inline-block;transform:translateX(${sh.toFixed(1)}px)">???</i>`);
+  $("kl").classList.toggle("caret", Math.floor(t * 2.2) % 2 === 0 || (t > S.e1.t && t < S.f.e));
   // yakun
   const ep = ease(lin(t, S.f.e + 1.2, S.f.e + 1.7)); $("end").style.opacity = ep;
   $("end").style.transform = `translate(-50%,-50%) translateY(${(1 - ep) * 80}px) ${fl(t, S.f.e)}`;
