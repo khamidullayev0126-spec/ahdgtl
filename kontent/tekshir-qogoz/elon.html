@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><title>Tekshir — qog'oz e'lon</title>
+<style>
+@font-face{font-family:F;src:url(../../Figtree-800.ttf);font-weight:800}
+@font-face{font-family:F;src:url(../../Figtree-600.ttf);font-weight:600}
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:210mm;height:297mm;background:#fff;color:#000;font-family:F,Arial,sans-serif;font-weight:600}
+.page{width:210mm;height:297mm;display:flex;flex-direction:column}
+.top{background:#000;color:#fff;padding:12mm 14mm 10mm}
+.eyebrow{font-weight:800;font-size:13pt;letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:3mm}
+.eyebrow i{display:inline-block;width:7mm;height:7mm;border:1.2mm solid #fff;border-radius:50%;font-style:normal;text-align:center;line-height:4.4mm;font-size:12pt}
+h1{font-weight:800;font-size:44pt;line-height:1.02;letter-spacing:-.02em;margin-top:5mm}
+h1 u{text-decoration:none;background:#fff;color:#000;padding:0 2.5mm;border-radius:2mm}
+.mid{flex:1;padding:8mm 14mm 0;display:grid;grid-template-columns:1fr 62mm;gap:9mm}
+h2{font-weight:800;font-size:15pt;margin-bottom:3.5mm}
+.sms{border:.6mm solid #000;border-radius:4mm 4mm 4mm 1mm;padding:2.6mm 4mm;font-size:12.5pt;margin-bottom:2.8mm;position:relative;line-height:1.25}
+.sms b{font-weight:800}
+.sms:after{content:"✕";position:absolute;right:-3mm;top:-3mm;width:7mm;height:7mm;border-radius:50%;background:#000;color:#fff;font-size:10pt;text-align:center;line-height:7mm;font-weight:800}
+.note{font-size:11pt;margin-top:1mm;line-height:1.3}
+.steps{margin-top:6mm;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:10mm 1fr;gap:3mm;align-items:start;font-size:13pt;line-height:1.25;margin-bottom:3.6mm}
+.steps li:before{content:counter(s);width:10mm;height:10mm;border-radius:50%;background:#000;color:#fff;font-weight:800;font-size:14pt;text-align:center;line-height:10mm}
+.steps b{font-weight:800}
+.res{display:flex;gap:2.5mm;margin-top:2mm;flex-wrap:wrap}
+.res span{border:.5mm solid #000;border-radius:10mm;padding:1mm 3mm 1mm 1.2mm;font-size:10.5pt;display:flex;align-items:center;gap:1.6mm;white-space:nowrap}
+.res em{font-style:normal;width:5.5mm;height:5.5mm;border-radius:50%;display:inline-block;text-align:center;line-height:5.5mm;font-weight:800;font-size:9pt}
+.ok em{border:.5mm solid #000;line-height:4.5mm}
+.mb em{background:repeating-linear-gradient(45deg,#000 0 .6mm,#fff .6mm 1.3mm);color:#000;border:.5mm solid #000;line-height:4.5mm}
+.bad em{background:#000;color:#fff}
+.qrbox{border:1mm solid #000;border-radius:5mm;padding:5mm;text-align:center;align-self:start}
+.qrbox p{font-weight:800;font-size:12pt;line-height:1.2}
+.qrbox img{width:100%;display:block;margin:4mm 0 3.5mm}
+.qrbox .h{font-size:17pt}
+.qrbox small{display:block;font-size:10pt;font-weight:600;margin-top:1.5mm}
+.free{margin-top:5mm;text-align:center;font-weight:800;font-size:12pt;line-height:1.5}
+.free span{display:block;font-weight:600;font-size:10.5pt}
+.foot{padding:3mm 14mm 3mm;font-size:9.5pt;display:flex;justify-content:space-between;border-top:.3mm solid #000;margin:0 14mm;padding-left:0;padding-right:0}
+.tabs{margin-top:1.5mm!important;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));height:56mm;border-top:.5mm dashed #000;margin-top:3mm}
+.tab{border-left:.5mm dashed #000;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.tab:first-child{border-left:0}
+.tab div{transform:rotate(-90deg);white-space:nowrap;text-align:center;font-size:11pt;line-height:1.3}
+.tab b{font-weight:800;font-size:13pt;display:block}
+.cut{text-align:center;font-size:10pt;margin-top:2mm}
+.scis{position:absolute;margin-top:-3.2mm;margin-left:6mm;background:#fff;padding:0 1.5mm;font-size:11pt}
+</style></head><body>
+<div class="page">
+  <div class="top">
+    <div class="eyebrow"><i>!</i> Firibgarlardan ehtiyot bo'ling</div>
+    <h1>Shubhali xabar keldimi?<br>Bosishdan oldin <u>tekshiring.</u></h1>
+  </div>
+
+  <div class="mid">
+    <div>
+      <h2>Firibgarlar shunday yozadi:</h2>
+      <div class="sms">«<b>Kartangiz bloklandi.</b> Ochish uchun havolaga kiring…»</div>
+      <div class="sms">«Tabriklaymiz! Siz <b>yutuq yutdingiz.</b> Pulni olish uchun SMS kodni yuboring»</div>
+      <div class="sms">«Rasmlarni ko'ring → <b>foto.apk</b>»</div>
+      <p class="note">Bunday xabardagi havolani ochmang, faylni o'rnatmang, kodni hech kimga aytmang.</p>
+
+      <ol class="steps">
+        <li><span>O'ngdagi <b>QR kodni</b> telefon kamerasi bilan skaner qiling — Telegram'da Tekshir boti ochiladi.</span></li>
+        <li><span>Shubhali <b>xabar, havola, fayl yoki raqamni</b> botga yuboring.</span></li>
+        <li><span>Bir necha soniyada javob olasiz:
+          <span class="res"><span class="ok"><em>✓</em>Xavf topilmadi</span><span class="mb"><em></em>Shubhali</span><span class="bad"><em>✕</em>Xavfli</span></span></span></li>
+      </ol>
+    </div>
+
+    <div>
+      <div class="qrbox">
+        <p class="h">Skaner qiling</p>
+        <img src="qr.svg" alt="QR kod">
+        <p>@tekshirbot_bot</p>
+        <small>Telegram'da qidiring</small>
+      </div>
+      <p class="free">Bepul<span>O'zbek (lotin, kirill) va rus tilida</span></p>
+    </div>
+  </div>
+
+  <div class="foot"><span>Bot yordam beradi, lekin 100% kafolat bermaydi.</span><span><b style="font-weight:800">Tekshir</b> — AHdigital loyihasi</span></div>
+  <p class="cut">✂ Yirtib oling — do'stingizga ham bering</p>
+
+  <div class="tabs">
+    <div class="tab"><div><b>@tekshirbot_bot</b>Telegram · bepul</div></div>
+    <div class="tab"><div><b>@tekshirbot_bot</b>Telegram · bepul</div></div>
+    <div class="tab"><div><b>@tekshirbot_bot</b>Telegram · bepul</div></div>
+    <div class="tab"><div><b>@tekshirbot_bot</b>Telegram · bepul</div></div>
+    <div class="tab"><div><b>@tekshirbot_bot</b>Telegram · bepul</div></div>
+    <div class="tab"><div><b>@tekshirbot_bot</b>Telegram · bepul</div></div>
+    <div class="tab"><div><b>@tekshirbot_bot</b>Telegram · bepul</div></div>
+    <div class="tab"><div><b>@tekshirbot_bot</b>Telegram · bepul</div></div>
+  </div>
+</div>
+</body></html>
