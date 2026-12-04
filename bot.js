@@ -21,7 +21,7 @@ const AI_DAILY_PER_CHAT = Number(process.env.BOT_AI_DAILY) || 20;      // bitta 
 const FWD_DAILY_PER_CHAT = Number(process.env.BOT_FWD_DAILY) || 40;    // bitta odamdan sizga kuniga yuboriladigan xabarlar
 const ALLOWED = ["message", "callback_query", "business_connection", "business_message", "channel_post", "chat_member"];   // chat_member — kanalga kim kirdi/chiqdi
 
-function createBot({ token, ownerChatId, publicUrl, services, readOrders, writeOrders, store, tz, kp, navbat }) {
+function createBot({ token, ownerChatId, publicUrl, services, readOrders, writeOrders, store, tz, kp, navbat, kitob }) {
   if (!token) return null;
 
   const api = async (method, body = {}) => {
@@ -71,6 +71,18 @@ function createBot({ token, ownerChatId, publicUrl, services, readOrders, writeO
       if (!res.ok) return null;
       return { type, data: Buffer.from(await res.arrayBuffer()).toString("base64") };
     } catch (e) { console.error("Rasmni yuklab bo'lmadi:", e.message); return null; }
+  }
+  // Telegram'dagi istalgan faylni (ovoz, audio) yuklab olish — oila kitobi uchun. 20 MB gacha (Bot API chegarasi).
+  const AUDIO_TYPES = { oga: "audio/ogg", ogg: "audio/ogg", mp3: "audio/mpeg", m4a: "audio/mp4", wav: "audio/wav", opus: "audio/ogg" };
+  async function downloadFile(fileId) {
+    try {
+      const f = await api("getFile", { file_id: fileId });
+      if (!f.ok || (f.result.file_size || 0) > 20 * 1024 * 1024) return null;
+      const name = String(f.result.file_path || "fayl").split("/").pop(), ext = name.split(".").pop().toLowerCase();
+      const res = await fetch(`https://api.telegram.org/file/bot${token}/${f.result.file_path}`);
+      if (!res.ok) return null;
+      return { buf: Buffer.from(await res.arrayBuffer()), name, type: AUDIO_TYPES[ext] || "application/octet-stream" };
+    } catch (e) { console.error("Faylni yuklab bo'lmadi:", e.message); return null; }
   }
   // Xabardagi rasm (oddiy rasm yoki rasm-fayl) — file_id, aks holda null
   function imageId(m) {
@@ -526,6 +538,11 @@ Javob uchun menga yozing, masalan: "${msg.chat.first_name || "unga"}ga yoz: ..."
       await send(chatId, url ? T.appOpen[lang] : T.welcome[lang], url ? { reply_markup: { inline_keyboard: [[{ text: T.app[lang], web_app: { url } }]] } } : {});
       return;
     }
+    // Oila xotira kitobi (kitob.js): taklif havolasi, ovozli hikoyalar, /savol, /chiqish
+    if (kitob && !(blocked()[chatId] && !isOwner)) {
+      const out = await kitob.onMessage(msg, { isOwner });
+      if (out) { await send(chatId, out); return; }
+    }
     // Navbat: QR'dan kelgan odam raqam oladi (egasi ham sinab ko'ra olishi uchun — egasi blokidan oldin)
     const nv = navbat && !media && text.match(/^\/start nv_([a-z0-9]{6,12})$/);
     if (nv) {
@@ -573,6 +590,18 @@ Javob uchun menga yozing, masalan: "${msg.chat.first_name || "unga"}ga yoz: ..."
       } else if (/^\/kanal(\s+\d+)?$/.test(text)) {
         const n = Math.min(90, Math.max(1, parseInt(text.split(/\s+/)[1], 10) || 7));
         await send(chatId, process.env.TELEGRAM_CHANNEL ? members.report(n, await channelCount()) : "Kanal ko'rsatilmagan: Render → Environment → TELEGRAM_CHANNEL=@kanal_nomi", { parse_mode: "HTML" });
+      } else if (kitob && /^\/kitob(\s|$)/.test(text)) {
+        // /kitob <oila nomi> — yangi oilaviy kitob; /kitob — ro'yxat
+        const name = text.replace(/^\/kitob\s*/, "");
+        if (!name) {
+          const l = kitob.list();
+          await send(chatId, l.length ? "📖 Oilaviy kitoblar:\n" + l.map(x => `• ${x.nomi} — ${x.azolar} a'zo, ${x.hikoyalar} hikoya`).join("\n") + "\n\nYangi kitob: /kitob Xamidullayevlar oilasi" : "Hali kitob yo'q.\nYangi kitob: /kitob Xamidullayevlar oilasi");
+        } else {
+          try {
+            const { links } = kitob.create(name);
+            await send(chatId, `✅ Oilaviy kitob yaratildi: ${name}\n\n📨 Taklif havolasi (buvi-buvalar va qarindoshlarga yuboring):\n${links.taklif || "(bot nomi hali aniqlanmagan)"}\n\n🔑 Kitob sahifasi (o'qish, tuzatish, chop etish — faqat oilaga):\n${links.kitob}\n\nKalit qayta ko'rsatilmaydi — bu xabarni saqlab qo'ying.`, { disable_web_page_preview: true });
+          } catch (e) { await send(chatId, "⚠️ " + e.message); }
+        }
       } else if (navbat && /^\/navbat(\s|$)/.test(text)) {
         // /navbat <joy nomi> — yangi navbat joyi; /navbat — ro'yxat
         const name = text.replace(/^\/navbat\s*/, "");
@@ -703,12 +732,13 @@ Javob uchun menga yozing, masalan: "${msg.chat.first_name || "unga"}ga yoz: ..."
         { command: "yangi", description: "Suhbatni yangidan boshlash" },
         { command: "zaxira", description: "Barcha ma'lumotlarning zaxira faylini olish" },
         { command: "kanal", description: "📢 Kanalga kim qo'shildi / kim chiqdi (7 kun)" },
-        { command: "navbat", description: "🎫 Navbat joylari (yangi: /navbat Nomi)" }
+        { command: "navbat", description: "🎫 Navbat joylari (yangi: /navbat Nomi)" },
+        { command: "kitob", description: "📖 Oilaviy kitoblar (yangi: /kitob Oila nomi)" }
       ], scope: { type: "chat", chat_id: Number(ownerChatId) } });
     }
   }
 
-  return { start, onNewOrder, deepLink, handleUpdate, notifyStatus, notifyCustomer, setPayInfo: fn => (payInfo = fn), sendBackup, sendOwner: text => (ownerChatId ? send(ownerChatId, text) : null), sendTo: (chatId, text) => send(chatId, text, { parse_mode: "HTML" }), username: () => username };
+  return { start, onNewOrder, deepLink, handleUpdate, notifyStatus, notifyCustomer, setPayInfo: fn => (payInfo = fn), sendBackup, sendOwner: text => (ownerChatId ? send(ownerChatId, text) : null), sendTo: (chatId, text, html = true) => send(chatId, text, html ? { parse_mode: "HTML" } : {}), downloadFile, username: () => username };
 }
 
 module.exports = { createBot };

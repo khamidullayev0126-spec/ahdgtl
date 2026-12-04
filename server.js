@@ -20,6 +20,7 @@ const { createPlans } = require("./plans");
 const { createStudio, SCHEMAS: STUDIO_KINDS } = require("./studio");
 const { createMarketing } = require("./marketing");
 const { createNavbat } = require("./navbat");
+const { createKitob } = require("./kitob");
 
 const app = express();
 app.disable("x-powered-by");   // server turini oshkor qilmaymiz
@@ -74,8 +75,11 @@ const plans = createPlans({ store, services: SERVICES, readOrders: () => readOrd
 const kp = createKp({ store, services: SERVICES, notifyOwner: text => bot && bot.sendOwner(text) });   // tijoriy taklif — kp.js
 // QR navbat (navbat.js): xabarlar admin bot orqali boradi
 const navbat = createNavbat({ store, send: (chatId, text) => (bot ? bot.sendTo(chatId, text) : Promise.resolve()), botUsername: () => (bot ? bot.username() : "") });
+// Oila xotira kitobi (kitob.js): ovozli hikoyalar admin bot orqali, matnga — ElevenLabs
+const kitob = createKitob({ store, send: (chatId, text) => (bot ? bot.sendTo(chatId, text, false) : Promise.resolve()), notifyOwner: text => Promise.resolve(bot && bot.sendOwner(text)),
+  downloadFile: id => (bot ? bot.downloadFile(id) : Promise.resolve(null)), botUsername: () => (bot ? bot.username() : "") });
 const bot = createBot({
-  tz, kp, navbat,
+  tz, kp, navbat, kitob,
   token: TELEGRAM_BOT_TOKEN,
   ownerChatId: TELEGRAM_CHAT_ID,
   publicUrl: process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || "",
@@ -235,6 +239,7 @@ const auth = createAuth({ botToken: TELEGRAM_BOT_TOKEN, store, readOrders, publi
 tz.mount(app, { rateLimit });
 kp.mount(app, { rateLimit });   // mijoz kirmasdan ochadi — shuning uchun kirish tekshiruvidan oldin
 navbat.mount(app);   // QR navbat: ekran, plakat, boshqaruv — kirishsiz
+kitob.mount(app);    // oilaviy kitob sahifasi — kalit bilan, kirishsiz
 if (auth) { auth.install(app); app.use(auth.gate); teams.mount(app); plans.mount(app); studio = createStudio({ store, plans, services: SERVICES, notifyOwner: t => bot && bot.sendOwner(t) }); studio.install(app); }   // AI studiya — studio.js
 else app.get("/api/auth/config", (req, res) => res.json({ bot: "", google: "", email: false }));
 

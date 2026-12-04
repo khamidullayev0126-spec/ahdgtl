@@ -26,7 +26,8 @@ const COLLECTIONS = {
   tolovlar: { type: "map" },         // Click / Payme tranzaksiyalari
   tz: { type: "map" },               // texnik topshiriqlar (tz.js)
   takliflar: { type: "map" },        // tijoriy takliflar (kp.js)
-  navbat: { type: "map" }            // QR navbat joylari (navbat.js)
+  navbat: { type: "map" },           // QR navbat joylari (navbat.js)
+  kitoblar: { type: "map" }          // oilaviy xotira kitoblari (kitob.js)
 };
 const BLOBS = ["agent-xotira", "agent-eslatmalar", "biznes-sozlama", "zaxira-holat", "ai-xarajat", "agent-moliya", "agent-goyalar", "agent-xatolar", "kanal-postlar", "bot-tillar", "bot-bloklar", "bot-forwardlar", "studio-limit", "kanal-azolar"];
 const KEYS = [...Object.keys(COLLECTIONS), ...BLOBS];
