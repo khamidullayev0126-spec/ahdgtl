@@ -23,7 +23,6 @@ const { restore, createBackup } = require("./backup");
 const { createQala, createQalaHttp } = require("./qala");
 const { createTips } = require("./tips");
 const { isAdmin, adminIds, formatStats } = require("./admin");
-const kanal = require("./kanal");
 const cache = require("./cache");
 const { extractNumbers, reportPoints } = require("./checkers/numbers");
 const crypto = require("crypto");
@@ -125,9 +124,6 @@ function createBot(token, options = {}, deps = {}) {
     await ctx.editMessageText(t(lang, "lang_saved"));                // tugmalar o'rniga tasdiq
     await ctx.reply(t(lang, "welcome"), { parse_mode: "HTML" });
   });
-
-  // /kanal va kanal obunachilari kuzatuvi (KANAL_ID) — src/kanal.js
-  kanal.register(bot, db);
 
   // /stats — faqat adminlar uchun (ADMIN_IDS). Boshqalarga bot jim turadi — buyruq borligi ham bilinmasin
   bot.command("stats", async ctx => {
@@ -380,7 +376,7 @@ function createBot(token, options = {}, deps = {}) {
     // Zaxira kanali: bot yopiq kanalga admin qilinsa — ID'sini adminlarga yuboramiz (BACKUP_CHAT_ID uchun)
     if (ctx.chat?.type === "channel" && ctx.myChatMember.new_chat_member.status === "administrator") {
       console.log(`📦 Kanal: «${ctx.chat.title}» ID: ${ctx.chat.id}`);
-      for (const id of adminIds()) await ctx.api.sendMessage(id, `📦 Meni «${ctx.chat.title}» kanaliga admin qildingiz.\n\nBu kanal ID'si: <code>${ctx.chat.id}</code>\n\n• Yopiq zaxira kanali bo'lsa — Render → Environment: <code>BACKUP_CHAT_ID=${ctx.chat.id}</code>\n• Obunachilarni kuzatmoqchi bo'lgan kanalingiz bo'lsa — <code>KANAL_ID=${ctx.chat.id}</code> (keyin /kanal)`, { parse_mode: "HTML" }).catch(() => {});
+      for (const id of adminIds()) await ctx.api.sendMessage(id, `📦 Meni «${ctx.chat.title}» kanaliga admin qildingiz.\n\nZaxira uchun Render → Environment ga qo'shing:\n<code>BACKUP_CHAT_ID=${ctx.chat.id}</code>`, { parse_mode: "HTML" }).catch(() => {});
       return;
     }
     if (!isGroup(ctx)) return;
@@ -746,9 +742,6 @@ async function downloadFile(api, fileId) {
   return Buffer.from(await r.arrayBuffer());
 }
 
-// chat_member — kanalga kim kirdi/chiqdi (Telegram uni faqat so'ralganda yuboradi)
-const ALLOWED = ["message", "callback_query", "my_chat_member", "chat_member", "inline_query"];
-
 async function main() {
   // 0) Bepul serverda disk har qayta ishga tushishda tozalanadi — avval Telegram'dagi zaxiradan tiklaymiz
   const dbPath = process.env.DB_PATH || DEFAULT_PATH;
@@ -826,7 +819,7 @@ async function main() {
   // Kompyuterda — LONG POLLING: bot o'zi Telegram'dan so'rab turadi.
   const base = process.env.WEBHOOK_URL || process.env.RENDER_EXTERNAL_URL;
   if (base) startWebhook(bot, db, base.replace(/\/$/, ""), undefined, onStop);
-  else bot.start({ allowed_updates: ALLOWED, onStart: info => console.log(`✅ @${info.username} ishga tushdi. To'xtatish: Ctrl + C`) });
+  else bot.start({ onStart: info => console.log(`✅ @${info.username} ishga tushdi. To'xtatish: Ctrl + C`) });
 }
 
 // ---------- Tekshir ilovasi (PWA): app/ papkasidagi fayllar ----------
@@ -951,7 +944,7 @@ function startWebhook(bot, db, base, port = Number(process.env.PORT || 3000), on
   server.listen(port, async () => {
     try {
       await bot.init();
-      await bot.api.setWebhook(base + hookPath, { secret_token: secret, allowed_updates: ALLOWED });
+      await bot.api.setWebhook(base + hookPath, { secret_token: secret, allowed_updates: ["message", "callback_query", "my_chat_member", "inline_query"] });
       console.log(`✅ @${bot.botInfo.username} webhook rejimida ishga tushdi (port ${server.address().port})`);
     } catch (e) { console.error("❌ Webhook o'rnatilmadi:", e.message); }
   });

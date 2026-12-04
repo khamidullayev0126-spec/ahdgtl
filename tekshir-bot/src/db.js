@@ -98,16 +98,6 @@ CREATE TABLE IF NOT EXISTS family_reports (
   off     INTEGER NOT NULL DEFAULT 0
 );
 
--- AHdigital kanali: kim qo'shildi / kim chiqdi (faqat egasi ko'radi, /kanal). Ism va username — 90 kundan keyin o'chiriladi.
-CREATE TABLE IF NOT EXISTS channel_log (
-  user_id    INTEGER NOT NULL,
-  name       TEXT,
-  username   TEXT,
-  kind       TEXT NOT NULL,             -- join | leave
-  created_at INTEGER NOT NULL
-);
-CREATE INDEX IF NOT EXISTS channel_log_time ON channel_log(created_at);
-
 CREATE TABLE IF NOT EXISTS groups (
   chat_id  INTEGER PRIMARY KEY,
   title    TEXT,
@@ -221,15 +211,6 @@ function openDb(file = process.env.DB_PATH || DEFAULT_PATH) {
       const since = db.prepare("SELECT first_seen FROM users WHERE telegram_id = ?").get(id)?.first_seen || null;
       return { ...c, reports, family, since };
     },
-
-    // ---- Kanal obunachilari (KANAL_ID) ----
-    kanalLog({ userId, name, username, kind }, now = Date.now()) {
-      db.prepare("DELETE FROM channel_log WHERE created_at < ?").run(now - 90 * DAY);
-      db.prepare("INSERT INTO channel_log (user_id, name, username, kind, created_at) VALUES (?, ?, ?, ?, ?)").run(userId, name || "", username || null, kind, now);
-    },
-    /** Oxirgi qo'shilgan vaqti (chiqqanda: «necha kun obuna bo'ldi» uchun). Bilinmasa — null */
-    kanalJoinedAt: userId => db.prepare("SELECT MAX(created_at) t FROM channel_log WHERE user_id = ? AND kind = 'join'").get(userId)?.t || null,
-    kanalSince: since => db.prepare("SELECT * FROM channel_log WHERE created_at >= ? ORDER BY created_at").all(since),
 
     // ---- Guruhlar (8-bosqich) ----
     // mode: "suspicious" — 🟡 va 🔴 da ogohlantiradi, "danger" — faqat 🔴 da
