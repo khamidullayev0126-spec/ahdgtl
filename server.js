@@ -19,8 +19,7 @@ const { createTeams } = require("./team");
 const { createPlans } = require("./plans");
 const { createStudio, SCHEMAS: STUDIO_KINDS } = require("./studio");
 const { createMarketing } = require("./marketing");
-const { createNavbat } = require("./navbat");
-const { createKitob } = require("./kitob");
+const { createNavbatBot, createKitobBot } = require("./loyiha-botlar");
 
 const app = express();
 app.disable("x-powered-by");   // server turini oshkor qilmaymiz
@@ -73,13 +72,12 @@ const tz = createTz({ store, services: SERVICES, notifyOwner: text => bot && bot
 const teams = createTeams({ store, services: SERVICES, readOrders: () => readOrders(), publicUrl: () => (process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || "").replace(/\/$/, "") });   // jamoa obunasi — team.js
 const plans = createPlans({ store, services: SERVICES, readOrders: () => readOrders(), publicUrl: () => (process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || "").replace(/\/$/, "") });   // Pro/Max kabineti — plans.js
 const kp = createKp({ store, services: SERVICES, notifyOwner: text => bot && bot.sendOwner(text) });   // tijoriy taklif — kp.js
-// QR navbat (navbat.js): xabarlar admin bot orqali boradi
-const navbat = createNavbat({ store, send: (chatId, text) => (bot ? bot.sendTo(chatId, text) : Promise.resolve()), botUsername: () => (bot ? bot.username() : "") });
-// Oila xotira kitobi (kitob.js): ovozli hikoyalar admin bot orqali, matnga — ElevenLabs
-const kitob = createKitob({ store, send: (chatId, text) => (bot ? bot.sendTo(chatId, text, false) : Promise.resolve()), notifyOwner: text => Promise.resolve(bot && bot.sendOwner(text)),
-  downloadFile: id => (bot ? bot.downloadFile(id) : Promise.resolve(null)), botUsername: () => (bot ? bot.username() : "") });
+// Loyiha botlari — admin botdan alohida (loyiha-botlar.js): Navbat (NAVBAT_BOT_TOKEN) va Oila kitobi (KITOB_BOT_TOKEN)
+const PUBLIC_URL_BOTS = (process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || "").replace(/\/$/, "");
+const { navbat, bot: navbatBot } = createNavbatBot({ store, ownerId: TELEGRAM_CHAT_ID, publicUrl: PUBLIC_URL_BOTS });
+const { kitob, bot: kitobBot } = createKitobBot({ store, ownerId: TELEGRAM_CHAT_ID, publicUrl: PUBLIC_URL_BOTS });
 const bot = createBot({
-  tz, kp, navbat, kitob,
+  tz, kp,
   token: TELEGRAM_BOT_TOKEN,
   ownerChatId: TELEGRAM_CHAT_ID,
   publicUrl: process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || "",
@@ -551,6 +549,7 @@ store.init().catch(err => { console.error("❌", err.message); process.exit(1); 
     console.log("🔐 Admin panelga parol bilan kirish o'chiq — faqat Telegram (TELEGRAM_CHAT_ID) orqali.");
   }
   if (bot) await bot.start(app).catch(err => console.error("Botni ishga tushirib bo'lmadi:", err.message));
+  for (const b of [navbatBot, kitobBot]) if (b) await b.start(app).catch(err => console.error("Loyiha botini ishga tushirib bo'lmadi:", err.message));
   else console.log("ℹ️  TELEGRAM_BOT_TOKEN yo'q — bot o'chiq.");
   // Topilmagan manzillar (bot yo'llari qo'shilgandan keyin, eng oxirida): API — JSON, sahifa — o'z 404 sahifamiz
   app.use((req, res) => {

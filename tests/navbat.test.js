@@ -71,17 +71,19 @@ test("yopiq navbat raqam bermaydi; ertasi kuni navbat noldan", () => {
   assert.strictEqual(nb.list()[0].jami, 3);
 });
 
-test("sayt va bot: /navbat yaratadi, QR'dan raqam, boshqaruv kalit bilan, chaqiruv xabari", async () => {
-  const srv = await startServer();
+test("alohida Navbat boti: /yangi yaratadi, QR'dan raqam, boshqaruv kalit bilan, chaqiruv xabari", async () => {
+  const TOKEN = "222:NAVBAT-TEST";
+  const srv = await startServer({ NAVBAT_BOT_TOKEN: TOKEN });
   try {
     const { base } = srv;
-    const secret = crypto.createHash("sha256").update("123456:TEST-TOKEN").digest("hex").slice(0, 32);
-    const hook = body => fetch(base + "/telegram/webhook", { method: "POST", headers: { "Content-Type": "application/json", "X-Telegram-Bot-Api-Secret-Token": secret }, body: JSON.stringify(body) });
+    const secret = crypto.createHash("sha256").update(TOKEN).digest("hex").slice(0, 32);
+    const hook = body => fetch(base + "/telegram/navbat", { method: "POST", headers: { "Content-Type": "application/json", "X-Telegram-Bot-Api-Secret-Token": secret }, body: JSON.stringify(body) });
     const waitMsg = async pred => { for (let i = 0; i < 40; i++) { const m = srv.telegram().filter(pred).pop(); if (m) return m; await new Promise(r => setTimeout(r, 100)); } };
     const owner = { id: Number(OWNER_ID), type: "private" };
-    await hook({ update_id: 1, message: { message_id: 1, chat: owner, from: { id: Number(OWNER_ID) }, text: "/navbat Sartaroshxona Ali" } });
+    await hook({ update_id: 1, message: { message_id: 1, chat: owner, from: { id: Number(OWNER_ID) }, text: "/yangi Sartaroshxona Ali" } });
     const made = await waitMsg(m => m.method === "sendMessage" && /Navbat joyi yaratildi/.test(m.body.text || ""));
     assert.ok(made, "egasiga havolalar kelishi kerak");
+    assert.ok(made.bot === TOKEN, "xabar Navbat botidan ketishi kerak");
     const [, id, key] = made.body.text.match(/\/navbat\/([a-z0-9]+)\/boshqaruv#([A-Za-z0-9_-]+)/);
 
     // Mijoz QR'dan keldi
@@ -107,6 +109,9 @@ test("sayt va bot: /navbat yaratadi, QR'dan raqam, boshqaruv kalit bilan, chaqir
     assert.strictEqual(v.joriy, 1);
     const call = await waitMsg(m => m.method === "sendMessage" && m.body.chat_id === 5501 && /Navbatingiz keldi/.test(m.body.text));
     assert.ok(call, "mijozga «Navbatingiz keldi» borishi kerak");
+    assert.ok(call.bot === TOKEN);
+    const adminHook = await fetch(base + "/telegram/webhook", { method: "POST", headers: { "Content-Type": "application/json", "X-Telegram-Bot-Api-Secret-Token": secret }, body: "{}" });
+    assert.strictEqual(adminHook.status, 401, "Navbat sekreti admin botga yaramasin");
     const h = await (await post("holat", key)).json();
     assert.deepStrictEqual(h.kutayotganlar, []);
   } finally { await srv.stop(); }

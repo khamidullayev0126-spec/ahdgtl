@@ -73,16 +73,18 @@ test("egasi kitobda bo'lsa ham oddiy matni agentga ketadi, ovozi kitobga", async
   assert.match(await kb.onMessage(msg(1, { voice: { file_id: "F", duration: 10 } }), { isOwner: true }), /saqlandi/);
 });
 
-test("sayt va bot: /kitob, taklif, ovozli xabar, sahifa kalit bilan, ovozni eshitish", async () => {
-  const srv = await startServer();
+test("alohida Kitob boti: /yangi, taklif, ovozli xabar, sahifa kalit bilan, ovozni eshitish", async () => {
+  const TOKEN = "333:KITOB-TEST";
+  const srv = await startServer({ KITOB_BOT_TOKEN: TOKEN });
   try {
     const { base } = srv;
-    const secret = crypto.createHash("sha256").update("123456:TEST-TOKEN").digest("hex").slice(0, 32);
-    const hook = body => fetch(base + "/telegram/webhook", { method: "POST", headers: { "Content-Type": "application/json", "X-Telegram-Bot-Api-Secret-Token": secret }, body: JSON.stringify(body) });
+    const secret = crypto.createHash("sha256").update(TOKEN).digest("hex").slice(0, 32);
+    const hook = body => fetch(base + "/telegram/kitob", { method: "POST", headers: { "Content-Type": "application/json", "X-Telegram-Bot-Api-Secret-Token": secret }, body: JSON.stringify(body) });
     const waitMsg = async pred => { for (let i = 0; i < 40; i++) { const m = srv.telegram().filter(pred).pop(); if (m) return m; await new Promise(r => setTimeout(r, 100)); } };
-    await hook({ update_id: 1, message: { message_id: 1, chat: { id: Number(OWNER_ID), type: "private" }, from: { id: Number(OWNER_ID) }, text: "/kitob Xamidullayevlar oilasi" } });
+    await hook({ update_id: 1, message: { message_id: 1, chat: { id: Number(OWNER_ID), type: "private" }, from: { id: Number(OWNER_ID) }, text: "/yangi Xamidullayevlar oilasi" } });
     const made = await waitMsg(m => m.method === "sendMessage" && /kitob yaratildi/.test(m.body.text || ""));
     assert.ok(made);
+    assert.ok(made.bot === TOKEN, "xabar Kitob botidan ketishi kerak");
     const [, id, key] = made.body.text.match(/\/kitob\/([a-z0-9]+)#([A-Za-z0-9_-]+)/);
     assert.match(made.body.text, new RegExp(`start=kt_${id}`));
     const gran = { id: 6601, type: "private" };

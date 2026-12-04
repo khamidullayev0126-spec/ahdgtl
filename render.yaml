@@ -32,3 +32,7 @@ services:
         sync: false
       - key: ELEVENLABS_API_KEY
         sync: false
+      - key: NAVBAT_BOT_TOKEN      # AHdigital Navbat boti (BotFather) — ixtiyoriy
+        sync: false
+      - key: KITOB_BOT_TOKEN       # Oila xotira kitobi boti (BotFather) — ixtiyoriy
+        sync: false
