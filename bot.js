@@ -584,7 +584,7 @@ Javob uchun menga yozing, masalan: "${msg.chat.first_name || "unga"}ga yoz: ..."
     // /start <kod> — mijoz saytdagi tugmani bosdi
     if (!media && text.startsWith("/start")) {
       const code = text.split(" ")[1];
-      const tl = loyihaTolov && loyihaTolov.start(code, chatId);
+      const tl = loyihaTolov && loyihaTolov.start(code, chatId, chatLang(chatId, msg.from));
       if (tl) {
         await send(chatId, tl.text, { parse_mode: "HTML" });
         if (tl.owner && ownerChatId) await send(ownerChatId, tl.owner);

@@ -1,7 +1,7 @@
 // AHdigital — Oila xotira kitobi (sinov versiyasi: faqat Abdulhamid yaratgan oilalar uchun)
 //
 // Qanday ishlaydi:
-//  1. Abdulhamid admin botga yozadi: /kitob Xamidullayevlar oilasi  → kitob yaratiladi, 2 ta havola:
+//  1. Abdulhamid Kitob botiga yozadi: /yangi Xamidullayevlar oilasi  → kitob yaratiladi, 2 ta havola:
 //       • taklif havolasi (t.me/<bot>?start=kt_<id>) — buvi-buvalar va qarindoshlarga yuboriladi;
 //       • kitob sahifasi (maxfiy kalit bilan) — hikoyalarni o'qish, tuzatish, chop etish.
 //  2. Buvijon havolani ochadi → botga ovozli xabarda hikoya aytadi. /savol — bot hikoya uchun savol beradi.
@@ -45,6 +45,101 @@ const QUESTIONS = [
   "Nevaralaringizga qanday maslahat berasiz?",
   "Bizning oilamiz haqida nevaralar albatta bilishi kerak bo'lgan bir narsa."
 ];
+const QUESTIONS_I18N = {
+  uz: QUESTIONS,
+  ru: [
+    "Где прошло ваше детство? Каким был тот дом и двор?",
+    "Какая была ваша любимая игра в детстве?",
+    "Расскажите о самом запоминающемся дне в школе.",
+    "Какими людьми были ваши родители? Чему вы у них научились?",
+    "Какой была ваша первая работа?",
+    "Как вы познакомились со своим супругом (супругой)?",
+    "Как прошла ваша свадьба?",
+    "Вспомните смешной случай, когда ваши дети были маленькими.",
+    "Какой момент в жизни был самым трудным и как вы его пережили?",
+    "Какая была ваша самая большая радость?",
+    "Какое блюдо или традиция в нашей семье пошли от вас?",
+    "Чем жизнь в вашей молодости отличалась от сегодняшней?",
+    "Где вы путешествовали или куда мечтали поехать?",
+    "Какой совет вы дадите внукам?",
+    "Что о нашей семье внуки обязательно должны знать?"
+  ],
+  en: [
+    "Where did you grow up? What was that house and yard like?",
+    "What was your favourite game as a child?",
+    "Tell us about your most memorable day at school.",
+    "What kind of people were your parents? What did you learn from them?",
+    "What was your first job like?",
+    "How did you meet your husband or wife?",
+    "What was your wedding like?",
+    "Remember a funny moment from when your children were little.",
+    "What was the hardest time in your life, and how did you get through it?",
+    "What was your greatest joy?",
+    "Which dish or tradition in our family comes from you?",
+    "How was life different when you were young?",
+    "Where have you travelled, or where did you dream of going?",
+    "What advice would you give your grandchildren?",
+    "One thing about our family that the grandchildren must know."
+  ]
+};
+
+// Qarindoshlarga boradigan xabarlar (uz / ru / en)
+const KT = {
+  uz: {
+    notFound: "Bu kitob topilmadi. Havolani tekshiring.",
+    welcome: (ism, nomi) => `Assalomu alaykum, ${ism}! 📖\n\nSiz «${nomi}» — oilaviy xotira kitobiga qo'shildingiz.\n\n🎙 Menga ovozli xabarda hayotingizdan bir voqeani aytib bering. Har bir hikoya kitobning bir bobi bo'ladi.\n\n❓ Nima haqida gapirishni bilmasangiz — /savol bosing, men savol beraman.\n🌐 Til — /til\n🚪 Chiqish — /chiqish`,
+    left: nomi => `Siz «${nomi}» kitobidan chiqdingiz. Hikoyalaringiz kitobda qoladi. Rahmat!`,
+    question: q => `❓ ${q}\n\n🎙 Javobni ovozli xabarda ayting — shoshilmang, qancha uzun bo'lsa ham bo'ladi (15 daqiqagacha).`,
+    full: "Kitob to'ldi. Abdulhamidga yozing.",
+    tooLong: "Bu xabar juda uzun (15 daqiqadan ko'p). Iltimos, bo'lib-bo'lib yuboring.",
+    trialEnd: (n, price, link) => `🎁 Bepul sinov tugadi: kitobga ${n} ta hikoya yozildi, ular saqlangan.\n\nKitobni davom ettirish uchun uni ochgan oila a'zosi to'lovni amalga oshirishi kerak — ${price} (5 soatgacha ovozli hikoya).${link ? `\n\n💳 To'lash: ${link}` : ""}\n\nTo'lovdan keyin shu yerda davom etasiz.`,
+    voiceCap: "Kitobning ovoz chegarasi (5 soat) tugadi. Hikoyani yozma ko'rinishda yuborishingiz mumkin yoki Abdulhamidga yozing.",
+    savedManual: "✅ Hikoyangiz saqlandi. Rahmat!\n\nMatnini keyinroq kitobga yozib qo'yamiz. Yana hikoya aytsangiz bo'ladi — /savol",
+    working: "⏳ Qabul qilindi — matnga aylantiryapman, biroz kuting…",
+    wrote: t => `✅ Yozib oldim:\n\n«${t}»\n\nXato joylari bo'lsa, kitob sahifasida tuzatiladi. Yana hikoya — /savol`,
+    saved: "✅ Hikoyangiz saqlandi. Rahmat!",
+    savedLater: "✅ Hikoyangiz saqlandi. Matnini keyinroq yozib qo'yamiz. Rahmat!",
+    written: "✅ Yozma hikoyangiz kitobga qo'shildi. Rahmat!",
+    help: nomi => `📖 «${nomi}»\n\n🎙 Hikoyani ovozli xabarda yuboring (yoki uzunroq qilib yozing).\n❓ /savol — men savol beraman\n🌐 /til — tilni o'zgartirish\n🚪 /chiqish — kitobdan chiqish`
+  },
+  ru: {
+    notFound: "Книга не найдена. Проверьте ссылку.",
+    welcome: (ism, nomi) => `Здравствуйте, ${ism}! 📖\n\nВы присоединились к семейной книге воспоминаний «${nomi}».\n\n🎙 Расскажите мне голосовым сообщением какой-нибудь случай из вашей жизни. Каждая история станет главой книги.\n\n❓ Не знаете, о чём рассказать — нажмите /savol, я задам вопрос.\n🌐 Язык — /til\n🚪 Выйти — /chiqish`,
+    left: nomi => `Вы вышли из книги «${nomi}». Ваши истории остаются в книге. Спасибо!`,
+    question: q => `❓ ${q}\n\n🎙 Ответьте голосовым сообщением — не торопитесь, можно сколько угодно долго (до 15 минут).`,
+    full: "Книга заполнена. Напишите Абдулхамиду.",
+    tooLong: "Сообщение слишком длинное (больше 15 минут). Пожалуйста, отправьте по частям.",
+    trialEnd: (n, price, link) => `🎁 Бесплатный период закончился: в книгу записано ${n} истории, они сохранены.\n\nЧтобы продолжить, член семьи, который создал книгу, должен оплатить — ${price} (до 5 часов голосовых историй).${link ? `\n\n💳 Оплатить: ${link}` : ""}\n\nПосле оплаты продолжите здесь же.`,
+    voiceCap: "Лимит голоса в книге (5 часов) исчерпан. Можно отправить историю текстом или написать Абдулхамиду.",
+    savedManual: "✅ Ваша история сохранена. Спасибо!\n\nТекст добавим в книгу позже. Можете рассказать ещё — /savol",
+    working: "⏳ Принято — перевожу в текст, подождите немного…",
+    wrote: t => `✅ Записал:\n\n«${t}»\n\nОшибки можно исправить на странице книги. Ещё история — /savol`,
+    saved: "✅ Ваша история сохранена. Спасибо!",
+    savedLater: "✅ Ваша история сохранена. Текст запишем позже. Спасибо!",
+    written: "✅ Ваша письменная история добавлена в книгу. Спасибо!",
+    help: nomi => `📖 «${nomi}»\n\n🎙 Отправьте историю голосовым сообщением (или напишите подробно).\n❓ /savol — я задам вопрос\n🌐 /til — сменить язык\n🚪 /chiqish — выйти из книги`
+  },
+  en: {
+    notFound: "This book was not found. Please check the link.",
+    welcome: (ism, nomi) => `Hello, ${ism}! 📖\n\nYou have joined «${nomi}», a family memory book.\n\n🎙 Tell me a story from your life in a voice message. Each story becomes a chapter of the book.\n\n❓ Not sure what to talk about? Tap /savol and I'll ask you a question.\n🌐 Language — /til\n🚪 Leave — /chiqish`,
+    left: nomi => `You have left «${nomi}». Your stories stay in the book. Thank you!`,
+    question: q => `❓ ${q}\n\n🎙 Answer in a voice message — take your time, it can be as long as you like (up to 15 minutes).`,
+    full: "The book is full. Please contact Abdulhamid.",
+    tooLong: "This message is too long (over 15 minutes). Please send it in parts.",
+    trialEnd: (n, price, link) => `🎁 The free trial has ended: ${n} stories were added to the book and they are saved.\n\nTo continue, the family member who created the book needs to pay — ${price} (up to 5 hours of voice stories).${link ? `\n\n💳 Pay: ${link}` : ""}\n\nAfter payment you can continue right here.`,
+    voiceCap: "The book's voice limit (5 hours) has been reached. You can send the story as text or contact Abdulhamid.",
+    savedManual: "✅ Your story has been saved. Thank you!\n\nWe will add the text to the book later. You can tell another story — /savol",
+    working: "⏳ Received — turning it into text, please wait…",
+    wrote: t => `✅ Here is what I wrote down:\n\n«${t}»\n\nAny mistakes can be fixed on the book page. Another story — /savol`,
+    saved: "✅ Your story has been saved. Thank you!",
+    savedLater: "✅ Your story has been saved. We will add the text later. Thank you!",
+    written: "✅ Your written story has been added to the book. Thank you!",
+    help: nomi => `📖 «${nomi}»\n\n🎙 Send your story as a voice message (or write it out in detail).\n❓ /savol — I'll ask a question\n🌐 /til — change language\n🚪 /chiqish — leave the book`
+  }
+};
+const LANGS = ["uz", "ru", "en"];
+const langOf = from => { const c = String((from && from.language_code) || ""); return c.startsWith("ru") ? "ru" : c.startsWith("en") ? "en" : "uz"; };
+const PRICES = { uz: "149 000 so'm", ru: "149 000 сум", en: "149,000 UZS" };
 
 function createKitob({ store, send = async () => {}, notifyOwner = async () => {}, downloadFile = async () => null, botUsername = () => "", tolovLink = () => "", fetchFn = (...a) => fetch(...a), now = () => Date.now() }) {
   const all = () => store.get(KEY, {}) || {};
@@ -58,7 +153,7 @@ function createKitob({ store, send = async () => {}, notifyOwner = async () => {
   }
   function create(nomi) {
     const name = String(nomi || "").replace(/\s+/g, " ").trim().slice(0, 80);
-    if (name.length < 2) throw new Error("Kitob nomi kerak, masalan: /kitob Xamidullayevlar oilasi");
+    if (name.length < 2) throw new Error("Kitob nomi kerak, masalan: /yangi Xamidullayevlar oilasi");
     let id; do id = crypto.randomBytes(5).toString("hex").slice(0, 8); while (all()[id]);
     const key = crypto.randomBytes(12).toString("base64url");
     save({ id, nomi: name, kalit: sha(key), yaratildi: new Date(now()).toISOString(), azolar: {}, hikoyalar: [], keyingiN: 1, tolangan: false, ovozSek: 0 });
@@ -70,26 +165,26 @@ function createKitob({ store, send = async () => {}, notifyOwner = async () => {
   /** To'lov qilindi — kitob cheklovsiz hikoya qabul qiladi (ovoz jami 5 soatgacha) */
   function markPaid(id) { const b = get(id); if (!b) return null; b.tolangan = true; b.sinovXabar = false; save(b); return b; }
   /** Yangi hikoya qabul qilinmasa — sababini qaytaradi (va egasiga bir marta xabar beradi) */
-  function limitMsg(b, sec = 0) {
+  function limitMsg(b, sec = 0, L = KT.uz) {
     if (!b.tolangan && added(b) >= FREE_STORIES) {
       if (!b.sinovXabar) { b.sinovXabar = true; save(b); notifyOwner(`📖 «${b.nomi}» — bepul sinov tugadi (${FREE_STORIES} ta hikoya). To'lovdan keyin: /tolandi ${b.id}`).catch(() => {}); }
-      return `🎁 Bepul sinov tugadi: kitobga ${FREE_STORIES} ta hikoya yozildi, ular saqlangan.\n\nKitobni davom ettirish uchun uni ochgan oila a'zosi to'lovni amalga oshirishi kerak — ${PRICE} (5 soatgacha ovozli hikoya). ${tolovLink(b.id) ? `\n\n💳 To'lash: ${tolovLink(b.id)}` : ""}\n\nTo'lovdan keyin shu yerda davom etasiz.`;
+      return L.trialEnd(FREE_STORIES, PRICES[LANGS.find(l => KT[l] === L) || "uz"], tolovLink(b.id));
     }
     if (b.tolangan && sec && voiceSec(b) + sec > PAID_VOICE_SEC) {
       notifyOwner(`📖 «${b.nomi}» — 5 soatlik ovoz chegarasi tugadi.`).catch(() => {});
-      return "Kitobning ovoz chegarasi (5 soat) tugadi. Hikoyani yozma ko'rinishda yuborishingiz mumkin yoki Abdulhamidga yozing.";
+      return L.voiceCap;
     }
     return null;
   }
   const keyOk = (b, key) => { if (!b || !key) return false; const x = Buffer.from(sha(key)), y = Buffer.from(b.kalit); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 
   // ---- Ovozni matnga aylantirish (ElevenLabs Speech-to-Text) ----
-  async function transcribe(buf, name = "ovoz.ogg") {
+  async function transcribe(buf, name = "ovoz.ogg", lang = "uz") {
     const key = process.env.ELEVENLABS_API_KEY;
     if (!key || !buf) return null;
     const fd = new FormData();
     fd.append("model_id", process.env.KITOB_STT_MODEL || "scribe_v1");
-    fd.append("language_code", process.env.KITOB_STT_LANG || "uz");
+    fd.append("language_code", lang === "uz" ? process.env.KITOB_STT_LANG || "uz" : lang);
     fd.append("tag_audio_events", "false");
     fd.append("file", new Blob([buf]), name);
     const r = await fetchFn("https://api.elevenlabs.io/v1/speech-to-text", { method: "POST", headers: { "xi-api-key": key }, body: fd, signal: AbortSignal.timeout(180_000) });
@@ -98,7 +193,7 @@ function createKitob({ store, send = async () => {}, notifyOwner = async () => {
     return String(j.text || "").trim();
   }
 
-  async function addVoice(b, chat, member, file) {
+  async function addVoice(b, chat, member, file, L = KT.uz, lang = "uz") {
     const st = { n: b.keyingiN++, kim: member.ism, chat: String(chat), file: file.file_id, sek: file.duration || 0, matn: "", sarlavha: member.savol || "", sana: today(now()), holat: "kutilmoqda" };
     member.savol = "";
     b.ovozSek = voiceSec(b) + (file.duration || 0);
@@ -106,22 +201,22 @@ function createKitob({ store, send = async () => {}, notifyOwner = async () => {
     if (!process.env.ELEVENLABS_API_KEY) {
       st.holat = "qolda"; save(b);
       notifyOwner(`📖 Yangi hikoya (ovoz): ${member.ism} — «${b.nomi}»`).catch(() => {});
-      return "✅ Hikoyangiz saqlandi. Rahmat!\n\nMatnini keyinroq kitobga yozib qo'yamiz. Yana hikoya aytsangiz bo'ladi — /savol";
+      return L.savedManual;
     }
     notifyOwner(`📖 Yangi hikoya: ${member.ism} — «${b.nomi}»`).catch(() => {});
-    await send(chat, "⏳ Qabul qilindi — matnga aylantiryapman, biroz kuting…").catch(() => {});
+    await send(chat, L.working).catch(() => {});
     try {
       const f = await downloadFile(file.file_id);
-      const text = await transcribe(f && f.buf, f && f.name);
+      const text = await transcribe(f && f.buf, f && f.name, lang);
       const cur = get(b.id), s = cur && cur.hikoyalar.find(x => x.n === st.n);
       if (!s) return null;                                                     // shu orada o'chirilgan
       s.matn = text || ""; s.holat = text ? "matn" : "qolda"; save(cur);
-      return text ? `✅ Yozib oldim:\n\n«${text.length > 700 ? text.slice(0, 700) + "…" : text}»\n\nXato joylari bo'lsa, kitob sahifasida tuzatiladi. Yana hikoya — /savol` : "✅ Hikoyangiz saqlandi. Rahmat!";
+      return text ? L.wrote(text.length > 700 ? text.slice(0, 700) + "…" : text) : L.saved;
     } catch (e) {
       console.error("Kitob: matnga aylantirib bo'lmadi:", e.message);
       const cur = get(b.id), s = cur && cur.hikoyalar.find(x => x.n === st.n);
       if (s) { s.holat = "qolda"; save(cur); }
-      return "✅ Hikoyangiz saqlandi. Matnini keyinroq yozib qo'yamiz. Rahmat!";
+      return L.savedLater;
     }
   }
 
@@ -129,18 +224,20 @@ function createKitob({ store, send = async () => {}, notifyOwner = async () => {
    * Bot xabari. Kitobga tegishli bo'lsa — javob matnini qaytaradi (bot o'zi yuboradi), aks holda null.
    * Kitob a'zosining barcha xabarlari shu yerda qoladi (AHdigital'ga yuborilmaydi), /chiqish bilan chiqadi.
    */
-  async function onMessage(msg, { isOwner = false } = {}) {
+  async function onMessage(msg, { isOwner = false, lang: forced = null } = {}) {
     const chat = msg.chat.id, text = String(msg.text || "").trim(), ism = (msg.from && msg.from.first_name) || "Qarindosh";
+    const lang = LANGS.includes(forced) ? forced : langOf(msg.from), L = KT[lang];
     const m = text.match(/^\/start kt_([a-z0-9]{6,12})$/);
     if (m) {
       const b = get(m[1]);
-      if (!b) return "Bu kitob topilmadi. Havolani tekshiring.";
+      if (!b) return L.notFound;
       const old = bookOf(chat);
       if (old && old.id !== b.id) { delete old.azolar[String(chat)]; save(old); }
       b.azolar[String(chat)] = b.azolar[String(chat)] || { ism, savol: "", qi: 0 };
+      b.azolar[String(chat)].lang = lang;
       save(b);
       notifyOwner(`📖 «${b.nomi}» kitobiga qo'shildi: ${ism}`).catch(() => {});
-      return `Assalomu alaykum, ${ism}! 📖\n\nSiz «${b.nomi}» — oilaviy xotira kitobiga qo'shildingiz.\n\n🎙 Menga ovozli xabarda hayotingizdan bir voqeani aytib bering. Har bir hikoya kitobning bir bobi bo'ladi.\n\n❓ Nima haqida gapirishni bilmasangiz — /savol bosing, men savol beraman.\n🚪 Chiqish — /chiqish`;
+      return L.welcome(ism, b.nomi);
     }
     const b = bookOf(chat);
     if (!b) return null;
@@ -148,31 +245,32 @@ function createKitob({ store, send = async () => {}, notifyOwner = async () => {
     if (text.startsWith("/") && !["/chiqish", "/savol"].includes(text)) return null;
     if (isOwner && !msg.voice && !msg.audio && !text.startsWith("/")) return null;
     const member = b.azolar[String(chat)];
-    if (text === "/chiqish") { delete b.azolar[String(chat)]; save(b); return `Siz «${b.nomi}» kitobidan chiqdingiz. Hikoyalaringiz kitobda qoladi. Rahmat!`; }
+    if (member.lang !== lang) { member.lang = lang; save(b); }
+    if (text === "/chiqish") { delete b.azolar[String(chat)]; save(b); return L.left(b.nomi); }
     if (text === "/savol") {
-      const lim = limitMsg(b);
+      const lim = limitMsg(b, 0, L);
       if (lim) return lim;
-      const q = QUESTIONS[(member.qi || 0) % QUESTIONS.length];
+      const qs = QUESTIONS_I18N[lang], q = qs[(member.qi || 0) % qs.length];
       member.qi = (member.qi || 0) + 1; member.savol = q; save(b);
-      return `❓ ${q}\n\n🎙 Javobni ovozli xabarda ayting — shoshilmang, qancha uzun bo'lsa ham bo'ladi (15 daqiqagacha).`;
+      return L.question(q);
     }
-    if (b.hikoyalar.length >= MAX_STORIES) return "Kitob to'ldi. Abdulhamidga yozing.";
+    if (b.hikoyalar.length >= MAX_STORIES) return L.full;
     const file = msg.voice || msg.audio;
     if (file) {
-      if ((file.duration || 0) > MAX_VOICE_SEC) return "Bu xabar juda uzun (15 daqiqadan ko'p). Iltimos, bo'lib-bo'lib yuboring.";
-      const lim = limitMsg(b, file.duration || 1);
+      if ((file.duration || 0) > MAX_VOICE_SEC) return L.tooLong;
+      const lim = limitMsg(b, file.duration || 1, L);
       if (lim) return lim;
-      return addVoice(b, chat, member, file);
+      return addVoice(b, chat, member, file, L, lang);
     }
     if (text && !text.startsWith("/") && text.length >= 30) {
-      const lim = limitMsg(b);
+      const lim = limitMsg(b, 0, L);
       if (lim) return lim;
       b.hikoyalar.push({ n: b.keyingiN++, kim: member.ism, chat: String(chat), file: null, sek: 0, matn: text.slice(0, 20000), sarlavha: member.savol || "", sana: today(now()), holat: "matn" });
       member.savol = ""; save(b);
       notifyOwner(`📖 Yangi hikoya (yozma): ${member.ism} — «${b.nomi}»`).catch(() => {});
-      return "✅ Yozma hikoyangiz kitobga qo'shildi. Rahmat!";
+      return L.written;
     }
-    return `📖 «${b.nomi}»\n\n🎙 Hikoyani ovozli xabarda yuboring (yoki uzunroq qilib yozing).\n❓ /savol — men savol beraman\n🚪 /chiqish — kitobdan chiqish`;
+    return L.help(b.nomi);
   }
 
   // ---- Kitob sahifasi uchun ma'lumot ----
@@ -287,7 +385,7 @@ if(!st.length)B.appendChild(el("p","","Hali matnli hikoya yo'q."));})();
     }));
   }
 
-  return { create, list, markPaid, PRICE, FREE_STORIES, links, get, onMessage, transcribe, view, edit, remove, move, mount, keyOk, QUESTIONS };
+  return { create, list, markPaid, PRICE, FREE_STORIES, LANGS, links, get, onMessage, transcribe, view, edit, remove, move, mount, keyOk, QUESTIONS };
 }
 
 module.exports = { createKitob, QUESTIONS };

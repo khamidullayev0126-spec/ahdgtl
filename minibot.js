@@ -5,7 +5,7 @@
 
 const crypto = require("crypto");
 
-function createMiniBot({ token, name, publicUrl = "", allowed = ["message", "callback_query"], onUpdate, commands = null, ownerCommands = null, ownerId = "" }) {
+function createMiniBot({ token, name, publicUrl = "", allowed = ["message", "callback_query"], onUpdate, commands = null, commandsByLang = null, ownerCommands = null, ownerId = "" }) {
   if (!token) return null;
   const secret = crypto.createHash("sha256").update(token).digest("hex").slice(0, 32);
   let username = "";
@@ -44,6 +44,7 @@ function createMiniBot({ token, name, publicUrl = "", allowed = ["message", "cal
       handle(req.body);
     });
     if (commands) await api("setMyCommands", { commands });
+    for (const [language_code, list] of Object.entries(commandsByLang || {})) await api("setMyCommands", { commands: list, language_code });
     if (ownerCommands && ownerId) await api("setMyCommands", { commands: ownerCommands, scope: { type: "chat", chat_id: Number(ownerId) } });
     if (publicUrl) {
       await api("setWebhook", { url: `${publicUrl}/telegram/${name}`, secret_token: secret, allowed_updates: allowed });

@@ -56,9 +56,23 @@ const T = {
     notIn: "Вас нет в этой очереди.",
     status: (j, n, ahead) => `🎫 ${esc(j.nomi)} — ваш номер <b>${n}</b>, перед вами ${ahead} чел. Сейчас: ${j.joriy || "—"}.`,
     leaveBtn: "❌ Выйти из очереди", statusBtn: "🔄 Мой статус", notFound: "Очередь не найдена. Отсканируйте QR-код ещё раз."
+  },
+  en: {
+    ticket: (j, n, ahead) => `🎫 <b>${esc(j.nomi)}</b>\n\nYour number: <b>${n}</b>\n${ahead ? `Ahead of you: <b>${ahead}</b>` : "Nobody ahead of you — you're next!"}\n\nYou can leave: you'll get a message here when your turn is near.`,
+    already: (j, n, ahead) => `You're already in the queue: number <b>${n}</b>. Ahead of you: ${ahead}.`,
+    closed: j => `⏸ «${esc(j.nomi)}» is not taking new numbers right now. Please try later.`,
+    paused: j => `⏸ The electronic queue at «${esc(j.nomi)}» is temporarily unavailable. Please queue on site.`,
+    full: j => `Today's queue at «${esc(j.nomi)}» is full.`,
+    soon: (j, n, ahead) => `⏰ <b>${esc(j.nomi)}</b>: <b>${ahead}</b> people left ahead of you (your number ${n}). Time to head over!`,
+    call: (j, n) => `🔔 <b>It's your turn!</b>\n\n«${esc(j.nomi)}» — your number: <b>${n}</b>. Please come in.`,
+    left: n => `You left the queue (number ${n}). Thank you!`,
+    notIn: "You're not in this queue.",
+    status: (j, n, ahead) => `🎫 ${esc(j.nomi)} — your number <b>${n}</b>, ${ahead} ahead of you. Now serving: ${j.joriy || "—"}.`,
+    leaveBtn: "❌ Leave the queue", statusBtn: "🔄 My status", notFound: "Queue not found. Please scan the QR code again."
   }
 };
-const tr = lang => (String(lang || "").startsWith("ru") ? T.ru : T.uz);
+const langCode = lang => { const c = String(lang || ""); return c.startsWith("ru") ? "ru" : c.startsWith("en") ? "en" : "uz"; };
+const tr = lang => T[langCode(lang)];
 
 function createNavbat({ store, send = async () => {}, botUsername = () => "", tolovLink = () => "", now = () => Date.now() }) {
   const all = () => store.get(KEY, {}) || {};
@@ -112,7 +126,7 @@ function createNavbat({ store, send = async () => {}, botUsername = () => "", to
     if (!j.ochiq) return { text: L.closed(j) };
     if (j.raqam >= MAX_PER_DAY) return { text: L.full(j) };
     const n = ++j.raqam;
-    j.list.push({ n, chat, ism: String(ism || "").slice(0, 40), lang: L === T.ru ? "ru" : "uz", holat: "kutmoqda", t: now() });
+    j.list.push({ n, chat, ism: String(ism || "").slice(0, 40), lang: langCode(lang), holat: "kutmoqda", t: now() });
     j.jami = (j.jami || 0) + 1;
     save(j);
     return { text: L.ticket(j, n, aheadOf(j, n)), reply_markup: kb(L, id) };

@@ -62,8 +62,8 @@ test("To'lov: havola → karta raqami, chek → egasiga tugma, tasdiq → uzayti
     const s = lt.start("tl_nv_" + id, 5);
     assert.match(s.text, /99 000 so'm[\s\S]*8600 0000 0000 0000[\s\S]*Test Egasi/);
     const rc = lt.receipt(5);
-    assert.strictEqual(rc.buttons.inline_keyboard[0][0].callback_data, `lt:nv:${id}:5`);
-    const d = lt.decide(`lt:nv:${id}:5`);
+    assert.strictEqual(rc.buttons.inline_keyboard[0][0].callback_data, `lt:nv:${id}:5:uz`);
+    const d = lt.decide(`lt:nv:${id}:5:uz`);
     assert.match(d.customer, /tasdiqlandi/);
     assert.ok(!navbat.list()[0].sinov);
     assert.strictEqual(lt.receipt(5), null, "tasdiqdan keyin chek kutilmaydi");
@@ -97,7 +97,7 @@ test("Admin bot orqali to'lov: karta yuboriladi, chek egasiga tugma bilan, tasdi
     await post("/telegram/webhook", "123456:TEST-TOKEN", { update_id: 3, message: { message_id: 3, chat: cust, from: { id: 7701, first_name: "Ali" }, photo: [{ file_id: "P1", width: 100, height: 100 }] } });
     const ask = await waitMsg(m => m.method === "sendMessage" && /Chek keldi/.test(m.body.text || ""));
     const cb = ask.body.reply_markup.inline_keyboard[0][0].callback_data;
-    assert.strictEqual(cb, `lt:nv:${id}:7701`);
+    assert.strictEqual(cb, `lt:nv:${id}:7701:uz`);
     await post("/telegram/webhook", "123456:TEST-TOKEN", { update_id: 4, callback_query: { id: "q1", from: { id: Number(OWNER_ID) }, data: cb, message: { message_id: 9, chat: ownerChat } } });
     assert.ok(await waitMsg(m => m.method === "sendMessage" && m.body.chat_id === 7701 && /tasdiqlandi/.test(m.body.text || "")));
     const h2 = await (await fetch(`${base}/api/navbat/${id}/holat`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ k: key }) })).json();
