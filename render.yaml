@@ -36,3 +36,7 @@ services:
         sync: false
       - key: KITOB_BOT_TOKEN       # Oila xotira kitobi boti (BotFather) — ixtiyoriy
         sync: false
+      - key: KARTA_RAQAM           # Navbat/Kitob to'lovi: admin bot mijozga yuboradigan karta raqami
+        sync: false
+      - key: KARTA_EGASI           # karta egasining ismi (mijoz to'g'ri kartaga o'tkazayotganini ko'rishi uchun)
+        sync: false

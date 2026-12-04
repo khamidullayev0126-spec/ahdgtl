@@ -16,6 +16,10 @@ const crypto = require("crypto");
 
 const KEY = "kitoblar";
 const MAX_STORIES = 300;
+// Tarif: dastlabki 3 ta hikoya bepul; to'langandan keyin (149 000 so'm) — jami 5 soatgacha ovoz
+const FREE_STORIES = 3;
+const PAID_VOICE_SEC = 5 * 3600;
+const PRICE = "149 000 so'm";
 const MAX_VOICE_SEC = 15 * 60;          // 15 daqiqadan uzun ovoz qabul qilinmaydi (matnga aylantirish pullik)
 const SITE = () => (process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || process.env.SITE_URL || "https://www.ah-digital.uz").replace(/\/$/, "");
 const sha = s => crypto.createHash("sha256").update(String(s)).digest("hex");
@@ -42,7 +46,7 @@ const QUESTIONS = [
   "Bizning oilamiz haqida nevaralar albatta bilishi kerak bo'lgan bir narsa."
 ];
 
-function createKitob({ store, send = async () => {}, notifyOwner = async () => {}, downloadFile = async () => null, botUsername = () => "", fetchFn = (...a) => fetch(...a), now = () => Date.now() }) {
+function createKitob({ store, send = async () => {}, notifyOwner = async () => {}, downloadFile = async () => null, botUsername = () => "", tolovLink = () => "", fetchFn = (...a) => fetch(...a), now = () => Date.now() }) {
   const all = () => store.get(KEY, {}) || {};
   const save = b => store.set(KEY, { ...all(), [b.id]: b });
   const get = id => (validId(id) && all()[id]) || null;
@@ -57,10 +61,26 @@ function createKitob({ store, send = async () => {}, notifyOwner = async () => {
     if (name.length < 2) throw new Error("Kitob nomi kerak, masalan: /kitob Xamidullayevlar oilasi");
     let id; do id = crypto.randomBytes(5).toString("hex").slice(0, 8); while (all()[id]);
     const key = crypto.randomBytes(12).toString("base64url");
-    save({ id, nomi: name, kalit: sha(key), yaratildi: new Date(now()).toISOString(), azolar: {}, hikoyalar: [], keyingiN: 1 });
+    save({ id, nomi: name, kalit: sha(key), yaratildi: new Date(now()).toISOString(), azolar: {}, hikoyalar: [], keyingiN: 1, tolangan: false, ovozSek: 0 });
     return { id, key, links: links(id, key) };
   }
-  const list = () => Object.values(all()).map(b => ({ id: b.id, nomi: b.nomi, azolar: Object.keys(b.azolar || {}).length, hikoyalar: b.hikoyalar.length }));
+  const added = b => (b.keyingiN || 1) - 1;                                              // o'chirilganlari ham sanaladi
+  const voiceSec = b => b.ovozSek ?? b.hikoyalar.reduce((a, x) => a + (x.file ? x.sek || 0 : 0), 0);
+  const list = () => Object.values(all()).map(b => ({ id: b.id, nomi: b.nomi, azolar: Object.keys(b.azolar || {}).length, hikoyalar: b.hikoyalar.length, tolangan: !!b.tolangan, qoshilgan: added(b), ovozDaq: Math.round(voiceSec(b) / 60) }));
+  /** To'lov qilindi — kitob cheklovsiz hikoya qabul qiladi (ovoz jami 5 soatgacha) */
+  function markPaid(id) { const b = get(id); if (!b) return null; b.tolangan = true; b.sinovXabar = false; save(b); return b; }
+  /** Yangi hikoya qabul qilinmasa — sababini qaytaradi (va egasiga bir marta xabar beradi) */
+  function limitMsg(b, sec = 0) {
+    if (!b.tolangan && added(b) >= FREE_STORIES) {
+      if (!b.sinovXabar) { b.sinovXabar = true; save(b); notifyOwner(`📖 «${b.nomi}» — bepul sinov tugadi (${FREE_STORIES} ta hikoya). To'lovdan keyin: /tolandi ${b.id}`).catch(() => {}); }
+      return `🎁 Bepul sinov tugadi: kitobga ${FREE_STORIES} ta hikoya yozildi, ular saqlangan.\n\nKitobni davom ettirish uchun uni ochgan oila a'zosi to'lovni amalga oshirishi kerak — ${PRICE} (5 soatgacha ovozli hikoya). ${tolovLink(b.id) ? `\n\n💳 To'lash: ${tolovLink(b.id)}` : ""}\n\nTo'lovdan keyin shu yerda davom etasiz.`;
+    }
+    if (b.tolangan && sec && voiceSec(b) + sec > PAID_VOICE_SEC) {
+      notifyOwner(`📖 «${b.nomi}» — 5 soatlik ovoz chegarasi tugadi.`).catch(() => {});
+      return "Kitobning ovoz chegarasi (5 soat) tugadi. Hikoyani yozma ko'rinishda yuborishingiz mumkin yoki Abdulhamidga yozing.";
+    }
+    return null;
+  }
   const keyOk = (b, key) => { if (!b || !key) return false; const x = Buffer.from(sha(key)), y = Buffer.from(b.kalit); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 
   // ---- Ovozni matnga aylantirish (ElevenLabs Speech-to-Text) ----
@@ -81,6 +101,7 @@ function createKitob({ store, send = async () => {}, notifyOwner = async () => {
   async function addVoice(b, chat, member, file) {
     const st = { n: b.keyingiN++, kim: member.ism, chat: String(chat), file: file.file_id, sek: file.duration || 0, matn: "", sarlavha: member.savol || "", sana: today(now()), holat: "kutilmoqda" };
     member.savol = "";
+    b.ovozSek = voiceSec(b) + (file.duration || 0);
     b.hikoyalar.push(st); save(b);
     if (!process.env.ELEVENLABS_API_KEY) {
       st.holat = "qolda"; save(b);
@@ -129,6 +150,8 @@ function createKitob({ store, send = async () => {}, notifyOwner = async () => {
     const member = b.azolar[String(chat)];
     if (text === "/chiqish") { delete b.azolar[String(chat)]; save(b); return `Siz «${b.nomi}» kitobidan chiqdingiz. Hikoyalaringiz kitobda qoladi. Rahmat!`; }
     if (text === "/savol") {
+      const lim = limitMsg(b);
+      if (lim) return lim;
       const q = QUESTIONS[(member.qi || 0) % QUESTIONS.length];
       member.qi = (member.qi || 0) + 1; member.savol = q; save(b);
       return `❓ ${q}\n\n🎙 Javobni ovozli xabarda ayting — shoshilmang, qancha uzun bo'lsa ham bo'ladi (15 daqiqagacha).`;
@@ -137,9 +160,13 @@ function createKitob({ store, send = async () => {}, notifyOwner = async () => {
     const file = msg.voice || msg.audio;
     if (file) {
       if ((file.duration || 0) > MAX_VOICE_SEC) return "Bu xabar juda uzun (15 daqiqadan ko'p). Iltimos, bo'lib-bo'lib yuboring.";
+      const lim = limitMsg(b, file.duration || 1);
+      if (lim) return lim;
       return addVoice(b, chat, member, file);
     }
     if (text && !text.startsWith("/") && text.length >= 30) {
+      const lim = limitMsg(b);
+      if (lim) return lim;
       b.hikoyalar.push({ n: b.keyingiN++, kim: member.ism, chat: String(chat), file: null, sek: 0, matn: text.slice(0, 20000), sarlavha: member.savol || "", sana: today(now()), holat: "matn" });
       member.savol = ""; save(b);
       notifyOwner(`📖 Yangi hikoya (yozma): ${member.ism} — «${b.nomi}»`).catch(() => {});
@@ -260,7 +287,7 @@ if(!st.length)B.appendChild(el("p","","Hali matnli hikoya yo'q."));})();
     }));
   }
 
-  return { create, list, links, get, onMessage, transcribe, view, edit, remove, move, mount, keyOk, QUESTIONS };
+  return { create, list, markPaid, PRICE, FREE_STORIES, links, get, onMessage, transcribe, view, edit, remove, move, mount, keyOk, QUESTIONS };
 }
 
 module.exports = { createKitob, QUESTIONS };

@@ -21,7 +21,7 @@ const AI_DAILY_PER_CHAT = Number(process.env.BOT_AI_DAILY) || 20;      // bitta 
 const FWD_DAILY_PER_CHAT = Number(process.env.BOT_FWD_DAILY) || 40;    // bitta odamdan sizga kuniga yuboriladigan xabarlar
 const ALLOWED = ["message", "callback_query", "business_connection", "business_message", "channel_post", "chat_member"];   // chat_member — kanalga kim kirdi/chiqdi
 
-function createBot({ token, ownerChatId, publicUrl, services, readOrders, writeOrders, store, tz, kp }) {
+function createBot({ token, ownerChatId, publicUrl, services, readOrders, writeOrders, store, tz, kp, loyihaTolov = null }) {
   if (!token) return null;
 
   const api = async (method, body = {}) => {
@@ -472,6 +472,16 @@ Javob uchun menga yozing, masalan: "${msg.chat.first_name || "unga"}ga yoz: ..."
     if (update.callback_query) {
       const q = update.callback_query;
       if (agent && String(q.from.id) === String(ownerChatId) && await agent.onCallback(q)) return;
+      // Navbat / Kitob to'lovini tasdiqlash (loyiha-tolov.js)
+      if (loyihaTolov && String(q.from.id) === String(ownerChatId) && String(q.data || "").startsWith("lt:")) {
+        const r = loyihaTolov.decide(q.data);
+        await api("answerCallbackQuery", { callback_query_id: q.id });
+        if (!r) return;
+        await api("editMessageReplyMarkup", { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: { inline_keyboard: [] } });
+        await send(ownerChatId, r.owner);
+        if (r.customer) await send(Number(r.chatId), r.customer);
+        return;
+      }
       const [action, code] = (q.data || "").split(":");
       // Til tanlandi
       if (action === "til" && LANGS.includes(code)) {
@@ -574,6 +584,12 @@ Javob uchun menga yozing, masalan: "${msg.chat.first_name || "unga"}ga yoz: ..."
     // /start <kod> — mijoz saytdagi tugmani bosdi
     if (!media && text.startsWith("/start")) {
       const code = text.split(" ")[1];
+      const tl = loyihaTolov && loyihaTolov.start(code, chatId);
+      if (tl) {
+        await send(chatId, tl.text, { parse_mode: "HTML" });
+        if (tl.owner && ownerChatId) await send(ownerChatId, tl.owner);
+        return;
+      }
       const order = code && findOrder(code);
       if (order) {
         const lang = langOf(order);
@@ -585,6 +601,17 @@ Javob uchun menga yozing, masalan: "${msg.chat.first_name || "unga"}ga yoz: ..."
         const lang = chatLang(chatId, msg.from);
         await send(chatId, `${T.intro[lang]}\n\n${T.welcome[lang]}`, { reply_markup: startKeyboard(lang) });
       }
+      return;
+    }
+
+    // Navbat / Kitob to'lovi: chek rasmi — egasiga tasdiqlash tugmasi bilan (AI javob bermaydi)
+    const rc = media && loyihaTolov && loyihaTolov.receipt(chatId);
+    if (rc) {
+      if (ownerChatId) {
+        await api("copyMessage", { chat_id: ownerChatId, from_chat_id: chatId, message_id: msg.message_id });
+        await send(ownerChatId, rc.owner, { reply_markup: rc.buttons });
+      }
+      await send(chatId, rc.text);
       return;
     }
 

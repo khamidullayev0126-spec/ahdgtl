@@ -20,6 +20,7 @@ const { createPlans } = require("./plans");
 const { createStudio, SCHEMAS: STUDIO_KINDS } = require("./studio");
 const { createMarketing } = require("./marketing");
 const { createNavbatBot, createKitobBot } = require("./loyiha-botlar");
+const { createLoyihaTolov } = require("./loyiha-tolov");
 
 const app = express();
 app.disable("x-powered-by");   // server turini oshkor qilmaymiz
@@ -74,10 +75,12 @@ const plans = createPlans({ store, services: SERVICES, readOrders: () => readOrd
 const kp = createKp({ store, services: SERVICES, notifyOwner: text => bot && bot.sendOwner(text) });   // tijoriy taklif — kp.js
 // Loyiha botlari — admin botdan alohida (loyiha-botlar.js): Navbat (NAVBAT_BOT_TOKEN) va Oila kitobi (KITOB_BOT_TOKEN)
 const PUBLIC_URL_BOTS = (process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || "").replace(/\/$/, "");
-const { navbat, bot: navbatBot } = createNavbatBot({ store, ownerId: TELEGRAM_CHAT_ID, publicUrl: PUBLIC_URL_BOTS });
-const { kitob, bot: kitobBot } = createKitobBot({ store, ownerId: TELEGRAM_CHAT_ID, publicUrl: PUBLIC_URL_BOTS });
+// To'lov havolasi admin botga olib boradi (loyiha-tolov.js): t.me/<admin bot>?start=tl_nv_<id>
+const tolovLink = (kind, id) => { const u = typeof bot !== "undefined" && bot.username(); return u ? `https://t.me/${u}?start=tl_${kind}_${id}` : ""; };
+const { navbat, bot: navbatBot } = createNavbatBot({ store, ownerId: TELEGRAM_CHAT_ID, publicUrl: PUBLIC_URL_BOTS, tolovLink: id => tolovLink("nv", id) });
+const { kitob, bot: kitobBot } = createKitobBot({ store, ownerId: TELEGRAM_CHAT_ID, publicUrl: PUBLIC_URL_BOTS, tolovLink: id => tolovLink("kt", id) });
 const bot = createBot({
-  tz, kp,
+  tz, kp, loyihaTolov: createLoyihaTolov({ navbat, kitob }),
   token: TELEGRAM_BOT_TOKEN,
   ownerChatId: TELEGRAM_CHAT_ID,
   publicUrl: process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || "",

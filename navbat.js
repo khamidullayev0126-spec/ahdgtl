@@ -1,10 +1,10 @@
 // AHdigital Navbat — QR orqali elektron navbat (sartaroshxona, ustaxona, poliklinika...)
 //
 // Qanday ishlaydi:
-//  1. Abdulhamid admin botga yozadi: /navbat Sartaroshxona «Ali»  → joy yaratiladi, egasiga 2 ta havola beriladi:
+//  1. Abdulhamid Navbat botiga yozadi: /yangi Sartaroshxona «Ali»  → joy yaratiladi, egasiga 2 ta havola beriladi:
 //       • boshqaruv sahifasi (maxfiy kalit bilan) — «Keyingisi» tugmasi, kutayotganlar ro'yxati;
 //       • QR plakat (A4, chop etiladi) — eshikka yopishtiriladi.
-//  2. Mijoz QR'ni skanerlaydi → admin bot ochiladi (t.me/<bot>?start=nv_<id>) → raqam oladi va ketib qoladi.
+//  2. Mijoz QR'ni skanerlaydi → Navbat boti ochiladi (t.me/<bot>?start=nv_<id>) → raqam oladi va ketib qoladi.
 //  3. Egasi «Keyingisi»ni bosadi → navbati kelgan odamga Telegram'da «Navbatingiz keldi» xabari boradi,
 //     yana 2 kishidan keyin navbati keladiganga — «Yo'lga chiqing».
 //  4. Telegram'i yo'q odamga egasi «Qo'lda raqam» bilan raqam beradi (qog'ozga yozib).
@@ -23,6 +23,11 @@ const sha = s => crypto.createHash("sha256").update(String(s)).digest("hex");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const today = (t = Date.now()) => new Date(t + 5 * 3600 * 1000).toISOString().slice(0, 10);   // Toshkent kuni
 const validId = id => /^[a-z0-9]{6,12}$/.test(String(id || ""));
+// Tarif: yangi joyga 1 oy bepul sinov, keyin 99 000 so'm/oy. Muddat tugasa yangi raqam berilmaydi (chaqirish ishlayveradi).
+const TRIAL_DAYS = 30;
+const PRICE = "99 000 so'm/oy";
+const addDays = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * 86400_000).toISOString().slice(0, 10);
+const fmt = d => (d ? d.split("-").reverse().join(".") : "");
 
 // Mijozga boradigan xabarlar (bot tili: uz-latn / ru; boshqasi — o'zbekcha)
 const T = {
@@ -30,6 +35,7 @@ const T = {
     ticket: (j, n, ahead) => `🎫 <b>${esc(j.nomi)}</b>\n\nSizning raqamingiz: <b>${n}</b>\n${ahead ? `Oldingizda: <b>${ahead}</b> kishi` : "Oldingizda hech kim yo'q — navbatingiz keyingi!"}\n\nKetib qolishingiz mumkin: navbatingiz yaqinlashganda shu yerga xabar keladi.`,
     already: (j, n, ahead) => `Siz allaqachon navbatdasiz: <b>${n}</b>-raqam. Oldingizda: ${ahead} kishi.`,
     closed: j => `⏸ «${esc(j.nomi)}» hozir navbat olmayapti. Keyinroq urinib ko'ring.`,
+    paused: j => `⏸ «${esc(j.nomi)}»da elektron navbat vaqtincha ishlamayapti. Iltimos, joyida navbatga yoziling.`,
     full: j => `«${esc(j.nomi)}» uchun bugungi navbat to'ldi.`,
     soon: (j, n, ahead) => `⏰ <b>${esc(j.nomi)}</b>: oldingizda <b>${ahead}</b> kishi qoldi (raqamingiz ${n}). Yo'lga chiqing!`,
     call: (j, n) => `🔔 <b>Navbatingiz keldi!</b>\n\n«${esc(j.nomi)}» — raqamingiz: <b>${n}</b>. Marhamat, kiring.`,
@@ -42,6 +48,7 @@ const T = {
     ticket: (j, n, ahead) => `🎫 <b>${esc(j.nomi)}</b>\n\nВаш номер: <b>${n}</b>\n${ahead ? `Перед вами: <b>${ahead}</b> чел.` : "Перед вами никого — вы следующий!"}\n\nМожете уйти: когда очередь подойдёт, сюда придёт сообщение.`,
     already: (j, n, ahead) => `Вы уже в очереди: номер <b>${n}</b>. Перед вами: ${ahead} чел.`,
     closed: j => `⏸ «${esc(j.nomi)}» сейчас не принимает в очередь. Попробуйте позже.`,
+    paused: j => `⏸ Электронная очередь в «${esc(j.nomi)}» временно не работает. Пожалуйста, запишитесь на месте.`,
     full: j => `Очередь в «${esc(j.nomi)}» на сегодня заполнена.`,
     soon: (j, n, ahead) => `⏰ <b>${esc(j.nomi)}</b>: перед вами осталось <b>${ahead}</b> чел. (ваш номер ${n}). Выходите!`,
     call: (j, n) => `🔔 <b>Ваша очередь!</b>\n\n«${esc(j.nomi)}» — ваш номер: <b>${n}</b>. Проходите.`,
@@ -53,7 +60,7 @@ const T = {
 };
 const tr = lang => (String(lang || "").startsWith("ru") ? T.ru : T.uz);
 
-function createNavbat({ store, send = async () => {}, botUsername = () => "", now = () => Date.now() }) {
+function createNavbat({ store, send = async () => {}, botUsername = () => "", tolovLink = () => "", now = () => Date.now() }) {
   const all = () => store.get(KEY, {}) || {};
   const save = j => store.set(KEY, { ...all(), [j.id]: j });
 
@@ -66,6 +73,7 @@ function createNavbat({ store, send = async () => {}, botUsername = () => "", no
     return j;
   }
   const waiting = j => j.list.filter(x => x.holat === "kutmoqda");
+  const faol = j => !j.muddat || today(now()) <= j.muddat;       // muddati yo'q (eski joy) — cheklovsiz
   const aheadOf = (j, n) => waiting(j).filter(x => x.n < n).length;
 
   function create(nomi) {
@@ -73,14 +81,23 @@ function createNavbat({ store, send = async () => {}, botUsername = () => "", no
     if (name.length < 2) throw new Error("Joy nomi kerak, masalan: /navbat Sartaroshxona «Ali»");
     let id; do id = crypto.randomBytes(5).toString("hex").slice(0, 8); while (all()[id]);
     const key = crypto.randomBytes(12).toString("base64url");
-    save({ id, nomi: name, kalit: sha(key), yaratildi: new Date(now()).toISOString(), ochiq: true, kun: today(now()), raqam: 0, joriy: 0, list: [], jami: 0 });
+    save({ id, nomi: name, kalit: sha(key), yaratildi: new Date(now()).toISOString(), ochiq: true, kun: today(now()), raqam: 0, joriy: 0, list: [], jami: 0, muddat: addDays(today(now()), TRIAL_DAYS), sinov: true });
     return { id, key, links: links(id, key) };
   }
   function links(id, key) {
     const site = SITE(), u = botUsername();
     return { boshqaruv: key ? `${site}/navbat/${id}/boshqaruv#${key}` : null, plakat: `${site}/navbat/${id}/plakat`, ekran: `${site}/navbat/${id}`, telegram: u ? `https://t.me/${u}?start=nv_${id}` : null };
   }
-  const list = () => Object.values(all()).map(j => ({ id: j.id, nomi: j.nomi, ochiq: j.ochiq, jami: j.jami || 0 }));
+  const list = () => Object.values(all()).map(j => ({ id: j.id, nomi: j.nomi, ochiq: j.ochiq, jami: j.jami || 0, muddat: j.muddat || null, sinov: !!j.sinov, faol: faol(j) }));
+  /** To'lov qilindi: muddat `oy` oyga uzaytiriladi (tugagan bo'lsa — bugundan) */
+  function extend(id, oy = 1) {
+    const j = get(id);
+    if (!j) return null;
+    const n = Math.min(Math.max(parseInt(oy, 10) || 1, 1), 24);
+    const base = j.muddat && j.muddat >= today(now()) ? j.muddat : today(now());
+    j.muddat = addDays(base, 30 * n); j.sinov = false; j.ogohMuddat = null; save(j);
+    return j;
+  }
   const keyOk = (j, key) => { if (!j || !key) return false; const a = Buffer.from(sha(key)), b = Buffer.from(j.kalit); return a.length === b.length && crypto.timingSafeEqual(a, b); };
 
   // ---- Mijoz (bot orqali) ----
@@ -91,6 +108,7 @@ function createNavbat({ store, send = async () => {}, botUsername = () => "", no
     if (!j) return { text: L.notFound };
     const mine = waiting(j).find(x => String(x.chat) === String(chat));
     if (mine) return { text: L.already(j, mine.n, aheadOf(j, mine.n)), reply_markup: kb(L, id) };
+    if (!faol(j)) return { text: L.paused(j), expired: true, nomi: j.nomi };
     if (!j.ochiq) return { text: L.closed(j) };
     if (j.raqam >= MAX_PER_DAY) return { text: L.full(j) };
     const n = ++j.raqam;
@@ -131,7 +149,7 @@ function createNavbat({ store, send = async () => {}, botUsername = () => "", no
   /** Telegram'i yo'q odam uchun — raqam beriladi, egasi uni qog'ozga yozib beradi */
   function manual(id) {
     const j = get(id);
-    if (!j || j.raqam >= MAX_PER_DAY) return null;
+    if (!j || j.raqam >= MAX_PER_DAY || !faol(j)) return null;
     const n = ++j.raqam;
     j.list.push({ n, chat: null, ism: "Qo'lda", holat: "kutmoqda", t: now() });
     j.jami = (j.jami || 0) + 1;
@@ -141,8 +159,10 @@ function createNavbat({ store, send = async () => {}, botUsername = () => "", no
   function setOpen(id, ochiq) { const j = get(id); if (!j) return null; j.ochiq = !!ochiq; save(j); return view(j); }
 
   // Ko'rinishlar: hammaga ochiq (ekran) va egasiga (ro'yxat bilan; to'liq ism emas — faqat birinchi so'z)
-  const pub = j => ({ nomi: j.nomi, joriy: j.joriy, kutmoqda: waiting(j).length, ochiq: j.ochiq, telegram: links(j.id).telegram });
-  const view = j => ({ ...pub(j), bugun: j.raqam, kutayotganlar: waiting(j).map(x => ({ n: x.n, ism: String(x.ism || "").split(" ")[0] || "—", tg: !!x.chat })) });
+  const pub = j => ({ nomi: j.nomi, joriy: j.joriy, kutmoqda: waiting(j).length, ochiq: j.ochiq, faol: faol(j), telegram: links(j.id).telegram });
+  const tarif = j => (!j.muddat ? "" : !faol(j) ? `⚠️ Obuna muddati tugagan (${fmt(j.muddat)}) — mijozlar yangi raqam ololmaydi. Davom ettirish: ${PRICE}, AHdigital'ga yozing (ah-digital.uz).`
+    : j.sinov ? `🎁 Bepul sinov: ${fmt(j.muddat)} gacha. Keyin — ${PRICE}.` : `✅ Obuna: ${fmt(j.muddat)} gacha.`);
+  const view = j => ({ ...pub(j), tarif: tarif(j), tolov: j.muddat && (j.sinov || !faol(j)) ? tolovLink(j.id) || null : null, bugun: j.raqam, kutayotganlar: waiting(j).map(x => ({ n: x.n, ism: String(x.ism || "").split(" ")[0] || "—", tg: !!x.chat })) });
 
   // ---- Sahifalar ----
   const STYLE = `<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
@@ -169,6 +189,7 @@ a{color:var(--acc)}.foot{margin-top:24px;font-size:13px;color:var(--mut)}</style
 <div class="row"><button class="sec" id="manual">+ Qo'lda raqam</button><button class="sec" id="open">Navbatni yopish</button></div>
 <p id="msg" class="mut" style="min-height:1.4em;margin:12px 0 0"></p></div>
 <div class="card"><b>Kutayotganlar</b><ol id="list"></ol></div>
+<p class="mut" id="tarif" style="font-size:14px;margin:16px 4px 0"></p><p style="margin:8px 4px 0"><a id="tolov" hidden target="_blank" rel="noopener">💳 To'lash (Telegram orqali)</a></p>
 <div class="card"><b>Havolalar</b><p style="margin:6px 0 0"><a href="/navbat/${j.id}/plakat" target="_blank">🖨 QR plakat (A4)</a> · <a href="/navbat/${j.id}" target="_blank">📺 Katta ekran</a></p>
 <p class="mut" style="font-size:13px">Bu sahifa havolasini hech kimga bermang — u boshqaruv kaliti.</p></div>
 <p class="foot">AHdigital Navbat · ah-digital.uz</p></div>
@@ -177,11 +198,11 @@ const id=${JSON.stringify(j.id)},k=location.hash.slice(1),$=x=>document.getEleme
 if(!k){$("info").textContent="Kalit yo'q: botdan kelgan to'liq havolani oching.";}
 function show(d){if(!d)return;ochiq=d.ochiq;$("joriy").textContent=d.joriy||"—";
 $("info").textContent=(d.ochiq?"":"⏸ Navbat yopiq · ")+"Kutmoqda: "+d.kutmoqda+" · Bugun jami: "+d.bugun;
-$("open").textContent=d.ochiq?"Navbatni yopish":"Navbatni ochish";
+$("open").textContent=d.ochiq?"Navbatni yopish":"Navbatni ochish";$("tarif").textContent=d.tarif||"";if(d.tolov&&/^https:\/\/t\.me\//.test(d.tolov)){$("tolov").href=d.tolov;$("tolov").hidden=false;}else $("tolov").hidden=true;
 const ol=$("list");ol.textContent="";d.kutayotganlar.forEach(x=>{const li=document.createElement("li");li.textContent=x.n+" · "+x.ism+(x.tg?"":" 📝");ol.appendChild(li);});
 if(!d.kutayotganlar.length){const li=document.createElement("li");li.textContent="Hech kim yo'q";ol.appendChild(li);}}
 async function call(path,body){const r=await fetch("/api/navbat/"+id+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({k,...body})});
-if(r.status===403){$("msg").textContent="Kalit noto'g'ri.";return null;}if(!r.ok){$("msg").textContent="Xato. Qayta urinib ko'ring.";return null;}return r.json();}
+if(r.status===403){$("msg").textContent="Kalit noto'g'ri.";return null;}if(r.status===409){$("msg").textContent="Bajarib bo'lmadi (obuna muddati tugagan yoki bugungi limit to'lgan).";return null;}if(!r.ok){$("msg").textContent="Xato. Qayta urinib ko'ring.";return null;}return r.json();}
 async function load(){const d=await call("/holat",{});show(d);}
 $("next").onclick=async()=>{$("next").disabled=true;const d=await call("/keyingi",{});show(d);$("msg").textContent=d&&d.joriy?"Chaqirildi: "+d.joriy:"Navbatda hech kim yo'q.";$("next").disabled=false;};
 $("manual").onclick=async()=>{const d=await call("/qolda",{});if(d){show(d);$("msg").textContent="Yangi raqam: "+d.n+" — qog'ozga yozib bering.";}};
@@ -199,7 +220,7 @@ if(k){load();setInterval(load,5000);}
 <div class="big" id="joriy">—</div><div class="mut" id="info" style="font-size:clamp(18px,2.4vw,28px)"></div></div>
 <div><div class="qr">${qrSvg}</div><p style="font-size:clamp(18px,2.2vw,26px);text-align:center">📱 Navbatni telefoningizda oling</p></div></div>
 <script>const id=${JSON.stringify(j.id)};async function load(){try{const d=await (await fetch("/api/navbat/"+id)).json();
-document.getElementById("joriy").textContent=d.joriy||"—";document.getElementById("info").textContent=d.ochiq?"Kutmoqda: "+d.kutmoqda+" kishi":"⏸ Navbat hozir yopiq";}catch(e){}}
+document.getElementById("joriy").textContent=d.joriy||"—";document.getElementById("info").textContent=d.faol===false?"⏸ Elektron navbat vaqtincha ishlamayapti":d.ochiq?"Kutmoqda: "+d.kutmoqda+" kishi":"⏸ Navbat hozir yopiq";}catch(e){}}
 load();setInterval(load,4000);</script></body></html>`;
   }
 
@@ -252,7 +273,7 @@ ol li i{display:block;font:800 9mm Figtree,system-ui;font-style:normal}.f{margin
     app.post("/api/navbat/:id/ochiq", owner((j, b) => setOpen(j.id, b.ochiq)));
   }
 
-  return { create, list, links, get, take, leave, status, next, manual, setOpen, mount, keyOk };
+  return { create, list, extend, PRICE, links, get, take, leave, status, next, manual, setOpen, mount, keyOk };
 }
 
 module.exports = { createNavbat };
