@@ -21,7 +21,7 @@ const AI_DAILY_PER_CHAT = Number(process.env.BOT_AI_DAILY) || 20;      // bitta 
 const FWD_DAILY_PER_CHAT = Number(process.env.BOT_FWD_DAILY) || 40;    // bitta odamdan sizga kuniga yuboriladigan xabarlar
 const ALLOWED = ["message", "callback_query", "business_connection", "business_message", "channel_post", "chat_member"];   // chat_member — kanalga kim kirdi/chiqdi
 
-function createBot({ token, ownerChatId, publicUrl, services, readOrders, writeOrders, store, tz, kp }) {
+function createBot({ token, ownerChatId, publicUrl, services, readOrders, writeOrders, store, tz, kp, navbat }) {
   if (!token) return null;
 
   const api = async (method, body = {}) => {
@@ -471,6 +471,14 @@ Javob uchun menga yozing, masalan: "${msg.chat.first_name || "unga"}ga yoz: ..."
     // Tugma bosildi
     if (update.callback_query) {
       const q = update.callback_query;
+      // Navbat (navbat.js): «Holatim» va «Navbatdan chiqish» — har kim uchun, egasi ham
+      if (navbat && /^nv[hx]:[a-z0-9]+$/.test(q.data || "")) {
+        const [a, id] = q.data.split(":"), lang = chatLang(q.message.chat.id, q.from);
+        const text = a === "nvx" ? navbat.leave(id, q.message.chat.id, lang) : navbat.status(id, q.message.chat.id, lang);
+        await api("answerCallbackQuery", { callback_query_id: q.id });
+        await send(q.message.chat.id, text, { parse_mode: "HTML" });
+        return;
+      }
       if (agent && String(q.from.id) === String(ownerChatId) && await agent.onCallback(q)) return;
       const [action, code] = (q.data || "").split(":");
       // Til tanlandi
@@ -518,6 +526,14 @@ Javob uchun menga yozing, masalan: "${msg.chat.first_name || "unga"}ga yoz: ..."
       await send(chatId, url ? T.appOpen[lang] : T.welcome[lang], url ? { reply_markup: { inline_keyboard: [[{ text: T.app[lang], web_app: { url } }]] } } : {});
       return;
     }
+    // Navbat: QR'dan kelgan odam raqam oladi (egasi ham sinab ko'ra olishi uchun — egasi blokidan oldin)
+    const nv = navbat && !media && text.match(/^\/start nv_([a-z0-9]{6,12})$/);
+    if (nv) {
+      if (!isOwner && blocked()[chatId]) return;
+      const r = navbat.take(nv[1], chatId, msg.from && msg.from.first_name, chatLang(chatId, msg.from));
+      await send(chatId, r.text, { parse_mode: "HTML", ...(r.reply_markup ? { reply_markup: r.reply_markup } : {}) });
+      return;
+    }
     if (isOwner && text === "/start") {
       const lang = chatLang(chatId, msg.from);
       await send(chatId, `${T.intro[lang]}\n\n${T.welcome[lang]}\n\n(👑 Siz egasisiz: mijozlar shuni ko'radi. Boshqa xabarlaringiz AI agentga boradi.)`, { reply_markup: startKeyboard(lang) });
@@ -557,6 +573,18 @@ Javob uchun menga yozing, masalan: "${msg.chat.first_name || "unga"}ga yoz: ..."
       } else if (/^\/kanal(\s+\d+)?$/.test(text)) {
         const n = Math.min(90, Math.max(1, parseInt(text.split(/\s+/)[1], 10) || 7));
         await send(chatId, process.env.TELEGRAM_CHANNEL ? members.report(n, await channelCount()) : "Kanal ko'rsatilmagan: Render → Environment → TELEGRAM_CHANNEL=@kanal_nomi", { parse_mode: "HTML" });
+      } else if (navbat && /^\/navbat(\s|$)/.test(text)) {
+        // /navbat <joy nomi> — yangi navbat joyi; /navbat — ro'yxat
+        const name = text.replace(/^\/navbat\s*/, "");
+        if (!name) {
+          const l = navbat.list();
+          await send(chatId, l.length ? "🎫 Navbat joylari:\n" + l.map(x => `• ${x.nomi} — ${x.ochiq ? "ochiq" : "yopiq"}, jami ${x.jami} ta raqam\n  📺 ${navbat.links(x.id).ekran}\n  🖨 ${navbat.links(x.id).plakat}`).join("\n") + "\n\nYangi joy: /navbat Sartaroshxona «Ali»" : "Hali navbat joyi yo'q.\nYangi joy: /navbat Sartaroshxona «Ali»");
+        } else {
+          try {
+            const { links } = navbat.create(name);
+            await send(chatId, `✅ Navbat joyi yaratildi: ${name}\n\n🔑 Boshqaruv (faqat biznes egasiga bering — bu parol o'rnida):\n${links.boshqaruv}\n\n🖨 QR plakat (A4, eshikka yopishtiriladi):\n${links.plakat}\n\n📺 Katta ekran (TV yoki planshet):\n${links.ekran}\n\n📱 Mijoz havolasi: ${links.telegram || "(bot nomi hali aniqlanmagan)"}\n\nKalit qayta ko'rsatilmaydi — bu xabarni saqlab qo'ying.`, { disable_web_page_preview: true });
+          } catch (e) { await send(chatId, "⚠️ " + e.message); }
+        }
       } else if (text === "/zaxira") {
         const r = await sendBackup("so'rov bo'yicha");
         if (!r.ok) await send(chatId, "⚠️ Zaxira faylini yuborib bo'lmadi: " + (r.description || "xato"));
@@ -674,12 +702,13 @@ Javob uchun menga yozing, masalan: "${msg.chat.first_name || "unga"}ga yoz: ..."
         { command: "ilova", description: "📱 Ilovani ochish" },
         { command: "yangi", description: "Suhbatni yangidan boshlash" },
         { command: "zaxira", description: "Barcha ma'lumotlarning zaxira faylini olish" },
-        { command: "kanal", description: "📢 Kanalga kim qo'shildi / kim chiqdi (7 kun)" }
+        { command: "kanal", description: "📢 Kanalga kim qo'shildi / kim chiqdi (7 kun)" },
+        { command: "navbat", description: "🎫 Navbat joylari (yangi: /navbat Nomi)" }
       ], scope: { type: "chat", chat_id: Number(ownerChatId) } });
     }
   }
 
-  return { start, onNewOrder, deepLink, handleUpdate, notifyStatus, notifyCustomer, setPayInfo: fn => (payInfo = fn), sendBackup, sendOwner: text => (ownerChatId ? send(ownerChatId, text) : null), username: () => username };
+  return { start, onNewOrder, deepLink, handleUpdate, notifyStatus, notifyCustomer, setPayInfo: fn => (payInfo = fn), sendBackup, sendOwner: text => (ownerChatId ? send(ownerChatId, text) : null), sendTo: (chatId, text) => send(chatId, text, { parse_mode: "HTML" }), username: () => username };
 }
 
 module.exports = { createBot };

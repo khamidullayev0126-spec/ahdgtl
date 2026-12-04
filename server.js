@@ -19,6 +19,7 @@ const { createTeams } = require("./team");
 const { createPlans } = require("./plans");
 const { createStudio, SCHEMAS: STUDIO_KINDS } = require("./studio");
 const { createMarketing } = require("./marketing");
+const { createNavbat } = require("./navbat");
 
 const app = express();
 app.disable("x-powered-by");   // server turini oshkor qilmaymiz
@@ -71,8 +72,10 @@ const tz = createTz({ store, services: SERVICES, notifyOwner: text => bot && bot
 const teams = createTeams({ store, services: SERVICES, readOrders: () => readOrders(), publicUrl: () => (process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || "").replace(/\/$/, "") });   // jamoa obunasi — team.js
 const plans = createPlans({ store, services: SERVICES, readOrders: () => readOrders(), publicUrl: () => (process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || "").replace(/\/$/, "") });   // Pro/Max kabineti — plans.js
 const kp = createKp({ store, services: SERVICES, notifyOwner: text => bot && bot.sendOwner(text) });   // tijoriy taklif — kp.js
+// QR navbat (navbat.js): xabarlar admin bot orqali boradi
+const navbat = createNavbat({ store, send: (chatId, text) => (bot ? bot.sendTo(chatId, text) : Promise.resolve()), botUsername: () => (bot ? bot.username() : "") });
 const bot = createBot({
-  tz, kp,
+  tz, kp, navbat,
   token: TELEGRAM_BOT_TOKEN,
   ownerChatId: TELEGRAM_CHAT_ID,
   publicUrl: process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || "",
@@ -231,6 +234,7 @@ const auth = createAuth({ botToken: TELEGRAM_BOT_TOKEN, store, readOrders, publi
   orderExtra: o => ({ due: PAY_ON() ? payments.dueOf(o) : null, paid: (o.paid && Object.keys(o.paid).length) || 0, parts: payments.partsOf(o).length }), botUsername: () => (bot && bot.username()) || process.env.TELEGRAM_BOT_USERNAME || "" });
 tz.mount(app, { rateLimit });
 kp.mount(app, { rateLimit });   // mijoz kirmasdan ochadi — shuning uchun kirish tekshiruvidan oldin
+navbat.mount(app);   // QR navbat: ekran, plakat, boshqaruv — kirishsiz
 if (auth) { auth.install(app); app.use(auth.gate); teams.mount(app); plans.mount(app); studio = createStudio({ store, plans, services: SERVICES, notifyOwner: t => bot && bot.sendOwner(t) }); studio.install(app); }   // AI studiya — studio.js
 else app.get("/api/auth/config", (req, res) => res.json({ bot: "", google: "", email: false }));
 

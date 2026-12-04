@@ -1,0 +1,113 @@
+// AHdigital Navbat: QR orqali elektron navbat
+const test = require("node:test");
+const assert = require("node:assert");
+const crypto = require("crypto");
+const { createNavbat } = require("../navbat");
+const { startServer, OWNER_ID } = require("./helpers");
+
+function makeStore() { const m = new Map(); return { get: (k, d) => (m.has(k) ? JSON.parse(JSON.stringify(m.get(k))) : d), set: (k, v) => m.set(k, JSON.parse(JSON.stringify(v))) }; }
+function make(t0 = Date.UTC(2026, 11, 4, 5)) {
+  let t = t0; const sent = [];
+  const nb = createNavbat({ store: makeStore(), send: async (c, text) => sent.push({ c, text }), botUsername: () => "ahd_bot", now: () => t });
+  return { nb, sent, tick: ms => (t += ms) };
+}
+
+test("joy yaratiladi: kalit faqat hash, havolalar to'g'ri", () => {
+  const { nb } = make();
+  const { id, key, links } = nb.create("Sartaroshxona «Ali»");
+  assert.match(id, /^[a-z0-9]{8}$/);
+  assert.ok(nb.keyOk(nb.get(id), key));
+  assert.ok(!nb.keyOk(nb.get(id), key + "x"));
+  assert.ok(!JSON.stringify(nb.get(id)).includes(key), "kalit ochiq saqlanmasin");
+  assert.strictEqual(links.telegram, `https://t.me/ahd_bot?start=nv_${id}`);
+  assert.match(links.boshqaruv, new RegExp(`/navbat/${id}/boshqaruv#${key}$`));
+  assert.throws(() => nb.create(" "), /nomi kerak/);
+});
+
+test("raqam olish: ketma-ket raqam, oldidagilar soni, takror olmaydi, chiqish", () => {
+  const { nb } = make();
+  const { id } = nb.create("Usta");
+  assert.match(nb.take(id, 1, "Ali", "uz").text, /raqamingiz: <b>1<\/b>[\s\S]*navbatingiz keyingi/);
+  assert.match(nb.take(id, 2, "Vali", "uz").text, /raqamingiz: <b>2<\/b>[\s\S]*Oldingizda: <b>1<\/b>/);
+  assert.match(nb.take(id, 2, "Vali", "uz").text, /allaqachon navbatdasiz: <b>2<\/b>/);
+  assert.match(nb.take(id, 3, "Иван", "ru").text, /Ваш номер: <b>3<\/b>/);
+  assert.match(nb.leave(id, 2, "uz"), /Navbatdan chiqdingiz \(raqam 2\)/);
+  assert.match(nb.status(id, 3, "uz"), /raqamingiz <b>3<\/b>, oldingizda 1 kishi/);
+  assert.match(nb.take("yoqjoy1", 1, "A", "uz").text, /topilmadi/);
+  assert.match(nb.take(id, 9, "<b>x</b>", "uz").reply_markup.inline_keyboard[0][1].callback_data, new RegExp(`^nvx:${id}$`));
+});
+
+test("Keyingisi: chaqiriladi, 2 kishi qolganga ogohlantirish bir marta, qo'lda raqam xabarsiz", async () => {
+  const { nb, sent } = make();
+  const { id } = nb.create("Sartaroshxona");
+  for (let i = 1; i <= 5; i++) nb.take(id, 100 + i, "Mijoz" + i, "uz");
+  const v = await nb.next(id);
+  assert.strictEqual(v.joriy, 1);
+  assert.deepStrictEqual(sent.map(s => s.c), [101, 104]);                 // 1 chaqirildi; 4-raqam oldida 2 kishi (2, 3)
+  assert.match(sent[0].text, /Navbatingiz keldi[\s\S]*<b>1<\/b>/);
+  assert.match(sent[1].text, /oldingizda <b>2<\/b> kishi qoldi \(raqamingiz 4\)/);
+  await nb.next(id);                                                      // 2 chaqiriladi, 5-raqam ogohlantiriladi
+  assert.deepStrictEqual(sent.map(s => s.c), [101, 104, 102, 105]);
+  const m = nb.manual(id);
+  assert.strictEqual(m.n, 6);
+  await nb.next(id); await nb.next(id); await nb.next(id);                // 3, 4, 5
+  const last = await nb.next(id);                                          // 6 — qo'lda, xabar yo'q
+  assert.strictEqual(last.joriy, 6);
+  assert.strictEqual(sent.filter(s => s.c === 104).length, 2, "4-raqamga: ogohlantirish + chaqiruv, takror yo'q");
+  const empty = await nb.next(id);
+  assert.strictEqual(empty.kutmoqda, 0);
+});
+
+test("yopiq navbat raqam bermaydi; ertasi kuni navbat noldan", () => {
+  const { nb, tick } = make();
+  const { id } = nb.create("Poliklinika");
+  nb.setOpen(id, false);
+  assert.match(nb.take(id, 1, "A", "uz").text, /hozir navbat olmayapti/);
+  nb.setOpen(id, true);
+  nb.take(id, 1, "A", "uz"); nb.take(id, 2, "B", "uz");
+  tick(24 * 3600 * 1000);
+  assert.strictEqual(nb.get(id).raqam, 0);
+  assert.match(nb.take(id, 3, "C", "uz").text, /raqamingiz: <b>1<\/b>/);
+  assert.strictEqual(nb.list()[0].jami, 3);
+});
+
+test("sayt va bot: /navbat yaratadi, QR'dan raqam, boshqaruv kalit bilan, chaqiruv xabari", async () => {
+  const srv = await startServer();
+  try {
+    const { base } = srv;
+    const secret = crypto.createHash("sha256").update("123456:TEST-TOKEN").digest("hex").slice(0, 32);
+    const hook = body => fetch(base + "/telegram/webhook", { method: "POST", headers: { "Content-Type": "application/json", "X-Telegram-Bot-Api-Secret-Token": secret }, body: JSON.stringify(body) });
+    const waitMsg = async pred => { for (let i = 0; i < 40; i++) { const m = srv.telegram().filter(pred).pop(); if (m) return m; await new Promise(r => setTimeout(r, 100)); } };
+    const owner = { id: Number(OWNER_ID), type: "private" };
+    await hook({ update_id: 1, message: { message_id: 1, chat: owner, from: { id: Number(OWNER_ID) }, text: "/navbat Sartaroshxona Ali" } });
+    const made = await waitMsg(m => m.method === "sendMessage" && /Navbat joyi yaratildi/.test(m.body.text || ""));
+    assert.ok(made, "egasiga havolalar kelishi kerak");
+    const [, id, key] = made.body.text.match(/\/navbat\/([a-z0-9]+)\/boshqaruv#([A-Za-z0-9_-]+)/);
+
+    // Mijoz QR'dan keldi
+    const cust = { id: 5501, type: "private" };
+    await hook({ update_id: 2, message: { message_id: 2, chat: cust, from: { id: 5501, first_name: "Dilnoza", language_code: "uz" }, text: "/start nv_" + id } });
+    const ticket = await waitMsg(m => m.method === "sendMessage" && m.body.chat_id === 5501);
+    assert.match(ticket.body.text, /Sizning raqamingiz: <b>1<\/b>/);
+    assert.strictEqual(ticket.body.parse_mode, "HTML");
+
+    // Sahifalar
+    const pub = await (await fetch(`${base}/api/navbat/${id}`)).json();
+    assert.deepStrictEqual({ nomi: pub.nomi, kutmoqda: pub.kutmoqda, joriy: pub.joriy }, { nomi: "Sartaroshxona Ali", kutmoqda: 1, joriy: 0 });
+    assert.ok(!("kutayotganlar" in pub), "ochiq API'da ismlar bo'lmasin");
+    const poster = await (await fetch(`${base}/navbat/${id}/plakat`)).text();
+    assert.match(poster, /NAVBATDA TURMANG[\s\S]*<svg/);
+    assert.strictEqual((await fetch(`${base}/navbat/${id}`)).status, 200);
+    assert.strictEqual((await fetch(`${base}/navbat/zzzzzzzz`)).status, 404);
+
+    // Boshqaruv: kalitsiz — 403, kalit bilan — chaqiradi
+    const post = (path, k) => fetch(`${base}/api/navbat/${id}/${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ k }) });
+    assert.strictEqual((await post("keyingi", "xato")).status, 403);
+    const v = await (await post("keyingi", key)).json();
+    assert.strictEqual(v.joriy, 1);
+    const call = await waitMsg(m => m.method === "sendMessage" && m.body.chat_id === 5501 && /Navbatingiz keldi/.test(m.body.text));
+    assert.ok(call, "mijozga «Navbatingiz keldi» borishi kerak");
+    const h = await (await post("holat", key)).json();
+    assert.deepStrictEqual(h.kutayotganlar, []);
+  } finally { await srv.stop(); }
+});
