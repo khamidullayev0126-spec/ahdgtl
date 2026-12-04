@@ -196,7 +196,18 @@ Bot bazani **yopiq Telegram kanalingizda** saqlaydi va qayta ishga tushganda o's
 5. Logs'da: `📦 Zaxira hali yo'q — yangi baza bilan boshlaymiz`, keyingi safar — `📦 Baza zaxiradan tiklandi`.
 
 Bot har 5 daqiqada (o'zgarish bo'lsa) va to'xtashdan oldin kanaldagi **bitta pin xabarni** yangilaydi — kanal to'lib ketmaydi. Bu xabarni o'chirmang.
-Zaxirada xabar matni yo'q: faqat Telegram ID, til, natijalar va raqamlarning hash'i. Kanalni hech kimga ochmang.
+Zaxirada xabar matni yo'q: faqat Telegram ID, til, natijalar va raqamlarning hash'i (va /kanal uchun — kanal obunachilarining ismi, 90 kun). Kanalni hech kimga ochmang.
+
+### Kanal obunachilari: kim kirdi, kim chiqdi (/kanal)
+1. AHdigital kanali → **Administrators → Add Admin** → botingiz. Hech qanday huquq belgilash shart emas.
+2. Bot sizga kanal ID'sini yuboradi. Render → **Environment** → `KANAL_ID=-100...` → **Save**.
+3. Endi har kim obuna bo'lsa yoki chiqib ketsa, bot sizga yozadi: «➕ Kanalga qo'shildi: Ism (@username) · 👥 Endi: 29».
+   Chiqqanda: necha kun obuna bo'lgani ham ko'rinadi.
+4. Botga `/kanal` — oxirgi 7 kunlik ro'yxat; `/kanal 30` — 30 kunlik.
+5. Har biriga xabar kelishi bezor qilsa: `KANAL_XABAR=0` — unda faqat `/kanal` ishlaydi.
+
+Telegram faqat bot admin bo'lgandan **keyingi** kirish-chiqishlarni beradi — eskilari ko'rinmaydi.
+Ro'yxat faqat sizga (ADMIN_IDS). Uni boshqalarga ko'rsatmang va chiqib ketganlarga yozib «nega chiqdingiz» demang.
 
 **Render Build Filters:** Settings → **Build Filters → Included Paths** → `tekshir-bot/**`. Shunda sayt o'zgarganda bot qayta ishga tushmaydi.
 
