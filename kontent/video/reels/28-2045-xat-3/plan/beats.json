@@ -1,0 +1,127 @@
+{
+ "_izoh": "Reels 28 — 2045-yildan xat, 3-qism — mix.py yaratadi.",
+ "end": 25.97,
+ "seg": {
+  "a": {
+   "t": 1.2,
+   "e": 2.72
+  },
+  "b1": {
+   "t": 3.05,
+   "e": 6.17
+  },
+  "b2": {
+   "t": 6.223,
+   "e": 8.41
+  },
+  "c": {
+   "t": 8.74,
+   "e": 12.34
+  },
+  "d1": {
+   "t": 12.63,
+   "e": 14.51
+  },
+  "d2": {
+   "t": 14.617,
+   "e": 15.79
+  },
+  "e1": {
+   "t": 16.26,
+   "e": 17.58
+  },
+  "e2": {
+   "t": 17.81,
+   "e": 19.41
+  },
+  "f": {
+   "t": 19.73,
+   "e": 21.45
+  }
+ },
+ "subs": [
+  {
+   "t": 1.2,
+   "e": 2.84,
+   "text": "Bu — oxirgi xat."
+  },
+  {
+   "t": 3.05,
+   "e": 6.29,
+   "text": "Odamlarni firibgarlardan himoya qiladigan bot yozding."
+  },
+  {
+   "t": 6.22,
+   "e": 8.53,
+   "text": "Kichkina bo'lsa ham — haqiqiy foyda."
+  },
+  {
+   "t": 8.74,
+   "e": 12.46,
+   "text": "Esingda tut: mukofot emas, odamlarga foyda muhim."
+  },
+  {
+   "t": 12.63,
+   "e": 14.63,
+   "text": "Va parolingni hech kimga berma."
+  },
+  {
+   "t": 14.62,
+   "e": 15.91,
+   "text": "Hatto menga ham."
+  },
+  {
+   "t": 16.26,
+   "e": 17.7,
+   "text": "Endi eng muhimi."
+  },
+  {
+   "t": 17.81,
+   "e": 19.53,
+   "text": "Kelajakni senga aytmayman."
+  },
+  {
+   "t": 19.73,
+   "e": 21.57,
+   "text": "Uni sen o'zing yozasan."
+  }
+ ],
+ "talk": [
+  [
+   1.2,
+   2.72
+  ],
+  [
+   3.05,
+   6.17
+  ],
+  [
+   6.22,
+   8.41
+  ],
+  [
+   8.74,
+   12.34
+  ],
+  [
+   12.63,
+   14.51
+  ],
+  [
+   14.62,
+   15.79
+  ],
+  [
+   16.26,
+   17.58
+  ],
+  [
+   17.81,
+   19.41
+  ],
+  [
+   19.73,
+   21.45
+  ]
+ ]
+}

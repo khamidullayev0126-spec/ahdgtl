@@ -1,0 +1,37 @@
+/* Reels 28 seriya «2045-yildan xat» — tungi uslub (3 qism uchun umumiy) */
+@font-face{font-family:Figtree;font-weight:600;src:url(/f/Figtree-600.ttf)}
+@font-face{font-family:Figtree;font-weight:800;src:url(/f/Figtree-800.ttf)}
+@font-face{font-family:Mono;src:url(/f/JetBrainsMono-Regular.ttf)}
+@font-face{font-family:Capra;src:url(/f/Caprasimo.ttf)}
+*{margin:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0b0f2a;font-family:Figtree,"Noto Color Emoji",sans-serif;color:#f5ead8}
+#bg{position:absolute;inset:-60px;background:radial-gradient(ellipse 900px 700px at 80% 12%,rgba(122,92,255,.35),transparent 70%),radial-gradient(ellipse 800px 800px at 10% 95%,rgba(255,140,90,.22),transparent 70%),linear-gradient(#0b0f2a,#151a46 60%,#1d1740)}
+#stars{position:absolute;inset:0}
+#stars i{position:absolute;border-radius:50%;background:#fff}
+.p{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);opacity:0}
+.chip{position:absolute;left:50%;top:140px;transform:translateX(-50%);font:800 38px Figtree;background:rgba(245,234,216,.12);border:3px solid rgba(245,234,216,.35);color:#f5ead8;padding:12px 32px;border-radius:999px;opacity:0;white-space:nowrap;backdrop-filter:blur(4px)}
+.note{position:absolute;left:0;right:0;top:1820px;text-align:center;font:600 28px Figtree;color:rgba(245,234,216,.6)}
+/* Xat kartasi */
+.letter{width:880px;background:#f5ead8;color:#201e1d;border-radius:36px;padding:44px 52px 56px;box-shadow:0 40px 120px rgba(0,0,0,.55),0 0 0 6px rgba(255,198,165,.25)}
+.letter .hd{display:flex;justify-content:space-between;font:800 30px Figtree;color:#7a6f60;border-bottom:3px dashed #cdbfa9;padding-bottom:20px}
+.letter .hd b{color:#7a5cff}
+.letter .tx{font:400 78px/1.12 Capra;margin-top:34px;min-height:180px}
+.caret:after{content:"";display:inline-block;width:.08em;height:.9em;background:currentColor;margin-left:.06em;vertical-align:-.08em;animation:none}
+/* Konvert */
+.env{width:280px;height:200px;position:relative;border-radius:22px;background:#f5ead8;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.env:before{content:"";position:absolute;left:0;right:0;top:0;height:120px;background:#e9dcc6;clip-path:polygon(0 0,100% 0,50% 100%);border-radius:22px 22px 0 0}
+.env .seal{position:absolute;left:50%;top:92px;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;background:#c0392b;color:#f5ead8;font:400 44px/76px Capra;text-align:center;box-shadow:0 4px 0 #8e2a1f}
+.env .lk{position:absolute;right:-24px;top:-30px;font-size:72px}
+/* Katta matn */
+.cap{font:400 92px/1.06 Capra;text-align:center}.cap em{font-style:normal;color:#ffc6a5}
+.card{background:rgba(245,234,216,.08);border:4px solid rgba(245,234,216,.3);border-radius:36px}
+.mono{font-family:Mono,monospace}
+/* Yakun */
+.end{width:940px;text-align:center}
+.end .ph{font-size:150px;line-height:1}.end .qq{font:400 92px/1.05 Capra;margin-top:18px}.end .qq em{font-style:normal;color:#ffc6a5}
+.end .h{margin-top:40px;display:inline-block;background:#f5ead8;color:#201e1d;font:800 50px Figtree;padding:22px 48px;border-radius:999px}
+.end .a{margin-top:28px;font:600 32px Figtree;color:rgba(245,234,216,.7)}
+/* Subtitr */
+#sub{position:absolute;left:80px;right:80px;top:1580px;text-align:center}
+#sub span{display:inline-block;font:800 50px/1.25 Figtree;color:#f5ead8;background:rgba(11,15,42,.82);border:3px solid rgba(245,234,216,.25);padding:14px 30px;border-radius:26px}
+.p,#bg,#sub,.chip{will-change:transform;backface-visibility:hidden}

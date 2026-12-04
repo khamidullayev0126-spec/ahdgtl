@@ -1,0 +1,92 @@
+{
+ "_izoh": "Reels 28 — 2045-yildan xat, 2-qism",
+ "tail": 3.6,
+ "tempo": 1.0,
+ "lead": 1.2,
+ "segs": [
+  [
+   "a1",
+   0,
+   0.72,
+   "Salom yana.",
+   0
+  ],
+  [
+   "a2",
+   0.92,
+   2.56,
+   "Bu — ikkinchi xat.",
+   0.12
+  ],
+  [
+   "b1",
+   2.64,
+   4.32,
+   "Bugun xatolar haqida.",
+   0.35
+  ],
+  [
+   "b2",
+   4.44,
+   6.16,
+   "Sen hali ko'p xato qilasan.",
+   0.12
+  ],
+  [
+   "c1",
+   6.2,
+   7.36,
+   "Kod ishlamaydi.",
+   0.2
+  ],
+  [
+   "c2",
+   7.48,
+   8.64,
+   "Sayt buziladi.",
+   0.12
+  ],
+  [
+   "d1",
+   8.72,
+   10.16,
+   "Xato qilsang, o'chirma.",
+   0.35
+  ],
+  [
+   "d2",
+   10.2,
+   12.48,
+   "Nima uchun xato bo'lganini yozib qo'y.",
+   0.12
+  ],
+  [
+   "e",
+   12.6,
+   15.6,
+   "Chunki har bir xato — keyingi safar uchun dars.",
+   0.25
+  ],
+  [
+   "f",
+   15.64,
+   18.72,
+   "Hech bir dastur birinchi kundan mukammal bo'lmaydi.",
+   0.35
+  ],
+  [
+   "g1",
+   18.76,
+   20.64,
+   "Uchinchi xat — eng muhimi.",
+   0.4
+  ],
+  [
+   "g2",
+   20.76,
+   22.08,
+   "Uni o'tkazib yuborma.",
+   0.12
+  ]
+ ]
+}

@@ -1,0 +1,71 @@
+{
+ "_izoh": "Reels 28 — 2045-yildan xat, 3-qism",
+ "tail": 4.6,
+ "tempo": 1.0,
+ "lead": 1.2,
+ "segs": [
+  [
+   "a",
+   0,
+   1.52,
+   "Bu — oxirgi xat.",
+   0
+  ],
+  [
+   "b1",
+   1.6,
+   4.72,
+   "Odamlarni firibgarlardan himoya qiladigan bot yozding.",
+   0.35
+  ],
+  [
+   "b2",
+   4.773,
+   6.96,
+   "Kichkina bo'lsa ham — haqiqiy foyda.",
+   0.12
+  ],
+  [
+   "c",
+   7.04,
+   10.64,
+   "Esingda tut: mukofot emas, odamlarga foyda muhim.",
+   0.35
+  ],
+  [
+   "d1",
+   10.68,
+   12.56,
+   "Va parolingni hech kimga berma.",
+   0.35
+  ],
+  [
+   "d2",
+   12.667,
+   13.84,
+   "Hatto menga ham.",
+   0.15
+  ],
+  [
+   "e1",
+   13.96,
+   15.28,
+   "Endi eng muhimi.",
+   0.45
+  ],
+  [
+   "e2",
+   15.36,
+   16.96,
+   "Kelajakni senga aytmayman.",
+   0.25
+  ],
+  [
+   "f",
+   17.08,
+   18.8,
+   "Uni sen o'zing yozasan.",
+   0.3
+  ]
+ ]
+}

@@ -1,0 +1,78 @@
+{
+ "_izoh": "Reels 28 — 2045-yildan xat, 1-qism",
+ "tail": 3.6,
+ "tempo": 1.0,
+ "lead": 1.2,
+ "segs": [
+  [
+   "a",
+   0,
+   2.0,
+   "Salom, o'n bir yoshli men.",
+   0
+  ],
+  [
+   "b",
+   2.08,
+   4.8,
+   "Bu xatni 2045-yildan yozyapman.",
+   0.15
+  ],
+  [
+   "c",
+   4.84,
+   7.36,
+   "Rangli bloklarni ulab boshlaganing esingdami?",
+   0.35
+  ],
+  [
+   "d1",
+   7.48,
+   11.2,
+   "Keyin HTML, CSS, Bootstrap…",
+   0.2
+  ],
+  [
+   "d2",
+   11.32,
+   13.28,
+   "Hammasi o'sha bloklardan boshlandi.",
+   0.12
+  ],
+  [
+   "e1",
+   13.36,
+   15.2,
+   "Men senga uchta xat yuboraman.",
+   0.35
+  ],
+  [
+   "e2",
+   15.28,
+   17.28,
+   "Har birida — bitta muhim narsa.",
+   0.12
+  ],
+  [
+   "f1",
+   17.307,
+   19.92,
+   "Birinchisi: har kuni ozgina kod yoz.",
+   0.35
+  ],
+  [
+   "f2",
+   19.947,
+   21.92,
+   "Ko'p emas — lekin har kuni.",
+   0.12
+  ],
+  [
+   "g",
+   22.0,
+   23.68,
+   "Ikkinchi xat — ertaga.",
+   0.4
+  ]
+ ]
+}

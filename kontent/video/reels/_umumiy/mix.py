@@ -5,7 +5,7 @@
 # (gap < 0.25 s) qo'shimcha pauza qo'yilmaydi — ovoz asl holicha uzluksiz; pauza faqat yangi qism boshida.
 import json, subprocess, wave, numpy as np
 SR, TEMPO, SRC = 48000, 1.06, "ref/ovoz-asl.mp3"
-cfg = json.load(open("plan/segs.json")); SEGS = cfg["segs"]
+cfg = json.load(open("plan/segs.json")); SEGS = cfg["segs"]; TEMPO = cfg.get("tempo", TEMPO)
 raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", SRC, "-af", f"atempo={TEMPO}", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
 full = np.frombuffer(raw, dtype=np.float32).copy(); DUR = len(full) / SR
 cuts = []
@@ -13,7 +13,7 @@ for i, (name, a, b, txt, gap) in enumerate(SEGS):
     s = 0.0 if i == 0 else (SEGS[i - 1][2] + a) / 2           # oldingi so'z oxiri va shu so'z boshi o'rtasi
     e = (b + SEGS[i + 1][1]) / 2 if i + 1 < len(SEGS) else min(b + .35, DUR * TEMPO)
     cuts.append((s / TEMPO, e / TEMPO))
-t, parts, seg, subs, talk = 0.3, [], {}, [], []
+t, parts, seg, subs, talk = cfg.get("lead", 0.3), [], {}, [], []
 for (name, a, b, txt, gap), (cs, ce) in zip(SEGS, cuts):
     if gap >= .25: t += gap - .1                                  # yangi qism: biroz ko'proq pauza (asl jimlik ham bor)
     x = full[int(cs * SR):int(ce * SR)].copy()

@@ -1,0 +1,140 @@
+{
+ "_izoh": "Reels 28 — 2045-yildan xat, 1-qism — mix.py yaratadi.",
+ "end": 29.44,
+ "seg": {
+  "a": {
+   "t": 1.2,
+   "e": 3.2
+  },
+  "b": {
+   "t": 3.28,
+   "e": 6.0
+  },
+  "c": {
+   "t": 6.29,
+   "e": 8.81
+  },
+  "d1": {
+   "t": 8.93,
+   "e": 12.65
+  },
+  "d2": {
+   "t": 12.77,
+   "e": 14.73
+  },
+  "e1": {
+   "t": 15.06,
+   "e": 16.9
+  },
+  "e2": {
+   "t": 16.98,
+   "e": 18.98
+  },
+  "f1": {
+   "t": 19.257,
+   "e": 21.87
+  },
+  "f2": {
+   "t": 21.897,
+   "e": 23.87
+  },
+  "g": {
+   "t": 24.25,
+   "e": 25.93
+  }
+ },
+ "subs": [
+  {
+   "t": 1.2,
+   "e": 3.32,
+   "text": "Salom, o'n bir yoshli men."
+  },
+  {
+   "t": 3.28,
+   "e": 6.12,
+   "text": "Bu xatni 2045-yildan yozyapman."
+  },
+  {
+   "t": 6.29,
+   "e": 8.93,
+   "text": "Rangli bloklarni ulab boshlaganing esingdami?"
+  },
+  {
+   "t": 8.93,
+   "e": 12.77,
+   "text": "Keyin HTML, CSS, Bootstrap…"
+  },
+  {
+   "t": 12.77,
+   "e": 14.85,
+   "text": "Hammasi o'sha bloklardan boshlandi."
+  },
+  {
+   "t": 15.06,
+   "e": 17.02,
+   "text": "Men senga uchta xat yuboraman."
+  },
+  {
+   "t": 16.98,
+   "e": 19.1,
+   "text": "Har birida — bitta muhim narsa."
+  },
+  {
+   "t": 19.26,
+   "e": 21.99,
+   "text": "Birinchisi: har kuni ozgina kod yoz."
+  },
+  {
+   "t": 21.9,
+   "e": 23.99,
+   "text": "Ko'p emas — lekin har kuni."
+  },
+  {
+   "t": 24.25,
+   "e": 26.05,
+   "text": "Ikkinchi xat — ertaga."
+  }
+ ],
+ "talk": [
+  [
+   1.2,
+   3.2
+  ],
+  [
+   3.28,
+   6.0
+  ],
+  [
+   6.29,
+   8.81
+  ],
+  [
+   8.93,
+   12.65
+  ],
+  [
+   12.77,
+   14.73
+  ],
+  [
+   15.06,
+   16.9
+  ],
+  [
+   16.98,
+   18.98
+  ],
+  [
+   19.26,
+   21.87
+  ],
+  [
+   21.9,
+   23.87
+  ],
+  [
+   24.25,
+   25.93
+  ]
+ ]
+}
