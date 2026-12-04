@@ -9,6 +9,7 @@
 //
 // Karta ma'lumoti kodda ham, GitHub'da ham yo'q — faqat Render → Environment:
 //   KARTA_RAQAM  (masalan: 8600 1234 5678 9012),  KARTA_EGASI (karta egasining ismi)
+//   Bir nechta karta — nuqta-vergul bilan: KARTA_RAQAM="8600 ...; 9860 ...", KARTA_EGASI="Ism 1; Ism 2"
 
 const WAIT_MS = 48 * 3600 * 1000;           // chek kutish muddati
 
@@ -20,9 +21,13 @@ function createLoyihaTolov({ navbat, kitob, now = () => Date.now() }) {
     if (kind === "kt") { const b = kitob && kitob.get(id); return b && { kind, id, nomi: b.nomi, nima: "Oila xotira kitobi (5 soatgacha ovoz)", summa: kitob.PRICE }; }
     return null;
   }
+  // Bir nechta karta: KARTA_RAQAM="8600 ...; 9860 ...", KARTA_EGASI="Ism 1; Ism 2" (tartibi bir xil)
   const card = () => {
-    const n = String(process.env.KARTA_RAQAM || "").trim(), who = String(process.env.KARTA_EGASI || "").trim();
-    return n ? `💳 <code>${n.replace(/[<>&]/g, "")}</code>${who ? `\n👤 ${who.replace(/[<>&]/g, "")}` : ""}` : "";
+    const clean = x => x.replace(/[<>&]/g, "").trim();
+    const nums = String(process.env.KARTA_RAQAM || "").split(";").map(clean).filter(Boolean).slice(0, 5);
+    const who = String(process.env.KARTA_EGASI || "").split(";").map(clean);
+    const one = (n, i) => `💳 <code>${n}</code>${who[i] || (who.length === 1 && who[0]) ? `\n👤 ${who[i] || who[0]}` : ""}`;
+    return nums.length > 1 ? nums.map((n, i) => `${i + 1}) ` + one(n, i)).join("\n\n") : nums.length ? one(nums[0], 0) : "";
   };
   const esc = s => String(s ?? "").replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 
@@ -36,7 +41,7 @@ function createLoyihaTolov({ navbat, kitob, now = () => Date.now() }) {
     const c = card();
     return {
       text: `🧾 <b>${esc(it.nima)}</b>\n«${esc(it.nomi)}»\n\nSumma: <b>${it.summa}</b>\n\n` +
-        (c ? `Shu kartaga o'tkazing:\n${c}\n\n` : "Karta raqamini hozir shu yerga yozib yuboramiz.\n\n") +
+        (c ? `${c.includes("2) ") ? "Quyidagi kartalardan biriga o'tkazing" : "Shu kartaga o'tkazing"}:\n${c}\n\n` : "Karta raqamini hozir shu yerga yozib yuboramiz.\n\n") +
         "✅ To'lovdan keyin chek (skrinshot) rasmini shu yerga yuboring — tekshirib, tasdiqlaymiz.",
       owner: `💳 To'lov boshlandi: ${it.nima} — «${it.nomi}» (${it.summa}).${c ? "" : "\n⚠️ Render'da KARTA_RAQAM yo'q — mijozga karta raqamini o'zingiz yozing."}`
     };

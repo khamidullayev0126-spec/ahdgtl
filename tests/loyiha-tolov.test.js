@@ -68,6 +68,9 @@ test("To'lov: havola → karta raqami, chek → egasiga tugma, tasdiq → uzayti
     assert.ok(!navbat.list()[0].sinov);
     assert.strictEqual(lt.receipt(5), null, "tasdiqdan keyin chek kutilmaydi");
     assert.match(lt.start("tl_kt_yoqkitob", 5).text, /eskirgan/);
+    process.env.KARTA_RAQAM = "8600 1111 1111 1111; 9860 2222 2222 2222"; process.env.KARTA_EGASI = "Ota; Ona";
+    const two = lt.start("tl_nv_" + id, 6).text;
+    assert.match(two, /kartalardan biriga[\s\S]*1\) 💳 <code>8600 1111 1111 1111<\/code>\n👤 Ota[\s\S]*2\) 💳 <code>9860 2222 2222 2222<\/code>\n👤 Ona/);
   } finally { delete process.env.KARTA_RAQAM; delete process.env.KARTA_EGASI; }
 });
 
