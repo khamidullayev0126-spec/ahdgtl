@@ -141,6 +141,40 @@ const LANGS = ["uz", "ru", "en"];
 const langOf = from => { const c = String((from && from.language_code) || ""); return c.startsWith("ru") ? "ru" : c.startsWith("en") ? "en" : "uz"; };
 const PRICES = { uz: "149 000 so'm", ru: "149 000 сум", en: "149,000 UZS" };
 
+// Sahifalar matni (kitob tahrirlash sahifasi va kitobning o'zi) — uz / ru / en
+const KP = {
+  uz: {
+    family: "oilaviy kitob", brand: "AHdigital · Oila xotira kitobi", invite: "Qarindoshlarni taklif qilish", inviteSub: "Bu havolani buvi-buvalar va qarindoshlarga yuboring — ular botga ovozli xabarda hikoya aytadi:",
+    view: "📖 Kitobni ko'rish va chop etish", badKey: "Kalit noto'g'ri: botdan kelgan to'liq havolani oching.", err: "Xato", noKey: "Kalit yo'q: botdan kelgan to'liq havolani oching.",
+    st_kutilmoqda: "⏳ matnga aylantirilmoqda", st_qolda: "✍️ matnini yozing", st_matn: "✅ matn bor", noBot: "(bot nomi aniqlanmagan)", joined: "Qo'shilganlar: ", noone: "Hali hech kim qo'shilmagan.",
+    noStories: "Hali hikoya yo'q. Taklif havolasini yuboring.", chapter: "{n}-bob", min: "daq", titlePh: "Sarlavha (masalan: Bolaligim)", textPh: "Hikoya matni", save: "Saqlash", saved: "{n}-bob saqlandi.",
+    listen: "▶ Ovozini eshitish", del: "O'chirish", delSure: "O'chirish uchun «O'chirish»ni yana bir marta bosing.",
+    print: "🖨 PDF qilib saqlash / chop etish", loading: "Yuklanmoqda…", badKeyShort: "Kalit noto'g'ri.", errShort: "Xato.", memories: "Oilamiz xotiralari", told: "{n} aytib bergan hikoyalar",
+    toc: "Mundarija", story: "{n}-hikoya", noText: "Hali matnli hikoya yo'q.", nf: "Kitob topilmadi"
+  },
+  ru: {
+    family: "семейная книга", brand: "AHdigital · Семейная книга воспоминаний", invite: "Пригласить родственников", inviteSub: "Отправьте эту ссылку бабушкам, дедушкам и родственникам — они расскажут боту истории голосовыми сообщениями:",
+    view: "📖 Посмотреть и распечатать книгу", badKey: "Неверный ключ: откройте полную ссылку из бота.", err: "Ошибка", noKey: "Нет ключа: откройте полную ссылку из бота.",
+    st_kutilmoqda: "⏳ переводится в текст", st_qolda: "✍️ впишите текст", st_matn: "✅ текст есть", noBot: "(имя бота не определено)", joined: "Присоединились: ", noone: "Пока никто не присоединился.",
+    noStories: "Историй пока нет. Отправьте ссылку-приглашение.", chapter: "Глава {n}", min: "мин", titlePh: "Заголовок (например: Моё детство)", textPh: "Текст истории", save: "Сохранить", saved: "Глава {n} сохранена.",
+    listen: "▶ Послушать голос", del: "Удалить", delSure: "Чтобы удалить, нажмите «Удалить» ещё раз.",
+    print: "🖨 Сохранить в PDF / распечатать", loading: "Загрузка…", badKeyShort: "Неверный ключ.", errShort: "Ошибка.", memories: "Воспоминания нашей семьи", told: "Истории, которые рассказали: {n}",
+    toc: "Содержание", story: "История {n}", noText: "Пока нет историй с текстом.", nf: "Книга не найдена"
+  },
+  en: {
+    family: "family book", brand: "AHdigital · Family memory book", invite: "Invite relatives", inviteSub: "Send this link to grandparents and relatives — they'll tell the bot their stories in voice messages:",
+    view: "📖 View and print the book", badKey: "Wrong key: open the full link from the bot.", err: "Error", noKey: "No key: open the full link from the bot.",
+    st_kutilmoqda: "⏳ being transcribed", st_qolda: "✍️ type the text", st_matn: "✅ has text", noBot: "(bot name unknown)", joined: "Joined: ", noone: "Nobody has joined yet.",
+    noStories: "No stories yet. Send the invitation link.", chapter: "Chapter {n}", min: "min", titlePh: "Title (for example: My childhood)", textPh: "Story text", save: "Save", saved: "Chapter {n} saved.",
+    listen: "▶ Listen to the voice", del: "Delete", delSure: "Tap «Delete» once more to delete.",
+    print: "🖨 Save as PDF / print", loading: "Loading…", badKeyShort: "Wrong key.", errShort: "Error.", memories: "Our family's memories", told: "Stories told by {n}",
+    toc: "Contents", story: "Story {n}", noText: "No stories with text yet.", nf: "Book not found"
+  }
+};
+const pageLang = req => { const q = String((req.query && req.query.til) || ""); if (KP[q]) return q; const a = String(req.get("accept-language") || "").toLowerCase(); return a.startsWith("ru") ? "ru" : a.startsWith("en") ? "en" : "uz"; };
+const LANG_NAV = (lang, style = "") => `<p class="lng" style="${style}">${LANGS.map(l => `<a data-til="${l}" href="?til=${l}" style="color:inherit${l === lang ? ";font-weight:800;text-decoration:none" : ""}">${l.toUpperCase()}</a>`).join(" · ")}</p>
+<script>document.querySelectorAll("[data-til]").forEach(a=>a.href=location.pathname+"?til="+a.dataset.til+location.hash);</script>`;
+
 function createKitob({ store, send = async () => {}, notifyOwner = async () => {}, downloadFile = async () => null, botUsername = () => "", tolovLink = () => "", fetchFn = (...a) => fetch(...a), now = () => Date.now() }) {
   const all = () => store.get(KEY, {}) || {};
   const save = b => store.set(KEY, { ...all(), [b.id]: b });
@@ -293,15 +327,16 @@ function createKitob({ store, send = async () => {}, notifyOwner = async () => {
   }
 
   // ---- Sahifalar ----
-  const HEAD = (title) => `<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title>
+  const HEAD = (title, lang = "uz") => `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title>
 <style>@font-face{font-family:Figtree;src:url(/Figtree-800.ttf);font-weight:800}@font-face{font-family:Figtree;src:url(/Figtree-600.ttf);font-weight:600}@font-face{font-family:Capra;src:url(/Caprasimo.ttf)}
 :root{--bg:#f5ead8;--card:#fffaf2;--ink:#201e1d;--mut:#645c50;--acc:#c67139;--line:#e2d4bd}
 @media (prefers-color-scheme:dark){:root{--bg:#1f1c18;--card:#2c2822;--ink:#f3e9d9;--mut:#b9ae9c;--line:#3d372f;--acc:#e08a52}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.5 Figtree,system-ui,sans-serif}`;
-  const notFound = () => `${HEAD("Kitob topilmadi")}</style></head><body style="padding:24px"><h1>Kitob topilmadi</h1></body></html>`;
+  const notFound = (lang = "uz") => `${HEAD(KP[lang].nf, lang)}</style></head><body style="padding:24px"><h1>${KP[lang].nf}</h1></body></html>`;
 
-  function editorPage(b) {
-    return `${HEAD(b.nomi + " — oilaviy kitob")}
+  function editorPage(b, lang = "uz") {
+    const t = KP[lang];
+    return `${HEAD(b.nomi + " — " + t.family, lang)}
 .w{max-width:760px;margin:0 auto;padding:24px max(5vw,16px) 48px}h1{font:400 clamp(30px,6vw,44px)/1.05 Capra,serif;margin:4px 0 6px;color:var(--acc)}
 .mut{color:var(--mut)}.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:14px}
 input,textarea{width:100%;font:600 16px/1.5 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
@@ -309,51 +344,53 @@ textarea{min-height:140px;resize:vertical}input{font-weight:800}.meta{font-size:
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}button,.btn{font:800 14px Figtree,system-ui,sans-serif;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer;text-decoration:none}
 .pri{background:var(--acc);border-color:var(--acc);color:#fff}.tag{display:inline-block;font-size:12px;border-radius:999px;padding:2px 10px;background:var(--bg);border:1px solid var(--line)}
 code{word-break:break-all;font-size:13px}audio{width:100%;margin-top:8px}</style></head><body><div class="w">
-<p class="mut">AHdigital · Oila xotira kitobi</p><h1>${esc(b.nomi)}</h1>
-<div class="card"><b>Qarindoshlarni taklif qilish</b><p class="mut" style="margin:4px 0">Bu havolani buvi-buvalar va qarindoshlarga yuboring — ular botga ovozli xabarda hikoya aytadi:</p><code id="taklif">—</code>
-<p class="mut" id="azolar" style="margin:8px 0 0"></p><div class="bar"><a class="btn pri" id="kitobBtn" href="#">📖 Kitobni ko'rish va chop etish</a></div></div>
+${LANG_NAV(lang, "float:right;margin:0;font-size:14px;color:var(--mut)")}<p class="mut">${t.brand}</p><h1>${esc(b.nomi)}</h1>
+<div class="card"><b>${t.invite}</b><p class="mut" style="margin:4px 0">${t.inviteSub}</p><code id="taklif">—</code>
+<p class="mut" id="azolar" style="margin:8px 0 0"></p><div class="bar"><a class="btn pri" id="kitobBtn" href="#">${t.view}</a></div></div>
 <div id="list"></div><p class="mut" id="msg"></p></div>
 <script>
-const id=${JSON.stringify(b.id)},k=location.hash.slice(1),$=x=>document.getElementById(x);
-$("kitobBtn").href="/kitob/"+id+"/kitob#"+k;
-async function call(p,body){const r=await fetch("/api/kitob/"+id+p,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({k,...body})});if(!r.ok){$("msg").textContent=r.status===403?"Kalit noto'g'ri: botdan kelgan to'liq havolani oching.":"Xato ("+r.status+")";return null;}return r;}
-const H={kutilmoqda:"⏳ matnga aylantirilmoqda",qolda:"✍️ matnini yozing",matn:"✅ matn bor"};
-function render(d){if(!d)return;$("taklif").textContent=d.taklif||"(bot nomi aniqlanmagan)";$("azolar").textContent=d.azolar.length?"Qo'shilganlar: "+d.azolar.join(", "):"Hali hech kim qo'shilmagan.";
-const L=$("list");L.textContent="";if(!d.hikoyalar.length){const c=document.createElement("div");c.className="card mut";c.textContent="Hali hikoya yo'q. Taklif havolasini yuboring.";L.appendChild(c);}
+const id=${JSON.stringify(b.id)},k=location.hash.slice(1),$=x=>document.getElementById(x),T=${JSON.stringify(t)},f=(s,n)=>s.replace("{n}",n);
+$("kitobBtn").href="/kitob/"+id+"/kitob?til=${lang}#"+k;
+async function call(p,body){const r=await fetch("/api/kitob/"+id+p,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({k,...body})});if(!r.ok){$("msg").textContent=r.status===403?T.badKey:T.err+" ("+r.status+")";return null;}return r;}
+const H={kutilmoqda:T.st_kutilmoqda,qolda:T.st_qolda,matn:T.st_matn};
+function render(d){if(!d)return;$("taklif").textContent=d.taklif||T.noBot;$("azolar").textContent=d.azolar.length?T.joined+d.azolar.join(", "):T.noone;
+const L=$("list");L.textContent="";if(!d.hikoyalar.length){const c=document.createElement("div");c.className="card mut";c.textContent=T.noStories;L.appendChild(c);}
 d.hikoyalar.forEach((s,i)=>{const c=document.createElement("div");c.className="card";
-const meta=document.createElement("p");meta.className="meta";meta.textContent=(i+1)+"-bob · "+s.kim+" · "+s.sana+(s.sek?" · "+Math.round(s.sek/60*10)/10+" daq":"")+"  ";const tag=document.createElement("span");tag.className="tag";tag.textContent=H[s.holat]||s.holat;meta.appendChild(tag);
-const t=document.createElement("input");t.placeholder="Sarlavha (masalan: Bolaligim)";t.value=s.sarlavha||"";
-const m=document.createElement("textarea");m.placeholder="Hikoya matni";m.value=s.matn||"";m.style.marginTop="8px";
+const meta=document.createElement("p");meta.className="meta";meta.textContent=f(T.chapter,i+1)+" · "+s.kim+" · "+s.sana+(s.sek?" · "+Math.round(s.sek/60*10)/10+" "+T.min:"")+"  ";const tag=document.createElement("span");tag.className="tag";tag.textContent=H[s.holat]||s.holat;meta.appendChild(tag);
+const t=document.createElement("input");t.placeholder=T.titlePh;t.value=s.sarlavha||"";
+const m=document.createElement("textarea");m.placeholder=T.textPh;m.value=s.matn||"";m.style.marginTop="8px";
 const bar=document.createElement("div");bar.className="bar";
 const b=(txt,fn,cls)=>{const e=document.createElement("button");e.textContent=txt;if(cls)e.className=cls;e.onclick=fn;bar.appendChild(e);};
-b("Saqlash",async()=>{const r=await call("/saqla",{n:s.n,sarlavha:t.value,matn:m.value});if(r){$("msg").textContent=(i+1)+"-bob saqlandi.";render(await r.json());}},"pri");
-if(s.ovoz)b("▶ Ovozini eshitish",async e=>{e.target.disabled=true;const r=await call("/ovoz",{n:s.n});e.target.disabled=false;if(!r)return;const a=document.createElement("audio");a.controls=true;a.src=URL.createObjectURL(await r.blob());c.appendChild(a);a.play().catch(()=>{});});
+b(T.save,async()=>{const r=await call("/saqla",{n:s.n,sarlavha:t.value,matn:m.value});if(r){$("msg").textContent=f(T.saved,i+1);render(await r.json());}},"pri");
+if(s.ovoz)b(T.listen,async e=>{e.target.disabled=true;const r=await call("/ovoz",{n:s.n});e.target.disabled=false;if(!r)return;const a=document.createElement("audio");a.controls=true;a.src=URL.createObjectURL(await r.blob());c.appendChild(a);a.play().catch(()=>{});});
 b("↑",async()=>{const r=await call("/surish",{n:s.n,dir:-1});if(r)render(await r.json());});b("↓",async()=>{const r=await call("/surish",{n:s.n,dir:1});if(r)render(await r.json());});
-b("O'chirish",async()=>{if(!confirmDel(c))return;const r=await call("/ochir",{n:s.n});if(r)render(await r.json());});
+b(T.del,async()=>{if(!confirmDel(c))return;const r=await call("/ochir",{n:s.n});if(r)render(await r.json());});
 c.append(meta,t,m,bar);L.appendChild(c);});}
-function confirmDel(c){if(c.dataset.sure)return true;c.dataset.sure=1;$("msg").textContent="O'chirish uchun «O'chirish»ni yana bir marta bosing.";setTimeout(()=>delete c.dataset.sure,4000);return false;}
-(async()=>{if(!k){$("msg").textContent="Kalit yo'q: botdan kelgan to'liq havolani oching.";return;}const r=await call("/holat",{});if(r)render(await r.json());})();
+function confirmDel(c){if(c.dataset.sure)return true;c.dataset.sure=1;$("msg").textContent=T.delSure;setTimeout(()=>delete c.dataset.sure,4000);return false;}
+(async()=>{if(!k){$("msg").textContent=T.noKey;return;}const r=await call("/holat",{});if(r)render(await r.json());})();
 </script></body></html>`;
   }
 
-  function bookPage(b) {
-    return `${HEAD(b.nomi)}
+  function bookPage(b, lang = "uz") {
+    const t = KP[lang];
+    return `${HEAD(b.nomi, lang)}
 body{background:#e9e2d6}@page{size:A5;margin:16mm 14mm}.pg{max-width:148mm;margin:20px auto;background:#fffdf8;color:#201e1d;padding:18mm 14mm;box-shadow:0 6px 30px rgba(0,0,0,.12)}
 .cover{min-height:170mm;display:flex;flex-direction:column;justify-content:center;text-align:center}.cover h1{font:400 34px/1.1 Capra,serif;color:#c67139;margin:0}
 .cover p{color:#645c50}h2{font:400 24px/1.15 Capra,serif;color:#c67139;margin:0 0 4px}.by{color:#645c50;font-size:13px;margin:0 0 14px}
 .story p{font:500 15px/1.65 Georgia,serif;margin:0 0 10px;text-align:justify}ol{padding-left:20px}ol li{margin:4px 0}
 .tools{text-align:center;margin:16px}.tools button{font:800 16px Figtree,system-ui,sans-serif;background:#c67139;color:#fff;border:0;border-radius:12px;padding:12px 20px;cursor:pointer}
-@media print{body{background:#fff}.pg{background:#fff;box-shadow:none;margin:0;max-width:none;padding:0;page-break-after:always}.tools{display:none}}</style></head><body>
-<div class="tools"><button onclick="print()">🖨 PDF qilib saqlash / chop etish</button></div><div id="book"><p style="text-align:center">Yuklanmoqda…</p></div>
+@media print{body{background:#fff}.pg{background:#fff;box-shadow:none;margin:0;max-width:none;padding:0;page-break-after:always}.tools,.lng{display:none}}.lng{text-align:center;margin:0;font:600 13px Figtree,system-ui,sans-serif;color:#645c50}</style></head><body>
+<div class="tools"><button onclick="print()">${t.print}</button></div>${LANG_NAV(lang)}<div id="book"><p style="text-align:center">${t.loading}</p></div>
 <script>
+const T=${JSON.stringify({ badKeyShort: t.badKeyShort, errShort: t.errShort, memories: t.memories, told: t.told, toc: t.toc, story: t.story, noText: t.noText })},f=(s,n)=>s.replace("{n}",n);
 const id=${JSON.stringify(b.id)},k=location.hash.slice(1),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
 (async()=>{const r=await fetch("/api/kitob/"+id+"/holat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({k})});
-const B=document.getElementById("book");B.textContent="";if(!r.ok){B.appendChild(el("p","",r.status===403?"Kalit noto'g'ri.":"Xato."));return;}
+const B=document.getElementById("book");B.textContent="";if(!r.ok){B.appendChild(el("p","",r.status===403?T.badKeyShort:T.errShort));return;}
 const d=await r.json(),st=d.hikoyalar.filter(s=>(s.matn||"").trim());
-const cv=el("div","pg cover");cv.append(el("h1","",d.nomi),el("p","","Oilamiz xotiralari"),el("p","",(d.azolar.length?d.azolar.join(", ")+" aytib bergan hikoyalar":"")));B.appendChild(cv);
-const tc=el("div","pg");tc.appendChild(el("h2","","Mundarija"));const ol=el("ol");st.forEach((s,i)=>ol.appendChild(el("li","",s.sarlavha||((i+1)+"-hikoya"))));tc.appendChild(ol);B.appendChild(tc);
-st.forEach((s,i)=>{const p=el("div","pg story");p.append(el("h2","",s.sarlavha||((i+1)+"-hikoya")),el("p","by",s.kim+" · "+s.sana));String(s.matn).split(/\\n\\s*\\n|\\n/).filter(x=>x.trim()).forEach(x=>p.appendChild(el("p","",x.trim())));B.appendChild(p);});
-if(!st.length)B.appendChild(el("p","","Hali matnli hikoya yo'q."));})();
+const cv=el("div","pg cover");cv.append(el("h1","",d.nomi),el("p","",T.memories),el("p","",(d.azolar.length?f(T.told,d.azolar.join(", ")):"")));B.appendChild(cv);
+const tc=el("div","pg");tc.appendChild(el("h2","",T.toc));const ol=el("ol");st.forEach((s,i)=>ol.appendChild(el("li","",s.sarlavha||f(T.story,i+1))));tc.appendChild(ol);B.appendChild(tc);
+st.forEach((s,i)=>{const p=el("div","pg story");p.append(el("h2","",s.sarlavha||f(T.story,i+1)),el("p","by",s.kim+" · "+s.sana));String(s.matn).split(/\\n\\s*\\n|\\n/).filter(x=>x.trim()).forEach(x=>p.appendChild(el("p","",x.trim())));B.appendChild(p);});
+if(!st.length)B.appendChild(el("p","",T.noText));})();
 </script></body></html>`;
   }
 
@@ -362,8 +399,9 @@ if(!st.length)B.appendChild(el("p","","Hali matnli hikoya yo'q."));})();
   const limited = id => { const t = now(), l = (hits.get(id) || []).filter(x => t - x < 60_000); l.push(t); hits.set(id, l); return l.length > 120; };
   function mount(app) {
     const page = (res, html) => res.set({ "Cache-Control": "no-store", "X-Robots-Tag": "noindex", "Referrer-Policy": "no-referrer" }).type("html").send(html);
-    app.get("/kitob/:id", (req, res) => { const b = get(req.params.id); if (!b) return res.status(404).type("html").send(notFound()); page(res, editorPage(b)); });
-    app.get("/kitob/:id/kitob", (req, res) => { const b = get(req.params.id); if (!b) return res.status(404).type("html").send(notFound()); page(res, bookPage(b)); });
+    const nf = (req, res) => res.status(404).type("html").send(notFound(pageLang(req)));
+    app.get("/kitob/:id", (req, res) => { const b = get(req.params.id); if (!b) return nf(req, res); page(res, editorPage(b, pageLang(req))); });
+    app.get("/kitob/:id/kitob", (req, res) => { const b = get(req.params.id); if (!b) return nf(req, res); page(res, bookPage(b, pageLang(req))); });
     const owner = fn => async (req, res) => {
       const b = get(req.params.id);
       if (!b) return res.sendStatus(404);

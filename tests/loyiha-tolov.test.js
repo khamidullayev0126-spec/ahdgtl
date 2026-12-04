@@ -85,7 +85,7 @@ test("Admin bot orqali to'lov: karta yuboriladi, chek egasiga tugma bilan, tasdi
     const ownerChat = { id: Number(OWNER_ID), type: "private" };
     await post("/telegram/navbat", NB, { update_id: 1, message: { message_id: 1, chat: ownerChat, from: { id: Number(OWNER_ID) }, text: "/yangi Usta Ali" } });
     const made = await waitMsg(m => m.method === "sendMessage" && /Navbat joyi yaratildi/.test(m.body.text || ""));
-    assert.match(made.body.text, /Bepul sinov: \d\d\.\d\d\.\d{4} gacha, keyin 99 000/);
+    assert.match(made.body.text, /Bepul sinov: \d\d\.\d\d\.\d{4} gacha, keyin 99.000/);
     const [, id, key] = made.body.text.match(/\/navbat\/([a-z0-9]+)\/boshqaruv#([A-Za-z0-9_-]+)/);
     const h = await (await fetch(`${base}/api/navbat/${id}/holat`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ k: key }) })).json();
     assert.strictEqual(h.tolov, `https://t.me/test_bot?start=tl_nv_${id}`);

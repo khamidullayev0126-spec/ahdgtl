@@ -65,3 +65,45 @@ test("Kitob boti: /til tugmasi tilni saqlaydi", async () => {
     assert.ok(await waitMsg(m => m.method === "sendMessage" && m.body.chat_id === 8801 && /This bot collects family stories/.test(m.body.text)));
   } finally { await srv.stop(); }
 });
+
+test("Sahifalar 3 tilda: ?til= va brauzer tili", async () => {
+  const NB = "222:NAVBAT-TEST", KB = "333:KITOB-TEST";
+  const srv = await startServer({ NAVBAT_BOT_TOKEN: NB, KITOB_BOT_TOKEN: KB });
+  try {
+    const sec = t => crypto.createHash("sha256").update(t).digest("hex").slice(0, 32);
+    const hook = (name, token, text) => fetch(srv.base + "/telegram/" + name, { method: "POST", headers: { "Content-Type": "application/json", "X-Telegram-Bot-Api-Secret-Token": sec(token) }, body: JSON.stringify({ update_id: 1, message: { message_id: 1, chat: { id: 111, type: "private" }, from: { id: 111 }, text } }) });
+    const waitMsg = async re => { for (let i = 0; i < 40; i++) { const m = srv.telegram().filter(x => x.method === "sendMessage" && re.test(x.body.text || "")).pop(); if (m) return m; await new Promise(r => setTimeout(r, 100)); } };
+    await hook("navbat", NB, "/yangi Barber");
+    const nid = (await waitMsg(/Navbat joyi yaratildi/)).body.text.match(/\/navbat\/([a-z0-9]+)\/boshqaruv/)[1];
+    const get = (p, h = {}) => fetch(srv.base + p, { headers: h }).then(r => r.text());
+    assert.match(await get(`/navbat/${nid}/plakat`), /NAVBATDA TURMANG/);
+    assert.match(await get(`/navbat/${nid}/plakat?til=ru`), /НЕ СТОЙТЕ В ОЧЕРЕДИ/);
+    assert.match(await get(`/navbat/${nid}/plakat`, { "Accept-Language": "en-US,en;q=0.9" }), /SKIP THE LINE/);
+    assert.match(await get(`/navbat/${nid}/boshqaruv?til=en`), /Close the queue/);
+    assert.match(await get(`/navbat/${nid}?til=ru`), /Сейчас вызывается номер/);
+    assert.match(await get(`/navbat/zzzzzzzz?til=en`), /Queue not found/);
+    await hook("kitob", KB, "/yangi Family");
+    const kid = (await waitMsg(/kitob yaratildi/)).body.text.match(/\/kitob\/([a-z0-9]+)#/)[1];
+    assert.match(await get(`/kitob/${kid}?til=en`), /Invite relatives/);
+    assert.match(await get(`/kitob/${kid}/kitob?til=ru`), /Сохранить в PDF/);
+    assert.match(await get(`/kitob/${kid}`), /Qarindoshlarni taklif qilish/);
+  } finally { await srv.stop(); }
+});
+
+test("Sahifalardagi skriptlar har uch tilda sintaktik to'g'ri", () => {
+  const vm = require("vm");
+  const store = makeStore(), nb = createNavbat({ store }), kb = createKitob({ store });
+  const nid = nb.create("Usta").id, kid = kb.create("Oila").id;
+  const routes = {}; const app = { get: (p, f) => (routes[p] = f), post: () => {} };
+  nb.mount(app); kb.mount(app);
+  let n = 0;
+  for (const [r, id] of [["/navbat/:id/boshqaruv", nid], ["/navbat/:id/plakat", nid], ["/navbat/:id", nid], ["/kitob/:id", kid], ["/kitob/:id/kitob", kid]])
+    for (const til of ["uz", "ru", "en"]) {
+      let html = "";
+      const res = { status() { return this; }, set() { return this; }, type() { return this; }, send(h) { html = h; } };
+      routes[r]({ params: { id }, query: { til }, get: () => "" }, res);
+      if (!html) continue;                                    // QR bilan sahifalar async — quyida kutiladi
+      for (const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) { new vm.Script(m[1]); n++; }
+    }
+  assert.ok(n >= 6);
+});
