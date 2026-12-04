@@ -12,13 +12,14 @@ const aiUsage = require("./ai-usage");
 const path = require("path");
 const { createAgent } = require("./agent");
 const { createCaller } = require("./call");
+const { createChannelMembers } = require("./kanal-azolar");
 
 const CONFIRM_DELAY_MS = Number(process.env.BOT_CONFIRM_DELAY_MS) || 60_000;   // buyurtmadan keyin 1 daqiqa
 const MAX_TURNS = 20;
 // Notanish odamlar uchun kunlik chegara (API pulini va sizning chatingizni spamdan himoya qiladi)
 const AI_DAILY_PER_CHAT = Number(process.env.BOT_AI_DAILY) || 20;      // bitta odamga kuniga AI javoblari
 const FWD_DAILY_PER_CHAT = Number(process.env.BOT_FWD_DAILY) || 40;    // bitta odamdan sizga kuniga yuboriladigan xabarlar
-const ALLOWED = ["message", "callback_query", "business_connection", "business_message", "channel_post"];                     // shundan keyin Claude bilan suhbat yangidan boshlanadi
+const ALLOWED = ["message", "callback_query", "business_connection", "business_message", "channel_post", "chat_member"];   // chat_member — kanalga kim kirdi/chiqdi
 
 function createBot({ token, ownerChatId, publicUrl, services, readOrders, writeOrders, store, tz, kp }) {
   if (!token) return null;
@@ -433,8 +434,20 @@ Javob uchun menga yozing, masalan: "${msg.chat.first_name || "unga"}ga yoz: ..."
     }
   }
 
+  // Kanal obunachilari (kanal-azolar.js): kim kirdi / kim chiqdi
+  const members = createChannelMembers(store);
+  const channelCount = async () => { const ch = String(process.env.TELEGRAM_CHANNEL || "").trim(); if (!ch) return null;
+    const r = await api("getChatMemberCount", { chat_id: /^-?\d+$/.test(ch) ? ch : "@" + ch.replace(/^@/, "") }).catch(() => null);
+    return r && r.ok ? r.result : null; };
+
   // ---------- Telegram'dan kelgan yangilanishlar ----------
   async function handleUpdate(update) {
+    // Kanalga kimdir obuna bo'ldi yoki chiqib ketdi — egasiga xabar
+    if (update.chat_member) {
+      const text = members.onUpdate(update.chat_member, process.env.TELEGRAM_CHANNEL, await channelCount());
+      if (text && ownerChatId && process.env.KANAL_XABAR !== "0") await send(ownerChatId, text, { parse_mode: "HTML" });
+      return;
+    }
     // Kanalga chiqqan post (qo'lda yoki agent orqali) — agent tarixiga, takrorlanmasligi uchun
     if (update.channel_post) {
       const p = update.channel_post, ch = String(process.env.TELEGRAM_CHANNEL || "").replace(/^@/, "").toLowerCase();
@@ -541,6 +554,9 @@ Javob uchun menga yozing, masalan: "${msg.chat.first_name || "unga"}ga yoz: ..."
       } else if (target) {
         await send(target, `Abdulhamid: ${text}`);
         await send(chatId, "✔ Javobingiz mijozga yuborildi.");
+      } else if (/^\/kanal(\s+\d+)?$/.test(text)) {
+        const n = Math.min(90, Math.max(1, parseInt(text.split(/\s+/)[1], 10) || 7));
+        await send(chatId, process.env.TELEGRAM_CHANNEL ? members.report(n, await channelCount()) : "Kanal ko'rsatilmagan: Render → Environment → TELEGRAM_CHANNEL=@kanal_nomi", { parse_mode: "HTML" });
       } else if (text === "/zaxira") {
         const r = await sendBackup("so'rov bo'yicha");
         if (!r.ok) await send(chatId, "⚠️ Zaxira faylini yuborib bo'lmadi: " + (r.description || "xato"));
@@ -657,7 +673,8 @@ Javob uchun menga yozing, masalan: "${msg.chat.first_name || "unga"}ga yoz: ..."
         { command: "til", description: "🌐 Tilni o'zgartirish (mijoz ko'rinishi)" },
         { command: "ilova", description: "📱 Ilovani ochish" },
         { command: "yangi", description: "Suhbatni yangidan boshlash" },
-        { command: "zaxira", description: "Barcha ma'lumotlarning zaxira faylini olish" }
+        { command: "zaxira", description: "Barcha ma'lumotlarning zaxira faylini olish" },
+        { command: "kanal", description: "📢 Kanalga kim qo'shildi / kim chiqdi (7 kun)" }
       ], scope: { type: "chat", chat_id: Number(ownerChatId) } });
     }
   }
