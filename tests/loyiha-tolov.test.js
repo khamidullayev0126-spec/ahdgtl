@@ -48,6 +48,11 @@ test("Kitob: 3 ta hikoya bepul, keyin to'lov havolasi; to'langach 5 soat ovoz ch
   assert.match(last, /ovoz chegarasi/);
   assert.ok(kb.list()[0].ovozDaq <= 300);
   assert.deepStrictEqual(kb.list()[0].tolangan, true);
+  const before = kb.get(id).kalit, nk = kb.newKey(id);
+  const newK = nk.links.kitob.split("#")[1];
+  assert.ok(kb.keyOk(kb.get(id), newK), "yangi kalit ishlaydi");
+  assert.notStrictEqual(kb.get(id).kalit, before, "eski kalit almashdi");
+  assert.strictEqual(kb.newKey("yoqkitob"), null);
 });
 
 test("To'lov: havola → karta raqami, chek → egasiga tugma, tasdiq → uzaytiriladi", () => {

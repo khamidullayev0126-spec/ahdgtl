@@ -197,6 +197,13 @@ function createKitob({ store, send = async () => {}, notifyOwner = async () => {
   const voiceSec = b => b.ovozSek ?? b.hikoyalar.reduce((a, x) => a + (x.file ? x.sek || 0 : 0), 0);
   const list = () => Object.values(all()).map(b => ({ id: b.id, nomi: b.nomi, azolar: Object.keys(b.azolar || {}).length, hikoyalar: b.hikoyalar.length, tolangan: !!b.tolangan, qoshilgan: added(b), ovozDaq: Math.round(voiceSec(b) / 60) }));
   /** To'lov qilindi — kitob cheklovsiz hikoya qabul qiladi (ovoz jami 5 soatgacha) */
+  /** Kitob sahifasi havolasi yo'qolsa — yangi kalit (eski havola endi ochilmaydi). Bazada faqat sha256 saqlanadi. */
+  function newKey(id) {
+    const b = get(id); if (!b) return null;
+    const key = crypto.randomBytes(12).toString("base64url");
+    b.kalit = sha(key); save(b);
+    return { nomi: b.nomi, links: links(id, key) };
+  }
   function markPaid(id) { const b = get(id); if (!b) return null; b.tolangan = true; b.sinovXabar = false; save(b); return b; }
   /** Yangi hikoya qabul qilinmasa — sababini qaytaradi (va egasiga bir marta xabar beradi) */
   function limitMsg(b, sec = 0, L = KT.uz) {
@@ -432,7 +439,7 @@ if(!st.length)B.appendChild(el("p","",T.noText));})();
     }));
   }
 
-  return { create, list, markPaid, PRICE, FREE_STORIES, LANGS, links, get, onMessage, transcribe, view, edit, remove, move, mount, keyOk, QUESTIONS };
+  return { create, list, markPaid, newKey, PRICE, FREE_STORIES, LANGS, links, get, onMessage, transcribe, view, edit, remove, move, mount, keyOk, QUESTIONS };
 }
 
 module.exports = { createKitob, QUESTIONS };
