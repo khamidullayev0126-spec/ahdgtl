@@ -223,7 +223,12 @@ function createKitob({ store, send = async () => {}, notifyOwner = async () => {
     fd.append("tag_audio_events", "false");
     fd.append("file", new Blob([buf]), name);
     const r = await fetchFn("https://api.elevenlabs.io/v1/speech-to-text", { method: "POST", headers: { "xi-api-key": key }, body: fd, signal: AbortSignal.timeout(180_000) });
-    if (!r.ok) throw new Error("ElevenLabs STT: HTTP " + r.status);
+    if (!r.ok) {
+      // Xato sababi (masalan, model yoki til noto'g'ri) — ElevenLabs javobidan, kalitsiz
+      let d = "";
+      try { const j = await r.json(); d = (j.detail && (j.detail.message || j.detail.status || (typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail)))) || j.message || ""; } catch {}
+      throw new Error("ElevenLabs STT: HTTP " + r.status + (d ? " — " + String(d).slice(0, 160) : ""));
+    }
     const j = await r.json();
     return String(j.text || "").trim();
   }
