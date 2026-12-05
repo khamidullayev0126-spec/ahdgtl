@@ -29,10 +29,31 @@ test("Kitob: rus va ingliz tilida xabarlar, savollar va STT tili", async () => {
     assert.match(await kb.onMessage({ ...ru, text: "/start kt_" + id }, { lang: "ru" }), /Вы присоединились/);
     assert.match(await kb.onMessage({ ...ru, text: "/savol" }, { lang: "ru" }), /Где прошло ваше детство/);
     assert.match(await kb.onMessage({ ...ru, voice: { file_id: "F", duration: 30 } }, { lang: "ru" }), /Записал/);
-    assert.strictEqual(calls[0], "ru");
+    assert.strictEqual(calls[0], null, "til tanlanmagan (Telegram tili ru) — nutq tili avtomatik aniqlanadi");
+    assert.match(await kb.onMessage({ ...ru, voice: { file_id: "F2", duration: 30 } }, { lang: "ru", sttLang: "ru" }), /Записал/);
+    assert.strictEqual(calls[1], "ru", "/til bilan tanlangan til ishlatiladi");
     const en = { chat: { id: 6, type: "private" }, from: { id: 6, first_name: "Grandpa", language_code: "en" } };
     assert.match(await kb.onMessage({ ...en, text: "/start kt_" + id }), /You have joined/);
     assert.match(await kb.onMessage({ ...en, text: "/savol" }), /Where did you grow up/);
+  } finally { delete process.env.ELEVENLABS_API_KEY; }
+});
+
+test("Kitob: o'zbek tili — uz; matnga aylanmasa egasiga sababi yoziladi", async () => {
+  process.env.ELEVENLABS_API_KEY = "test-xi";
+  try {
+    const calls = [], owner = [];
+    let fail = false;
+    const fetchFn = async (url, opt) => { calls.push(opt.body.get("language_code")); return fail ? new Response("{}", { status: 401 }) : new Response(JSON.stringify({ text: "Matn" }), { headers: { "content-type": "application/json" } }); };
+    const kb = createKitob({ store: makeStore(), fetchFn, notifyOwner: async x => owner.push(x), downloadFile: async () => ({ buf: Buffer.from("x"), name: "v.oga" }) });
+    const { id } = kb.create("Oila");
+    const uz = { chat: { id: 8, type: "private" }, from: { id: 8, first_name: "Buvi", language_code: "uz" } };
+    await kb.onMessage({ ...uz, text: "/start kt_" + id });
+    assert.match(await kb.onMessage({ ...uz, voice: { file_id: "A", duration: 20 } }), /Yozib oldim/);
+    assert.strictEqual(calls[0], "uz");
+    fail = true;
+    assert.match(await kb.onMessage({ ...uz, voice: { file_id: "B", duration: 20 } }), /keyinroq yozib qo'yamiz/);
+    await new Promise(r => setImmediate(r));
+    assert.ok(owner.some(x => /matnga aylantirib bo'lmadi[\s\S]*HTTP 401/.test(x)), "egasiga sabab yuborildi");
   } finally { delete process.env.ELEVENLABS_API_KEY; }
 });
 

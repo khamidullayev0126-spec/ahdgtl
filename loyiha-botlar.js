@@ -19,6 +19,7 @@ function langs(store, name) {
   const k = chat => `${name}:${chat}`;
   return {
     of: (chat, from) => (store.get("loyiha-tillar", {}) || {})[k(chat)] || detect(from),
+    chosen: chat => (store.get("loyiha-tillar", {}) || {})[k(chat)] || null,     // faqat /til bilan tanlangan
     set: (chat, l) => store.set("loyiha-tillar", { ...(store.get("loyiha-tillar", {}) || {}), [k(chat)]: l })
   };
 }
@@ -139,7 +140,7 @@ function createKitobBot({ store, token = process.env.KITOB_BOT_TOKEN, ownerId, p
       return bot.send(chat, b ? `✅ «${b.nomi}» — to'langan deb belgilandi. Endi 5 soatgacha ovozli hikoya qabul qiladi.` : "Bu id bilan kitob topilmadi. /kitoblar");
     }
     const lang = tl.of(chat, msg.from);
-    const out = await kitob.onMessage(msg, { lang });
+    const out = await kitob.onMessage(msg, { lang, sttLang: tl.chosen(chat) });
     if (out) return bot.send(chat, out);
     return bot.send(chat, owner ? HELP_OWNER : HELP[lang]);
   }

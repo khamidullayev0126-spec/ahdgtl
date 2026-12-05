@@ -218,7 +218,8 @@ function createKitob({ store, send = async () => {}, notifyOwner = async () => {
     if (!key || !buf) return null;
     const fd = new FormData();
     fd.append("model_id", process.env.KITOB_STT_MODEL || "scribe_v1");
-    fd.append("language_code", lang === "uz" ? process.env.KITOB_STT_LANG || "uz" : lang);
+    // lang yo'q (null) — ElevenLabs tilni o'zi aniqlaydi
+    if (lang) fd.append("language_code", lang === "uz" ? process.env.KITOB_STT_LANG || "uz" : lang);
     fd.append("tag_audio_events", "false");
     fd.append("file", new Blob([buf]), name);
     const r = await fetchFn("https://api.elevenlabs.io/v1/speech-to-text", { method: "POST", headers: { "xi-api-key": key }, body: fd, signal: AbortSignal.timeout(180_000) });
@@ -248,6 +249,7 @@ function createKitob({ store, send = async () => {}, notifyOwner = async () => {
       return text ? L.wrote(text.length > 700 ? text.slice(0, 700) + "…" : text) : L.saved;
     } catch (e) {
       console.error("Kitob: matnga aylantirib bo'lmadi:", e.message);
+      notifyOwner(`⚠️ Ovozni matnga aylantirib bo'lmadi: ${member.ism} — «${b.nomi}».\nSabab: ${String(e.message).slice(0, 200)}\nMatnni kitob sahifasida qo'lda yozish mumkin.`).catch(() => {});
       const cur = get(b.id), s = cur && cur.hikoyalar.find(x => x.n === st.n);
       if (s) { s.holat = "qolda"; save(cur); }
       return L.savedLater;
@@ -258,7 +260,9 @@ function createKitob({ store, send = async () => {}, notifyOwner = async () => {
    * Bot xabari. Kitobga tegishli bo'lsa — javob matnini qaytaradi (bot o'zi yuboradi), aks holda null.
    * Kitob a'zosining barcha xabarlari shu yerda qoladi (AHdigital'ga yuborilmaydi), /chiqish bilan chiqadi.
    */
-  async function onMessage(msg, { isOwner = false, lang: forced = null } = {}) {
+  // sttLang: a'zo /til bilan o'zi tanlagan til (bo'lmasa null). Telegram tili ingliz/rus bo'lsa-yu,
+  // odam o'zbekcha gapirishi mumkin — shuning uchun tanlanmagan ru/en uchun nutq tili avtomatik aniqlanadi.
+  async function onMessage(msg, { isOwner = false, lang: forced = null, sttLang = null } = {}) {
     const chat = msg.chat.id, text = String(msg.text || "").trim(), ism = (msg.from && msg.from.first_name) || "Qarindosh";
     const lang = LANGS.includes(forced) ? forced : langOf(msg.from), L = KT[lang];
     const m = text.match(/^\/start kt_([a-z0-9]{6,12})$/);
@@ -294,7 +298,7 @@ function createKitob({ store, send = async () => {}, notifyOwner = async () => {
       if ((file.duration || 0) > MAX_VOICE_SEC) return L.tooLong;
       const lim = limitMsg(b, file.duration || 1, L);
       if (lim) return lim;
-      return addVoice(b, chat, member, file, L, lang);
+      return addVoice(b, chat, member, file, L, LANGS.includes(sttLang) ? sttLang : lang === "uz" ? "uz" : null);
     }
     if (text && !text.startsWith("/") && text.length >= 30) {
       const lim = limitMsg(b, 0, L);
