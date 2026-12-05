@@ -197,6 +197,12 @@ function createKitob({ store, send = async () => {}, notifyOwner = async () => {
   const voiceSec = b => b.ovozSek ?? b.hikoyalar.reduce((a, x) => a + (x.file ? x.sek || 0 : 0), 0);
   const list = () => Object.values(all()).map(b => ({ id: b.id, nomi: b.nomi, azolar: Object.keys(b.azolar || {}).length, hikoyalar: b.hikoyalar.length, tolangan: !!b.tolangan, qoshilgan: added(b), ovozDaq: Math.round(voiceSec(b) / 60) }));
   /** To'lov qilindi — kitob cheklovsiz hikoya qabul qiladi (ovoz jami 5 soatgacha) */
+  /** Kitobni butunlay o'chirish (a'zolik ham ketadi). Qaytarib bo'lmaydi. */
+  function removeBook(id) {
+    const b = get(id); if (!b) return null;
+    const m = { ...all() }; delete m[id]; store.set(KEY, m);
+    return { nomi: b.nomi, hikoyalar: b.hikoyalar.length, azolar: Object.keys(b.azolar || {}).length };
+  }
   /** Kitob sahifasi havolasi yo'qolsa — yangi kalit (eski havola endi ochilmaydi). Bazada faqat sha256 saqlanadi. */
   function newKey(id) {
     const b = get(id); if (!b) return null;
@@ -439,7 +445,7 @@ if(!st.length)B.appendChild(el("p","",T.noText));})();
     }));
   }
 
-  return { create, list, markPaid, newKey, PRICE, FREE_STORIES, LANGS, links, get, onMessage, transcribe, view, edit, remove, move, mount, keyOk, QUESTIONS };
+  return { create, list, markPaid, newKey, removeBook, PRICE, FREE_STORIES, LANGS, links, get, onMessage, transcribe, view, edit, remove, move, mount, keyOk, QUESTIONS };
 }
 
 module.exports = { createKitob, QUESTIONS };

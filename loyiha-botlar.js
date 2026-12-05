@@ -105,7 +105,7 @@ function createKitobBot({ store, token = process.env.KITOB_BOT_TOKEN, ownerId, p
     notifyOwner: t => (bot && ownerId ? bot.send(ownerId, t) : Promise.resolve()),
     downloadFile: id => (bot ? bot.downloadFile(id) : Promise.resolve(null)),
     botUsername: () => (bot ? bot.username() : ""), tolovLink });
-  const HELP_OWNER = "📖 Oila xotira kitobi — siz egasisiz.\n\n/yangi Xamidullayevlar oilasi — yangi kitob (havolalar keladi)\n/kitoblar — barcha kitoblar va holati\n/tolandi <id> — to'lovdan keyin kitobni ochish (3 ta hikoyadan keyin)\n/kalit <id> — kitob sahifasi havolasi yo'qolsa, yangisini olish\n\nO'zingiz ham kitobga taklif havolasi orqali qo'shilib, ovozli hikoya yuborib sinashingiz mumkin (/chiqish — chiqish).";
+  const HELP_OWNER = "📖 Oila xotira kitobi — siz egasisiz.\n\n/yangi Xamidullayevlar oilasi — yangi kitob (havolalar keladi)\n/kitoblar — barcha kitoblar va holati\n/tolandi <id> — to'lovdan keyin kitobni ochish (3 ta hikoyadan keyin)\n/kalit <id> — kitob sahifasi havolasi yo'qolsa, yangisini olish\n/ochir <id> — kitobni butunlay o'chirish (tasdiq so'raladi)\n\nO'zingiz ham kitobga taklif havolasi orqali qo'shilib, ovozli hikoya yuborib sinashingiz mumkin (/chiqish — chiqish).";
   const HELP = {
     uz: "📖 Oila xotira kitobi\n\nBu bot oilaviy hikoyalarni yig'adi. Qo'shilish uchun oilangizdan kelgan taklif havolasini oching.\n\n🌐 Til — /til",
     ru: "📖 Семейная книга воспоминаний\n\nЭтот бот собирает семейные истории. Чтобы присоединиться, откройте ссылку-приглашение от вашей семьи.\n\n🌐 Язык — /til",
@@ -139,6 +139,15 @@ function createKitobBot({ store, token = process.env.KITOB_BOT_TOKEN, ownerId, p
       const b = kitob.markPaid(tp[1]);
       return bot.send(chat, b ? `✅ «${b.nomi}» — to'langan deb belgilandi. Endi 5 soatgacha ovozli hikoya qabul qiladi.` : "Bu id bilan kitob topilmadi. /kitoblar");
     }
+    const ko = owner && text.match(/^\/ochir(?:\s+([a-z0-9]{6,12}))?(\s+ha)?$/i);
+    if (ko) {
+      if (!ko[1]) return bot.send(chat, "Masalan: /ochir ab12cd34  (id — /kitoblar ro'yxatida)");
+      const b = kitob.get(ko[1]);
+      if (!b) return bot.send(chat, "Bu id bilan kitob topilmadi. /kitoblar");
+      if (!ko[2]) return bot.send(chat, `⚠️ «${b.nomi}» kitobi butunlay o'chiriladi: ${b.hikoyalar.length} ta hikoya, ${Object.keys(b.azolar || {}).length} ta a'zo. Buni qaytarib bo'lmaydi.\n\nTasdiqlash uchun yozing: /ochir ${b.id} ha`);
+      const r = kitob.removeBook(ko[1]);
+      return bot.send(chat, `🗑 «${r.nomi}» kitobi o'chirildi.`);
+    }
     const kk = owner && text.match(/^\/kalit(?:\s+([a-z0-9]{6,12}))?$/);
     if (kk) {
       if (!kk[1]) return bot.send(chat, "Masalan: /kalit ab12cd34  (id — /kitoblar ro'yxatida)\nKitob sahifasining yangi havolasini beradi, eskisi ishlamay qoladi.");
@@ -157,7 +166,7 @@ function createKitobBot({ store, token = process.env.KITOB_BOT_TOKEN, ownerId, p
       ru: [{ command: "savol", description: "Вопрос для истории" }, { command: "til", description: "Сменить язык" }, { command: "chiqish", description: "Выйти из книги" }],
       en: [{ command: "savol", description: "A question for your story" }, { command: "til", description: "Change language" }, { command: "chiqish", description: "Leave the book" }]
     },
-    ownerCommands: [{ command: "yangi", description: "Yangi kitob: /yangi Oila nomi" }, { command: "kitoblar", description: "Barcha kitoblar va holati" }, { command: "tolandi", description: "To'lovdan keyin: /tolandi id" }, { command: "kalit", description: "Kitob sahifasi havolasi: /kalit id" }, { command: "savol", description: "Hikoya uchun savol" }, { command: "chiqish", description: "Kitobdan chiqish" }] });
+    ownerCommands: [{ command: "yangi", description: "Yangi kitob: /yangi Oila nomi" }, { command: "kitoblar", description: "Barcha kitoblar va holati" }, { command: "tolandi", description: "To'lovdan keyin: /tolandi id" }, { command: "kalit", description: "Kitob sahifasi havolasi: /kalit id" }, { command: "ochir", description: "Kitobni o'chirish: /ochir id" }, { command: "savol", description: "Hikoya uchun savol" }, { command: "chiqish", description: "Kitobdan chiqish" }] });
   return { kitob, bot };
 }
 

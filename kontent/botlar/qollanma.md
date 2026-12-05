@@ -68,6 +68,7 @@ Buyruqlar (faqat sizda):
 - `/kitoblar` — barcha kitoblar, id, a'zolar, hikoyalar soni, to'langanmi;
 - `/tolandi <id>` — kitobni qo'lda ochish;
 - `/kalit <id>` — kitob sahifasi havolasi yo'qolsa, yangisini olish (eski havola ishlamay qoladi).
+- `/ochir <id>` — kitobni butunlay o'chirish (bot tasdiq so'raydi: `/ochir <id> ha`).
 
 ### Qarindosh nima qiladi
 1. Taklif havolasini ochadi → Start → «Siz kitobga qo'shildingiz».

@@ -53,6 +53,10 @@ test("Kitob: 3 ta hikoya bepul, keyin to'lov havolasi; to'langach 5 soat ovoz ch
   assert.ok(kb.keyOk(kb.get(id), newK), "yangi kalit ishlaydi");
   assert.notStrictEqual(kb.get(id).kalit, before, "eski kalit almashdi");
   assert.strictEqual(kb.newKey("yoqkitob"), null);
+  assert.strictEqual(kb.removeBook(id).nomi, "Oila");
+  assert.strictEqual(kb.get(id), null);
+  assert.strictEqual(kb.list().length, 0);
+  assert.strictEqual(await kb.onMessage(msg({ text: "Bu juda uzun yozma hikoya, uni ham kitobga qo'shmoqchiman" })), null, "a'zolik ham o'chdi");
 });
 
 test("To'lov: havola → karta raqami, chek → egasiga tugma, tasdiq → uzaytiriladi", () => {
