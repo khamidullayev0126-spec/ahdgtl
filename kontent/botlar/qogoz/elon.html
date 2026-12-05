@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><title>Navbat va Oila — qog'oz e'lon</title>
+<style>
+@font-face{font-family:F;src:url(../../../Figtree-800.ttf);font-weight:800}
+@font-face{font-family:F;src:url(../../../Figtree-600.ttf);font-weight:600}
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#fff;color:#1d1b19;font-family:F,Arial,sans-serif;font-weight:600}
+.page{width:210mm;height:297mm;display:flex;flex-direction:column;page-break-after:always;overflow:hidden;position:relative}
+.page:last-child{page-break-after:auto}
+.top{color:#fff;padding:12mm 14mm 11mm;display:grid;grid-template-columns:1fr 46mm;gap:8mm;align-items:center}
+.nv .top{background:#b85f27}
+.kt .top{background:#4f5d38}
+.eyebrow{font-weight:800;font-size:12pt;letter-spacing:.1em;text-transform:uppercase;opacity:.92}
+h1{font-weight:800;font-size:40pt;line-height:1.03;letter-spacing:-.02em;margin-top:4mm}
+.lead{font-size:14pt;line-height:1.32;margin-top:5mm;max-width:120mm}
+.top svg{width:46mm;height:46mm;display:block}
+
+.mid{flex:1;padding:9mm 14mm 0;display:grid;grid-template-columns:1fr 64mm;gap:10mm}
+h2{font-weight:800;font-size:16pt;margin-bottom:4mm}
+.steps{list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:11mm 1fr;gap:3.5mm;align-items:start;font-size:13.5pt;line-height:1.28;margin-bottom:4.2mm}
+.steps li:before{content:counter(s);width:11mm;height:11mm;border-radius:50%;color:#fff;font-weight:800;font-size:15pt;text-align:center;line-height:11mm}
+.nv .steps li:before{background:#b85f27}.kt .steps li:before{background:#4f5d38}
+.steps b{font-weight:800}
+.plus{margin-top:5mm;border-top:.4mm solid #1d1b19;padding-top:4mm;list-style:none}
+.plus li{font-size:12pt;line-height:1.3;padding-left:7mm;position:relative;margin-bottom:2.2mm}
+.plus li:before{content:"✓";position:absolute;left:0;font-weight:800}
+.nv .plus li:before{color:#b85f27}.kt .plus li:before{color:#4f5d38}
+
+.qrbox{border:1mm solid #1d1b19;border-radius:5mm;padding:5mm;text-align:center}
+.qrbox .h{font-weight:800;font-size:16pt;line-height:1.15}
+.qrbox .q{margin:4mm auto 3.5mm;width:100%}
+.qrbox .q svg{width:100%;height:auto;display:block}
+.qrbox p{font-weight:800;font-size:12.5pt}
+.qrbox small{display:block;font-size:10pt;font-weight:600;margin-top:1.2mm;line-height:1.3}
+.price{margin-top:5mm;border-radius:4mm;padding:4mm;text-align:center;color:#fff}
+.nv .price{background:#1d1b19}.kt .price{background:#1d1b19}
+.price b{display:block;font-weight:800;font-size:17pt;line-height:1.1}
+.price span{display:block;font-size:11pt;margin-top:1.5mm;line-height:1.25}
+
+.foot{margin:4mm 14mm 0;padding-top:2.5mm;border-top:.3mm solid #1d1b19;font-size:9.5pt;display:flex;justify-content:space-between;gap:4mm}
+.cut{display:flex;align-items:center;gap:2mm;margin:4mm 6mm 0;font-size:9.5pt}
+.cut:before,.cut:after{content:"";flex:1;border-top:.5mm dashed #1d1b19}
+.tabs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));height:50mm;margin-top:1mm}
+.tab{border-left:.5mm dashed #1d1b19;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.tab:first-child{border-left:0}
+.tab div{transform:rotate(-90deg);white-space:nowrap;text-align:center;font-size:10.5pt;line-height:1.3}
+.tab b{display:block;font-weight:800;font-size:12.5pt}
+</style></head><body>
+
+<!-- ============ NAVBAT BOT ============ -->
+<div class="page nv">
+  <div class="top">
+    <div>
+      <div class="eyebrow">Sartaroshxona · Ustaxona · Poliklinika</div>
+      <h1>Mijozlaringiz navbatda turib kutmasin.</h1>
+      <p class="lead">Telegram orqali elektron navbat: mijoz raqam oladi va ketib qoladi — navbati kelganda telefoniga xabar boradi.</p>
+    </div>
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <g transform="rotate(-8 100 100)">
+        <path d="M22 50 h156 a10 10 0 0 1 10 10 v26 a14 14 0 0 0 0 28 v26 a10 10 0 0 1 -10 10 h-156 a10 10 0 0 1 -10 -10 v-26 a14 14 0 0 0 0 -28 v-26 a10 10 0 0 1 10 -10z" fill="#f5ead8"/>
+        <text x="100" y="78" text-anchor="middle" font-family="F" font-weight="800" font-size="15" letter-spacing="4" fill="#7a6c5a">NAVBAT</text>
+        <text x="100" y="138" text-anchor="middle" font-family="F" font-weight="800" font-size="66" letter-spacing="-2" fill="#1d1b19">07</text>
+      </g>
+      <circle cx="166" cy="40" r="17" fill="#1d1b19" stroke="#f5ead8" stroke-width="4"/>
+      <path d="M158 40 l6 6 l10 -11" fill="none" stroke="#f5ead8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+  <div class="mid">
+    <div>
+      <h2>Qanday ishlaydi</h2>
+      <ol class="steps">
+        <li><span>Mijoz eshikdagi <b>QR kodni</b> telefon kamerasi bilan skanerlaydi.</span></li>
+        <li><span>Bot unga <b>raqam beradi</b> va oldida necha kishi borligini aytadi.</span></li>
+        <li><span>Navbati yaqinlashganda va kelganda <b>Telegram'ga xabar</b> keladi.</span></li>
+        <li><span>Siz telefoningizda <b>«Keyingisi»</b> tugmasini bosasiz — tamom.</span></li>
+      </ol>
+      <ul class="plus">
+        <li>Eshikka yopishtirish uchun tayyor A4 QR plakat</li>
+        <li>Televizor yoki planshet uchun katta ekran</li>
+        <li>Telegram'i yo'q mijozga — qo'lda raqam</li>
+        <li>O'zbek, rus va ingliz tilida</li>
+      </ul>
+    </div>
+    <div>
+      <div class="qrbox">
+        <div class="h">Biznesingizga ulash uchun skanerlang</div>
+        <div class="q">__QR_NAVBAT__</div>
+        <p>www.ah-digital.uz</p>
+        <small>Telegram'da: @navbatbot_bot</small>
+      </div>
+      <div class="price"><b>1 oy bepul</b><span>keyin 99 000 so'm / oy</span></div>
+    </div>
+  </div>
+
+  <div class="foot"><span>To'lov — karta orqali, Telegram'ning o'zida.</span><span><b>AHdigital Navbat</b> — ah-digital.uz</span></div>
+  <div class="cut">✂ kesib oling</div>
+  <div class="tabs">__TABS_NAVBAT__</div>
+</div>
+
+<!-- ============ OILA BOT ============ -->
+<div class="page kt">
+  <div class="top">
+    <div>
+      <div class="eyebrow">Buvijon va bobojon uchun</div>
+      <h1>Oilangiz hikoyalari yo'qolib ketmasin.</h1>
+      <p class="lead">Buvi-buvalar Telegram'da ovozli xabar yuboradi — bot uni matnga aylantirib, oilaviy kitobga yozadi.</p>
+    </div>
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <path d="M20 70 q38 -16 76 2 v98 q-38 -18 -76 -2z" fill="#f5ead8"/>
+      <path d="M180 70 q-38 -16 -76 2 v98 q38 -18 76 2z" fill="#fffaf2"/>
+      <g stroke="#c67139" stroke-width="6" stroke-linecap="round">
+        <line x1="36" y1="114" x2="36" y2="126"/><line x1="48" y1="104" x2="48" y2="136"/>
+        <line x1="60" y1="96" x2="60" y2="144"/><line x1="72" y1="108" x2="72" y2="132"/><line x1="84" y1="115" x2="84" y2="125"/>
+      </g>
+      <g stroke="#b9ae9c" stroke-width="5" stroke-linecap="round">
+        <line x1="116" y1="98" x2="164" y2="95"/><line x1="116" y1="112" x2="160" y2="109"/>
+        <line x1="116" y1="126" x2="166" y2="124"/><line x1="116" y1="140" x2="148" y2="138"/>
+      </g>
+      <path d="M100 52 c-6 -11 -24 -8 -21 5 c3 9 21 19 21 19 c0 0 18 -10 21 -19 c3 -13 -15 -16 -21 -5z" fill="#e08a52" stroke="#f5ead8" stroke-width="4"/>
+    </svg>
+  </div>
+
+  <div class="mid">
+    <div>
+      <h2>Qanday ishlaydi</h2>
+      <ol class="steps">
+        <li><span>Siz kitob ochasiz va <b>taklif havolasini</b> qarindoshlarga yuborasiz.</span></li>
+        <li><span>Bot savol beradi: bolalik, to'y, birinchi ish… Javobni <b>ovozli xabarda</b> aytishadi — yozish shart emas.</span></li>
+        <li><span>Bot ovozni <b>matnga aylantirib</b>, kitobga yangi bob qilib qo'shadi.</span></li>
+        <li><span>Kitobni tuzatasiz va <b>chop etasiz</b> — muqova, mundarija bilan.</span></li>
+      </ol>
+      <ul class="plus">
+        <li>Kitobni faqat oila a'zolari ko'radi</li>
+        <li>Har bir hikoyaning ovozini qayta eshitish mumkin</li>
+        <li>O'zbek, rus yoki ingliz tilida gapirish mumkin</li>
+        <li>Bir nechta qarindosh bitta kitobga yozadi</li>
+      </ul>
+    </div>
+    <div>
+      <div class="qrbox">
+        <div class="h">Oilangizga kitob ochish uchun skanerlang</div>
+        <div class="q">__QR_OILA__</div>
+        <p>www.ah-digital.uz</p>
+        <small>Telegram'da: @Oilakitobi_bot</small>
+      </div>
+      <div class="price"><b>3 ta hikoya bepul</b><span>keyin 149 000 so'm<br>(5 soatgacha ovozli hikoya)</span></div>
+    </div>
+  </div>
+
+  <div class="foot"><span>To'lov — karta orqali, Telegram'ning o'zida.</span><span><b>Oila xotira kitobi</b> — AHdigital</span></div>
+  <div class="cut">✂ kesib oling</div>
+  <div class="tabs">__TABS_OILA__</div>
+</div>
+</body></html>
