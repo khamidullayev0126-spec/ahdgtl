@@ -70,7 +70,7 @@ Har bir e'longa rasm: saytdagi namunalarning skrinshoti (Reels kadrlar, vizitka 
 >
 > ✅ 10 tagacha slayd
 > ✅ 1 ish kunida
-> ✅ Narxi: [narx] so'm
+> ✅ Narxi: 50 000 so'm
 >
 > Buyurtma: ah-digital.uz
 > [telefon]
@@ -80,7 +80,7 @@ Har bir e'longa rasm: saytdagi namunalarning skrinshoti (Reels kadrlar, vizitka 
 >
 > ✅ До 10 слайдов
 > ✅ За 1 рабочий день
-> ✅ Цена: [narx] сум
+> ✅ Цена: 50 000 сум
 >
 > Заказ: ah-digital.uz
 > [telefon]
@@ -91,10 +91,15 @@ Har bir e'longa rasm: saytdagi namunalarning skrinshoti (Reels kadrlar, vizitka 
 
 ## 2. Tavsiya qoidasi ("Do'stingizni olib keling")
 
-**Qoida (taklif — narx va bonusni ota-ona tasdiqlaydi):**
+**Qoida (tasdiqlangan, Shartlar sahifasida ham yozilgan):**
 - Mijoz do'stini olib kelsa, **do'sti birinchi buyurtmasiga 10% chegirma** oladi (admin panelda shu mijoz uchun alohida promokod: masalan `ALI10`).
 - Do'st buyurtmani to'lagach, **olib kelgan mijozga keyingi buyurtmasida 1 ta video bepul**.
 - Bitta mijoz necha kishini olib kelsa, shuncha video oladi.
+
+**Admin panelda qanday sozlanadi:**
+1. Admin → Promokodlar → yangi kod: kod = mijozga xos (masalan `ALI10`), chegirma = 10%, ishlatish soni = 0 (cheklanmagan), xizmatlar = bo'sh (hamma bir martalik), izoh = kimning kodi.
+2. Ro'yxatda har bir kod nechta buyurtmada ishlatilgani ko'rinadi.
+3. Do'st buyurtmani to'liq to'lagach, kod egasiga keyingi buyurtmasida 1 ta videoni bepul qilib berasiz (Telegram'da kelishib).
 
 **Hozirgi 2 ta mijozga xabar (nusxa oling):**
 ```
@@ -114,7 +119,7 @@ Ishimiz yoqqan bo'lsa, Google'da qisqa sharh qoldirsangiz juda yordam berasiz: [
 Salom Afruz! AHdigital'ga ko'proq buyurtma kerak, yordaming kerak. 3 ta ish:
 
 1. Talabalar. Akang, opang yoki ularning do'stlari kollej yoki universitetda o'qiydimi? Ularga taqdimot slaydi kerak bo'lib turadi. Shu e'lonni ularga yubor:
-"Kurs ishi yoki seminar uchun taqdimot kerakmi? AHdigital 1 kunda 10 tagacha slayd tayyorlaydi. Buyurtma: ah-digital.uz"
+"Kurs ishi yoki seminar uchun taqdimot kerakmi? AHdigital 1 kunda 10 tagacha slayd tayyorlaydi, 50 000 so'm. Buyurtma: ah-digital.uz"
 Kimga yuborganingni (ismsiz, masalan "opamning guruhi") menga yoz.
 
 2. Do'konlar. Uyingiz atrofidagi 10 ta kichik biznesni yozib ber: kafe, sartaroshxona, gul do'koni, kiyim do'koni va hokazo. Har biri uchun:
@@ -132,7 +137,7 @@ Muhim: hech kimning telefon raqamini menga yozma, faqat biznes nomi va sahifasi.
 
 ## 4. Talaba slaydi paketi
 
-Saytga yangi xizmat sifatida qo'shiladi (narxi ota-ona tasdiqlagach):
+Saytga qo'shildi — 50 000 so'm:
 - **Nomi:** Talaba slaydi
 - **Nima kiradi:** kurs ishi, seminar yoki dars uchun 10 tagacha slayd, mijozning matni asosida
 - **Muddat:** 1 ish kuni
