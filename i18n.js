@@ -402,7 +402,7 @@
     "Internet bilan bog'lanib bo'lmadi. Keyinroq qayta urinib ko'ring.": ["Нет связи с интернетом. Попробуйте позже.", "Couldn't connect. Please try again later."],
 
     // Taqdimot sahifasi (welcome)
-    "AHdigital (AH digital) — AI bilan sayt, video va dizayn": ["AHdigital (AH digital) — сайты, видео и дизайн с AI", "AHdigital (AH digital) — websites, video & design with AI"],
+    "AHdigital — AI bilan sayt, video va dizayn": ["AHdigital — сайты, видео и дизайн с AI", "AHdigital — websites, video & design with AI"],
     "Qanday ishlaydi": ["Как это работает", "How it works"],
     "Yangi": ["Новый", "New"],
     "AI LEGENDS kursi boshlanmoqda": ["Стартует курс AI LEGENDS", "AI LEGENDS course is starting"],
