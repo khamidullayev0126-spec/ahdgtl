@@ -66,8 +66,9 @@ a { color: var(--accent); }
 
 /* hero */
 .hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 48px; align-items: center; padding-block: 48px 72px; }
-.hero-copy { display: flex; flex-direction: column; gap: 18px; align-items: flex-start; min-width: 0; }
-.hero h1 { font-size: clamp(40px, 6.4vw, 76px); letter-spacing: -0.02em; }
+.hero-copy { display: flex; flex-direction: column; gap: 18px; align-items: flex-start; min-width: 0; container-type: inline-size; }
+/* ism ustun kengligiga qarab o'lchanadi: eng uzun so'z "Xamidullayev" ≈ 8.2em — so'z bo'linmaydi */
+.hero h1 { font-size: clamp(26px, 11.5cqi, 76px); letter-spacing: -0.02em; }
 .role { font-size: clamp(17px, 2.2vw, 22px); color: var(--accent); min-height: 1.6em; }
 .caret { display: inline-block; width: 10px; height: 1.1em; background: var(--accent-2); margin-left: 4px; vertical-align: -3px; animation: blink 1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
@@ -100,13 +101,13 @@ section h2 { font-size: clamp(28px, 4vw, 44px); letter-spacing: -0.015em; }
 /* o'quv yo'li */
 .timeline { list-style: none; padding: 0; margin: 32px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 @media (min-width: 620px) { .timeline { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (min-width: 1000px) { .timeline { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 .timeline li {
   position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
-  padding: 16px; display: flex; flex-direction: column; gap: 6px;
+  padding: 16px; display: flex; flex-direction: column; gap: 6px; container-type: inline-size;
 }
 .timeline .num { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
-.timeline strong { font-family: var(--font-display); font-weight: 500; font-size: 17px; }
+/* so'z karta ichiga sig'ishi uchun shrift karta kengligiga qarab kichrayadi ("JavaScript" ≈ 6.9em) */
+.timeline strong { font-family: var(--font-display); font-weight: 500; font-size: clamp(11px, 13.5cqi, 17px); white-space: nowrap; }
 .timeline .state { font-family: var(--font-mono); font-size: 12px; color: var(--accent); }
 .timeline li.now { background: var(--accent-2); color: #1a1400; border-color: var(--accent-2); }
 .timeline li.now .num, .timeline li.now .state { color: #4a3b00; }
@@ -220,7 +221,6 @@ footer a { color: var(--muted); }
 }
 /* tor telefonlarda uzun ruscha so'zlar (Хамидуллаев) ekrandan chiqmasin */
 @media (max-width: 420px) {
-  .hero h1 { font-size: 34px; }
   .case-hero h1 { font-size: 32px; }
 }
 h1, h2 { overflow-wrap: break-word; }
@@ -229,13 +229,13 @@ h1, h2 { overflow-wrap: break-word; }
 
 /* Telefon xavfsizligi: katta shrift sozlamasida ham sarlavha va raqamlar ekrandan chiqmasin */
 h1, h2, h3 { overflow-wrap: anywhere; }
+.hero h1 { overflow-wrap: normal; }
 p, li, td, figcaption { overflow-wrap: break-word; }
 a[href^="mailto:"] { overflow-wrap: anywhere; }
 .stat { min-width: 0; }
 .stat strong, .stat span { overflow-wrap: anywhere; }
 @media (max-width: 560px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 420px) {
-  .hero h1 { font-size: min(34px, 9vw); }
   .case-hero h1 { font-size: min(32px, 8.6vw); }
 }
 /* Tor telefonda logo yonidagi yozuv yashiriladi — menyu bitta qatorda qoladi */
