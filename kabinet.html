@@ -237,7 +237,21 @@ function showProfile({ user, orders }) {
   )));
 }
 
-async function showLogin() {
+// Telegram bot ichida (Mini App) Telegram vidjeti ham, Google ham ishlamaydi — Telegram bergan imzoli ma'lumot (initData) bilan o'zi kiradi.
+// Bot ichida boshqa sahifaga o'tilganda ham Telegram skripti ma'lumotni sessionStorage'dan qayta o'qiydi.
+const inTelegram = () => /tgWebAppData=/.test(location.hash) || !!window.TelegramWebviewProxy || new URLSearchParams(location.search).get("tg") === "1" ||
+  (() => { try { return !!sessionStorage.getItem("__telegram__initParams"); } catch { return false; } })();
+async function tgMiniLogin() {
+  if (!inTelegram()) return false;
+  if (!(window.Telegram && Telegram.WebApp)) await new Promise(r => { const t = document.createElement("script"); t.src = "https://telegram.org/js/telegram-web-app.js"; t.onload = t.onerror = r; document.head.appendChild(t); });
+  const initData = window.Telegram && Telegram.WebApp && Telegram.WebApp.initData;
+  if (!initData) return false;
+  const r = await fetch("/api/auth/telegram-webapp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ initData }) }).catch(() => null);
+  return !!(r && r.ok);
+}
+
+async function showLogin(auto = true) {
+  if (auto && await tgMiniLogin()) return location.replace(JOIN ? location.href : safeNext || "/");
   $("loading").hidden = true; $("profile").hidden = true; $("login").hidden = false;
   $("title").textContent = MODE === "signup" ? "Ro'yxatdan o'tish" : "Kirish";
   $("switch").hidden = false;
@@ -523,7 +537,7 @@ async function load() {
 $("logout").addEventListener("click", async () => {
   await fetch("/api/auth/logout", { method: "POST" });
   $("team").hidden = true; $("join").hidden = true; $("plan").hidden = true; $("welcome").hidden = true;
-  showLogin();
+  showLogin(false);   // chiqqandan keyin bot ichida qayta avtomatik kirmasin
 });
 
 load();
