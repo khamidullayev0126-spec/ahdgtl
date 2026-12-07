@@ -100,3 +100,22 @@ test("AI kunlik chegarasi tugagach rasmga ham AI'siz javob", async () => {
   assert.strictEqual(aiReqs.length, 2);
   assert.match(of("sendMessage", CLIENT).pop().body.text, /Qabul qilindi/);
 });
+
+test("buyurtma holati xabarida kabinet — bot ichida ochiladigan tugma (Mini App), oddiy havola emas", async () => {
+  calls.length = 0;
+  const mem = new Map(), store = { get: (k, d) => (mem.has(k) ? mem.get(k) : d), set: (k, v) => mem.set(k, v), snapshot: () => ({ olingan: "", data: {} }) };
+  const bot = createBot({ token: "1:T", ownerChatId: String(OWNER), publicUrl: "https://sayt.uz/", services: [], readOrders: () => [], writeOrders: () => {}, store });
+  const r = await bot.notifyStatus({ code: "A1", serviceName: "Sayt", status: "jarayonda", tgUserId: CLIENT, lang: "ru" });
+  assert.equal(r.ok, true);
+  const m = of("sendMessage", CLIENT).pop().body;
+  assert.doesNotMatch(m.text, /kabinet\.html/, "havola matnda qolmasin");
+  const btn = m.reply_markup.inline_keyboard[0][0];
+  assert.equal(btn.text, "📋 Открыть кабинет");
+  assert.equal(btn.web_app.url, "https://sayt.uz/kabinet.html?lang=ru&tg=1");
+  // https bo'lmasa (masalan, kompyuterda sinov) Telegram web_app'ni qabul qilmaydi — oddiy havola qoladi
+  const local = createBot({ token: "1:T", ownerChatId: String(OWNER), publicUrl: "http://localhost:3000", services: [], readOrders: () => [], writeOrders: () => {}, store });
+  await local.notifyStatus({ code: "A2", serviceName: "Sayt", status: "jarayonda", tgUserId: CLIENT, lang: "uz" });
+  const m2 = of("sendMessage", CLIENT).pop().body;
+  assert.match(m2.text, /http:\/\/localhost:3000\/kabinet\.html\?lang=uz/);
+  assert.equal(m2.reply_markup, undefined);
+});

@@ -242,7 +242,12 @@ ${studioInfo(services)}`;
   const REVIEW_URL = process.env.GOOGLE_REVIEW_URL || "https://g.page/r/Ca3yI6-zmsG4ECE/review";
   const REVIEW = { uz: "Ish yoqqan bo'lsa, Google'da qisqa fikr qoldirsangiz, menga katta yordam bo'ladi 🙏", ru: "Если работа понравилась, оставьте, пожалуйста, короткий отзыв в Google — это очень помогает 🙏", en: "If you liked the work, a short Google review would help me a lot 🙏" };
   const ORDER_WORD = { uz: "Buyurtma", ru: "Заказ", en: "Order" };
-  const CABINET = { uz: "Holatini kabinetda kuzating", ru: "Статус — в личном кабинете", en: "Track it in your account" };
+  const CABINET = { uz: "Holatini kabinetda kuzating 👇", ru: "Статус — в личном кабинете 👇", en: "Track it in your account 👇" };
+  const CABINET_BTN = { uz: "📋 Kabinetni ochish", ru: "📋 Открыть кабинет", en: "📋 Open my account" };
+  // Kabinet — bot ichida ilova bo'lib ochiladigan tugma (Mini App): Telegram o'zi tanitadi, alohida kirish shart emas.
+  // Oddiy havola Telegram brauzerida ochilardi — u yerda Telegram bilan kirish ishlamaydi.
+  const httpsSite = /^https:\/\//.test(publicUrl || "");   // Telegram web_app tugmasi faqat https bilan
+  const cabinetKb = lang => httpsSite ? { reply_markup: { inline_keyboard: [[{ text: CABINET_BTN[lang], web_app: { url: `${publicUrl.replace(/\/$/, "")}/kabinet.html?lang=${lang}&tg=1` } }]] } } : {};
   let payInfo = null;                            // payments.js ulanadi: holat xabariga to'lov havolasini qo'shadi
   const customerChat = order => order.tgChatId || (/^\d+$/.test(String(order.tgUserId || "")) ? order.tgUserId : null);
   const langOf = order => (["uz", "ru", "en"].includes(order.lang) ? order.lang : "uz");
@@ -253,16 +258,16 @@ ${studioInfo(services)}`;
     if (!chatId) return { ok: false, reason: "mijoz Telegram orqali bog'lanmagan" };
     const lang = langOf(order);
     const pay = payInfo ? payInfo(order, lang) : "";
-    const site = publicUrl ? `\n${CABINET[lang]}: ${publicUrl.replace(/\/$/, "")}/kabinet.html?lang=${lang}` : "";
+    const site = httpsSite ? `\n${CABINET[lang]}` : publicUrl ? `\n${publicUrl.replace(/\/$/, "")}/kabinet.html?lang=${lang}` : "";
     const review = order.status === "bajarildi" && REVIEW_URL ? `\n\n${REVIEW[lang]}\n${REVIEW_URL}` : "";
-    const r = await send(chatId, `${ORDER_WORD[lang]} #${order.code} · ${order.serviceName}\n\n${msg[lang]}${pay}${site}${review}`);
+    const r = await send(chatId, `${ORDER_WORD[lang]} #${order.code} · ${order.serviceName}\n\n${msg[lang]}${pay}${site}${review}`, cabinetKb(lang));
     return r.ok ? { ok: true } : { ok: false, reason: r.description || "Telegram xatosi" };
   }
   // Mijozga uning tilida xabar: texts = { uz, ru, en }
   async function notifyCustomer(order, texts) {
     const chatId = customerChat(order);
     if (!chatId) return { ok: false };
-    return send(chatId, `${ORDER_WORD[langOf(order)]} #${order.code} · ${order.serviceName}\n\n${texts[langOf(order)] || texts.uz}`);
+    return send(chatId, `${ORDER_WORD[langOf(order)]} #${order.code} · ${order.serviceName}\n\n${texts[langOf(order)] || texts.uz}`, cabinetKb(langOf(order)));
   }
 
   const agent = ownerChatId ? createAgent({
