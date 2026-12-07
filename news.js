@@ -2,6 +2,21 @@
 // Yangi xabar qo'shish: ro'yxat BOSHIGA obyekt qo'shing (eng yangisi birinchi). Faqat haqiqatan bo'lgan narsalar, sanasi bilan.
 // Tarjima: pastdagi I18N_EXTRA lug'atiga "O'zbekcha": ["Ruscha", "Inglizcha"] qo'shing.
 window.NEWS = [
+  { date: "2026-12-07", icon: "🔐", title: "Bot ichida kabinetga avtomatik kirish",
+    text: "Buyurtma holati haqidagi bot xabari ostida endi «📋 Kabinetni ochish» tugmasi bor. Kabinet bot ichida ochiladi va login so'ramaydi — Telegram sizni o'zi taniydi.",
+    link: "/kabinet.html", linkText: "Kabinetni ochish" },
+  { date: "2026-12-07", icon: "📝", title: "Blog: Telegram bot ichida saytga avtomatik kirish",
+    text: "Bot ichida login nega ishlamaydi va Mini App initData bilan qanday tuzatiladi — dasturchilar uchun, kod bilan.",
+    link: "/blog/telegram-bot-ichida-kirish.html", linkText: "O'qish" },
+  { date: "2026-12-06", icon: "🎓", title: "Yangi xizmat: Talaba slaydi",
+    text: "Referat, kurs ishi yoki himoya uchun matningiz asosida 10 tagacha slayd — PowerPoint yoki PDF ko'rinishida. Narxi 50 000 so'm, muddati 1 ish kuni.",
+    link: "/#xizmatlar", linkText: "Xizmatlar" },
+  { date: "2026-12-04", icon: "📖", title: "Oila Bot: ovozli hikoyalardan oilaviy kitob",
+    text: "Bot qarindoshlarga savol beradi, ular ovozli xabar bilan javob beradi. Bot ovozni matnga aylantirib, oilaviy kitobga qo'shadi. Kitobni faqat maxsus havolasi bor oila a'zolari ko'radi. Dastlabki 3 ta hikoya bepul — oilangizga kitob ochish uchun bizga yozing.",
+    link: "https://t.me/Oilakitobi_bot", linkText: "Botni ochish" },
+  { date: "2026-12-04", icon: "🎫", title: "Navbat Bot: QR kod orqali elektron navbat",
+    text: "Mijoz eshikdagi QR kodni skanerlaydi, bot raqam beradi va navbati yaqinlashganda Telegram'ga xabar yuboradi. Sartaroshxona, ustaxona va poliklinikalar uchun. 1-oy bepul — biznesingizga ulash uchun bizga yozing.",
+    link: "https://t.me/navbatbot_bot", linkText: "Botni ochish" },
   { date: "2026-12-02", icon: "📣", title: "Afruz Khayitov — AHdigital'ning marketing direktori (CMO)",
     text: "Jamoamizda yangi lavozim: Afruz Khayitov AHdigital'ning CMO'si — marketing yo'nalishiga mas'ul.",
     link: "/#jamoa", linkText: "Jamoa" },
@@ -40,6 +55,18 @@ window.NEWS = [
 ];
 
 window.I18N_EXTRA = Object.assign(window.I18N_EXTRA || {}, {
+  "Bot ichida kabinetga avtomatik kirish": ["Автоматический вход в кабинет внутри бота", "Automatic sign-in to your account inside the bot"],
+  "Buyurtma holati haqidagi bot xabari ostida endi «📋 Kabinetni ochish» tugmasi bor. Kabinet bot ichida ochiladi va login so'ramaydi — Telegram sizni o'zi taniydi.": ["Под сообщением бота о статусе заказа теперь есть кнопка «📋 Открыть кабинет». Кабинет открывается прямо в боте и не просит входа — Telegram узнаёт вас сам.", "Order status messages from the bot now have an “📋 Open my account” button. Your account opens inside the bot without asking you to sign in — Telegram recognises you."],
+  "Kabinetni ochish": ["Открыть кабинет", "Open my account"],
+  "Blog: Telegram bot ichida saytga avtomatik kirish": ["Блог: автоматический вход на сайт внутри Telegram-бота", "Blog: automatic website sign-in inside a Telegram bot"],
+  "Bot ichida login nega ishlamaydi va Mini App initData bilan qanday tuzatiladi — dasturchilar uchun, kod bilan.": ["Почему вход не работает внутри бота и как это исправить с помощью initData Mini App — для разработчиков, с кодом.", "Why sign-in breaks inside a bot and how to fix it with Mini App initData — for developers, with code."],
+  "Yangi xizmat: Talaba slaydi": ["Новая услуга: слайды для студентов", "New service: student slides"],
+  "Referat, kurs ishi yoki himoya uchun matningiz asosida 10 tagacha slayd — PowerPoint yoki PDF ko'rinishida. Narxi 50 000 so'm, muddati 1 ish kuni.": ["До 10 слайдов по вашему тексту для реферата, курсовой или защиты — в PowerPoint или PDF. Цена 50 000 сум, срок — 1 рабочий день.", "Up to 10 slides based on your text for an essay, coursework or a defence — as PowerPoint or PDF. Price: 50,000 UZS, ready in 1 working day."],
+  "Xizmatlar": ["Услуги", "Services"],
+  "Oila Bot: ovozli hikoyalardan oilaviy kitob": ["Oila Bot: семейная книга из голосовых историй", "Oila Bot: a family book from voice stories"],
+  "Bot qarindoshlarga savol beradi, ular ovozli xabar bilan javob beradi. Bot ovozni matnga aylantirib, oilaviy kitobga qo'shadi. Kitobni faqat maxsus havolasi bor oila a'zolari ko'radi. Dastlabki 3 ta hikoya bepul — oilangizga kitob ochish uchun bizga yozing.": ["Бот задаёт родственникам вопросы, они отвечают голосовыми сообщениями. Бот превращает голос в текст и добавляет в семейную книгу. Книгу видят только члены семьи со специальной ссылкой. Первые 3 истории бесплатно — напишите нам, чтобы открыть книгу для вашей семьи.", "The bot asks relatives questions and they answer with voice messages. The bot turns the voice into text and adds it to a family book. Only family members with the private link can see the book. The first 3 stories are free — write to us to start a book for your family."],
+  "Navbat Bot: QR kod orqali elektron navbat": ["Navbat Bot: электронная очередь по QR-коду", "Navbat Bot: an electronic queue via QR code"],
+  "Mijoz eshikdagi QR kodni skanerlaydi, bot raqam beradi va navbati yaqinlashganda Telegram'ga xabar yuboradi. Sartaroshxona, ustaxona va poliklinikalar uchun. 1-oy bepul — biznesingizga ulash uchun bizga yozing.": ["Клиент сканирует QR-код на двери, бот выдаёт номер и пишет в Telegram, когда подходит очередь. Для парикмахерских, мастерских и поликлиник. Первый месяц бесплатно — напишите нам, чтобы подключить ваш бизнес.", "Customers scan the QR code on the door, the bot gives them a number and messages them on Telegram when their turn is near. For barbershops, workshops and clinics. The first month is free — write to us to connect your business."],
   "Yangiliklar": ["Новости", "News"],
   "Afruz Khayitov — AHdigital'ning marketing direktori (CMO)": ["Афруз Хаитов — директор по маркетингу (CMO) AHdigital", "Afruz Khayitov — AHdigital's Chief Marketing Officer (CMO)"],
   "Jamoamizda yangi lavozim: Afruz Khayitov AHdigital'ning CMO'si — marketing yo'nalishiga mas'ul.": ["Новая должность в команде: Афруз Хаитов — CMO AHdigital, отвечает за маркетинг.", "A new role on our team: Afruz Khayitov is AHdigital's CMO, in charge of marketing."],

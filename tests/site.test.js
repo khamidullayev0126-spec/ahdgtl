@@ -13,7 +13,7 @@ after(async () => { await srv.stop(); });
 
 // ---------- Sahifalar ----------
 test("ochiq sahifalar kirmasdan ochiladi", async () => {
-  for (const p of ["/", "/index.html", "/portfolio.html", "/shartlar.html", "/maxfiylik.html", "/ishlar/ahdigital.html", "/blog/", "/blog/ai-bilan-sayt.html", "/blog/landing-page.html", "/blog/menyu-sayt-qr.html", "/blog/claude-15-daqiqada-sayt.html", "/blog/firibgarlik-sms.html", "/blog/techstars-startup-week.html", "/akkaunt-ochirish.html", "/kabinet.html", "/admin.html"]) {
+  for (const p of ["/", "/index.html", "/portfolio.html", "/shartlar.html", "/maxfiylik.html", "/ishlar/ahdigital.html", "/blog/", "/blog/ai-bilan-sayt.html", "/blog/landing-page.html", "/blog/menyu-sayt-qr.html", "/blog/claude-15-daqiqada-sayt.html", "/blog/firibgarlik-sms.html", "/blog/techstars-startup-week.html", "/blog/telegram-bot-ichida-kirish.html", "/akkaunt-ochirish.html", "/kabinet.html", "/admin.html"]) {
     const r = await fetch(base + p, { redirect: "manual" });
     assert.equal(r.status, 200, `${p} ochilmadi`);
   }
@@ -229,8 +229,8 @@ test("bot: egasi ham /start, /til va /ilova ni sinay oladi; Menu — buyruqlar r
 
 test("bot ichidagi ilova: Telegram Mini App ma'lumoti bilan kirish", async () => {
   const crypto = require("crypto");
-  const make = (user, token = "123456:TEST-TOKEN") => {
-    const p = new URLSearchParams({ auth_date: String(Math.floor(Date.now() / 1000)), query_id: "AAE1", user: JSON.stringify(user) });
+  const make = (user, token = "123456:TEST-TOKEN", date = Math.floor(Date.now() / 1000)) => {
+    const p = new URLSearchParams({ auth_date: String(date), query_id: "AAE1", user: JSON.stringify(user) });
     const check = [...p.entries()].map(([k, v]) => `${k}=${v}`).sort().join("\n");
     const key = crypto.createHmac("sha256", "WebAppData").update(token).digest();
     p.set("hash", crypto.createHmac("sha256", key).update(check).digest("hex"));
@@ -245,6 +245,8 @@ test("bot ichidagi ilova: Telegram Mini App ma'lumoti bilan kirish", async () =>
   assert.equal((await post(make({ id: 5550002, first_name: "Soxta" }, "999:BOSHQA-TOKEN"))).status, 401, "boshqa token bilan imzolangan qabul qilinmasin");
   const forged = make({ id: 5550003, first_name: "A" }).replace("5550003", "5550004");
   assert.equal((await post(forged)).status, 401, "o'zgartirilgan ma'lumot qabul qilinmasin");
+  const old = make({ id: 5550005, first_name: "Eski" }, undefined, Math.floor(Date.now() / 1000) - 25 * 3600);
+  assert.equal((await post(old)).status, 401, "24 soatdan eski imzo qabul qilinmasin");
   const page = await fetch(base + "/app.html", { headers: { cookie } });
   assert.match(page.headers.get("content-security-policy") || "", /frame-ancestors 'self' https:\/\/web\.telegram\.org/);
 });

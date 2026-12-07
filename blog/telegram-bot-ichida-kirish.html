@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Telegram bot ichida saytga avtomatik kirish: Mini App va initData — AHdigital</title>
+  <meta name="description" content="Telegram bot ichida ochilgan saytda «Telegram bilan kirish» nega ishlamaydi va uni Mini App initData bilan qanday tuzatish mumkin: serverda imzoni tekshirish (Node.js kodi), web_app tugmasi va xavfsizlik qoidalari.">
+  <link rel="canonical" href="https://www.ah-digital.uz/blog/telegram-bot-ichida-kirish.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AHdigital">
+  <meta property="og:title" content="Telegram bot ichida saytga avtomatik kirish: Mini App va initData">
+  <meta property="og:description" content="Bot ichida login nega ishlamaydi va initData bilan qanday tuzatiladi — kod bilan, dasturchilar uchun.">
+  <meta property="og:image" content="https://www.ah-digital.uz/images/blog/bot-kirish-og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="675">
+  <meta property="og:locale" content="uz_UZ">
+  <meta property="article:published_time" content="2026-12-07">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="/images/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/blog/blog.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AHdigital","item":"https://www.ah-digital.uz/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://www.ah-digital.uz/blog/"},{"@type":"ListItem","position":3,"name":"Telegram bot ichida avtomatik kirish","item":"https://www.ah-digital.uz/blog/telegram-bot-ichida-kirish.html"}]},{"@type":"BlogPosting","headline":"Telegram bot ichida saytga avtomatik kirish: Mini App va initData","description":"Telegram bot ichida ochilgan saytda oddiy «Telegram bilan kirish» nega ishlamaydi va uni Mini App initData bilan qanday tuzatish mumkin.","image":"https://www.ah-digital.uz/images/blog/bot-kirish-og.jpg","datePublished":"2026-12-07","dateModified":"2026-12-07","inLanguage":"uz","mainEntityOfPage":"https://www.ah-digital.uz/blog/telegram-bot-ichida-kirish.html","author":{"@type":"Person","name":"Abdulhamid Xamidullayev","url":"https://www.ah-digital.uz/portfolio.html"},"publisher":{"@type":"Organization","name":"AHdigital","logo":{"@type":"ImageObject","url":"https://www.ah-digital.uz/icon-512.png"}}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Bot ichida Google bilan kirish ishlaydimi?","acceptedAnswer":{"@type":"Answer","text":"Ko'pincha yo'q: Google ilovalar ichidagi brauzerlarda kirishni cheklaydi. Bot ichida Telegram beradigan initData bilan kirish qulayroq va ishonchliroq."}},{"@type":"Question","name":"initData orqali foydalanuvchining telefon raqami keladimi?","acceptedAnswer":{"@type":"Answer","text":"Yo'q. initData ichida Telegram ID, ism, username va til bor. Telefon raqami kelmaydi."}},{"@type":"Question","name":"initData qancha vaqt amal qiladi?","acceptedAnswer":{"@type":"Answer","text":"Buni server hal qiladi: auth_date maydoniga qarab eski imzoni rad etish kerak. Men 24 soatdan eskisini qabul qilmayman."}}]}]}</script>
+</head>
+<body>
+<div class="wrap">
+  <nav class="blog-nav" aria-label="Asosiy menyu">
+    <a href="/" class="brand"><img src="/images/logo.svg" class="brand-logo" alt="" width="40" height="40">AHdigital</a>
+    <div class="blog-nav-links">
+      <a href="/blog/" class="hide-sm">Blog</a>
+      <a href="/portfolio.html" class="hide-sm">Portfolio</a>
+      <a href="/index.html#buyurtma" class="btn btn-primary">Buyurtma berish</a>
+    </div>
+  </nav>
+
+  <article class="post">
+    <p class="crumbs"><a href="/">Bosh sahifa</a> › <a href="/blog/">Blog</a> › <span>Bot ichida kirish</span></p>
+
+    <header class="post-head">
+      <h1>Telegram bot ichida saytga avtomatik kirish</h1>
+      <p class="post-lead">AHdigital botidan kabinetni ochsam, sayt yana «Kirish» sahifasini ko'rsatardi. «Telegram bilan kirish» tugmasini bossam ham kirish tugamasdi — hatto admin sifatida o'zim ham kira olmadim. Bu maqolada <b>sababini va qanday tuzatganimni</b> kod bilan yozdim. Telegram bot va sayt yasayotgan dasturchilar uchun.</p>
+      <p class="post-meta"><span>Abdulhamid Xamidullayev</span><span>·</span><time datetime="2026-12-07">2026-yil 7-dekabr</time><span>·</span><span>7 daqiqa o'qish</span></p>
+    </header>
+
+    <div class="post-body">
+      <figure>
+        <img src="/images/blog/bot-kirish-800.webp" srcset="/images/blog/bot-kirish-600.webp 600w, /images/blog/bot-kirish-800.webp 800w, /images/blog/bot-kirish-1200.webp 1200w" sizes="(max-width: 760px) 92vw, 720px" alt="Telegram chatida AHdigital botining buyurtma holati xabari va «Kabinetni ochish» tugmasi" width="1200" height="675" fetchpriority="high">
+        <figcaption>Buyurtma raqami va xizmat — namuna. Tugma va matn botdagidek.</figcaption>
+      </figure>
+
+      <nav class="toc" aria-label="Mundarija">
+        <b>Mundarija</b>
+        <ol>
+          <li><a href="#muammo">Muammo: bot ichida login ishlamadi</a></li>
+          <li><a href="#initdata">Mini App va initData nima</a></li>
+          <li><a href="#server">Serverda imzoni tekshirish (Node.js)</a></li>
+          <li><a href="#farq">Login Widget va Mini App: imzo farqi</a></li>
+          <li><a href="#aniqlash">Sahifa Telegram ichida ochilganini bilish</a></li>
+          <li><a href="#tugma">Botdagi tugma: oddiy havola emas, web_app</a></li>
+          <li><a href="#xavfsizlik">Xavfsizlik bo'yicha 6 ta qoida</a></li>
+          <li><a href="#savollar">Ko'p beriladigan savollar</a></li>
+        </ol>
+      </nav>
+
+      <div class="note lesson"><p><strong>Asosiy qoida:</strong> brauzerdagi <code>Telegram.WebApp.initDataUnsafe</code> ga ishonmang — uni istalgan odam o'zgartira oladi. Foydalanuvchini faqat <strong>serverda imzosi tekshirilgan</strong> <code>initData</code> bo'yicha kiriting.</p></div>
+
+      <h2 id="muammo">1. Muammo: bot ichida login ishlamadi</h2>
+      <p>Saytimda kirishning uch yo'li bor: Telegram, Google va pochta kodi. Oddiy brauzerda hammasi ishlaydi. Lekin sayt <strong>bot ichida</strong> (Telegram'ning o'z brauzerida) ochilganda ikki narsa buzildi:</p>
+      <ul>
+        <li><strong>Telegram Login Widget</strong> kirish uchun alohida oyna ochadi. Telegram ichida bu oyna sahifaga qaytmadi — kirish tugamadi.</li>
+        <li><strong>Avtomatik kirish</strong> kodim bor edi, lekin u faqat manzilda <code>?tg=1</code> bo'lsa ishlardi. Kabinet va admin sahifasi bu belgisiz ochilardi — kod umuman ishga tushmasdi.</li>
+      </ul>
+      <p>Ya'ni muammo bitta emas, ikkita edi: kirish usuli bot ichiga mos emasdi va sahifa o'zining bot ichida ekanini bilmasdi.</p>
+
+      <h2 id="initdata">2. Mini App va initData nima</h2>
+      <p><strong>Mini App</strong> — bot ichida ochiladigan oddiy veb-sahifa. Uni bot tugmasi yoki menyu tugmasi ochadi. Bunda Telegram sahifaga <code>initData</code> degan satrni beradi. Unda:</p>
+      <ul>
+        <li><code>user</code> — foydalanuvchi: Telegram ID, ism, username, til (JSON ko'rinishida);</li>
+        <li><code>auth_date</code> — ma'lumot qachon berilgani;</li>
+        <li><code>hash</code> — Telegram'ning imzosi. Uni faqat bot tokenini biladigan server tekshira oladi.</li>
+      </ul>
+      <p>Demak, foydalanuvchi hech narsa bosmaydi: sahifa <code>initData</code> ni serverga yuboradi, server imzoni tekshiradi va sessiya ochadi. Brauzer tomoni juda oddiy:</p>
+      <pre><code>// telegram-web-app.js yuklangandan keyin
+const initData = Telegram.WebApp.initData;
+const r = await fetch("/api/auth/telegram-webapp", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ initData })
+});
+if (r.ok) location.reload();   // server cookie qo'ydi — endi kirilgan</code></pre>
+
+      <h2 id="server">3. Serverda imzoni tekshirish (Node.js)</h2>
+      <p>Telegram hujjatidagi qoida qisqa: <code>hash</code> dan boshqa barcha maydonlarni alifbo tartibida <code>kalit=qiymat</code> qilib, yangi qator bilan birlashtirasiz. So'ng ikki marta HMAC-SHA256 hisoblaysiz. Mening kodim (tashqi kutubxonasiz):</p>
+      <pre><code>const crypto = require("crypto");
+
+function checkWebApp(initData, botToken) {
+  if (typeof initData !== "string" || initData.length &gt; 4096) return null;
+  const p = new URLSearchParams(initData);
+  const hash = p.get("hash");
+  if (!hash) return null;
+  p.delete("hash");
+  const checkString = [...p.entries()]
+    .map(([k, v]) =&gt; `${k}=${v}`).sort().join("\n");
+
+  // 1-qadam: bot tokenidan maxfiy kalit
+  const secret = crypto.createHmac("sha256", "WebAppData")
+    .update(botToken).digest();
+  // 2-qadam: shu kalit bilan ma'lumotning imzosi
+  const mine = crypto.createHmac("sha256", secret)
+    .update(checkString).digest("hex");
+
+  const a = Buffer.from(mine), b = Buffer.from(hash);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+
+  const age = Date.now() / 1000 - Number(p.get("auth_date"));
+  // 24 soatdan eski bo'lmasin
+  if (!(age &gt;= 0 &amp;&amp; age &lt; 86400)) return null;
+
+  try { const u = JSON.parse(p.get("user")); return u &amp;&amp; u.id ? u : null; }
+  catch { return null; }
+}</code></pre>
+      <p>Funksiya foydalanuvchini qaytarsa — imzo to'g'ri, uni kiritish mumkin. <code>null</code> qaytarsa — <strong>401</strong> javob beriladi va sahifa oddiy kirish usullarini ko'rsatadi.</p>
+      <p>Bu kodni testlar bilan tekshirdim: to'g'ri imzo, bitta harfi o'zgartirilgan ma'lumot, boshqa bot tokeni va eskirgan <code>auth_date</code>. Faqat birinchisi o'tishi kerak.</p>
+
+      <h2 id="farq">4. Login Widget va Mini App: imzo farqi</h2>
+      <p>Ikkalasi ham Telegram'dan, lekin imzo <strong>boshqacha</strong> hisoblanadi. Widget kodini Mini App uchun ishlatsangiz, imzo hech qachon to'g'ri chiqmaydi:</p>
+      <ul>
+        <li><strong>Login Widget</strong> — oddiy brauzerda ishlaydi, ma'lumot JS obyekt bo'lib keladi. Maxfiy kalit: <code>SHA256(token)</code>.</li>
+        <li><strong>Mini App</strong> — bot ichida ishlaydi, ma'lumot <code>initData</code> satri bo'lib keladi. Maxfiy kalit: <code>HMAC(&quot;WebAppData&quot;, token)</code>.</li>
+      </ul>
+      <p>Shuning uchun serverda ikki xil yo'l qildim: <code>/api/auth/telegram</code> (widget) va <code>/api/auth/telegram-webapp</code> (bot ichida). Ikkalasi ham bir xil Telegram ID'ga olib boradi — odam qaysi yo'l bilan kirsa ham akkaunti bitta.</p>
+
+      <h2 id="aniqlash">5. Sahifa Telegram ichida ochilganini bilish</h2>
+      <p>Avtomatik kirish faqat bot ichida ishga tushishi kerak. Oldin men faqat <code>?tg=1</code> belgisiga qarardim — bu yetmadi. Endi sahifa bir nechta belgini tekshiradi:</p>
+      <ul>
+        <li>manzil oxirida (<code>#</code> dan keyin) <code>tgWebAppData</code> bor;</li>
+        <li><code>window.TelegramWebviewProxy</code> mavjud;</li>
+        <li><code>sessionStorage</code> da <code>__telegram__initParams</code> saqlangan;</li>
+        <li>yoki o'zim qo'ygan <code>?tg=1</code> belgisi.</li>
+      </ul>
+      <p>Birinchi uchtasi — Telegram'ning ichki nomlari. Ular kelajakda o'zgarishi mumkin, shuning uchun o'z belgimni ham qoldirdim. Belgi topilsa, sahifa <code>telegram-web-app.js</code> ni yuklaydi va <code>initData</code> ni oladi.</p>
+      <p>Yana bir mayda narsa: foydalanuvchi <strong>«Chiqish»</strong>ni bossa, sahifa uni darhol qayta kiritib yubormasligi kerak. Shuning uchun chiqqandan keyin avtomatik kirishni o'chirib, oddiy kirish oynasini ko'rsataman.</p>
+
+      <h2 id="tugma">6. Botdagi tugma: oddiy havola emas, web_app</h2>
+      <p>Bot buyurtma holati o'zgarganda mijozga xabar yuboradi. Oldin xabar ichida <strong>oddiy havola</strong> bor edi. U Telegram brauzerida ochilardi va <code>initData</code> bermasdi. Endi xabar ostida <code>web_app</code> tugmasi bor:</p>
+      <pre><code>reply_markup: {
+  inline_keyboard: [[{
+    text: "📋 Kabinetni ochish",
+    web_app: { url: "https://www.ah-digital.uz/kabinet.html?tg=1" }
+  }]]
+}</code></pre>
+      <p><code>web_app</code> tugmasi <strong>faqat https</strong> manzil bilan ishlaydi. Shuning uchun kodda tekshiruv qo'ydim: sayt manzili https bo'lmasa (masalan, kompyuterda sinayotganda), bot tugma o'rniga oddiy havola yuboradi.</p>
+
+      <h2 id="xavfsizlik">7. Xavfsizlik bo'yicha 6 ta qoida</h2>
+      <ol>
+        <li><strong><code>initDataUnsafe</code> ga ishonmang.</strong> Undan faqat ekranda ism ko'rsatish uchun foydalanish mumkin, kirish uchun — yo'q.</li>
+        <li><strong>Imzoni <code>timingSafeEqual</code> bilan solishtiring.</strong> Oddiy <code>===</code> javob vaqti orqali ma'lumot berib qo'yishi mumkin.</li>
+        <li><strong><code>auth_date</code> ni tekshiring.</strong> Aks holda bir marta tutib olingan <code>initData</code> ni istalgan vaqtda qayta ishlatish mumkin.</li>
+        <li><strong>Uzunlikni cheklang.</strong> Men 4096 belgidan uzun satrni tekshirmasdan rad etaman.</li>
+        <li><strong>Bot tokeni faqat serverda.</strong> Kodda, GitHub'da yoki brauzerda bo'lmasin — faqat serverning sozlamalarida (environment).</li>
+        <li><strong>initData'ni manzilda qoldirmang.</strong> Agar uni manzildagi <code>#</code> qismidan o'qisangiz, keyin <code>history.replaceState</code> bilan olib tashlang — u tarixga yoki statistikaga tushib qolmasin.</li>
+      </ol>
+
+      <div class="note"><p><strong>AHdigital mijozlari uchun.</strong> Buyurtmangiz holati o'zgarganda botdagi xabar ostida <strong>«📋 Kabinetni ochish»</strong> tugmasi chiqadi. Uni bossangiz, kabinet bot ichida ochiladi va login so'ramaydi. <a href="/kabinet.html">Kabinet</a> oddiy brauzerda ham ishlaydi — u yerda Telegram, Google yoki pochta orqali kirasiz.</p></div>
+
+      <h2 id="savollar">8. Ko'p beriladigan savollar</h2>
+      <h3>Bot ichida Google bilan kirish ishlaydimi?</h3>
+      <p>Ko'pincha yo'q: Google ilovalar ichidagi brauzerlarda kirishni cheklaydi. Bot ichida Telegram beradigan <code>initData</code> bilan kirish qulayroq.</p>
+      <h3>initData orqali telefon raqami keladimi?</h3>
+      <p>Yo'q. Unda Telegram ID, ism, username va til bor. Telefon raqami kelmaydi — men uni so'ramayman ham.</p>
+      <h3>initData qancha vaqt amal qiladi?</h3>
+      <p>Buni server hal qiladi. <code>auth_date</code> ga qarab eski imzoni rad etish kerak. Men 24 soatdan eskisini qabul qilmayman: odam botni qayta ochsa, yangi <code>initData</code> keladi.</p>
+
+      <h2>Xulosa</h2>
+      <p>Bot ichida login ishlamasa, odatda sababi bitta: oddiy brauzer uchun yasalgan kirish usuli Telegram ichiga mos emas. Yechim ham oddiy: Telegram allaqachon foydalanuvchini taniydi, faqat uning imzosini serverda <strong>to'g'ri kalit bilan</strong> tekshirish kerak. Botdagi havolani <code>web_app</code> tugmasiga almashtirsangiz, mijoz bir bosishda o'z kabinetiga tushadi.</p>
+      <p>Sayt yasashni endi boshlayotgan bo'lsangiz, <a href="/blog/ai-bilan-sayt.html">AI bilan sayt qanday yasaladi</a> maqolamni o'qing.</p>
+    </div>
+
+    <aside class="author">
+      <img src="/hero.webp" alt="" width="72" height="72" loading="lazy">
+      <div><b>Abdulhamid Xamidullayev</b>
+        <p>AHdigital asoschisi, Tekshir ilovasi muallifi. AI va web dasturlash bilan shug'ullanaman. <a href="/portfolio.html">Portfolio →</a></p></div>
+    </aside>
+
+    <section class="post-cta">
+      <h2>Foydali bo'ldimi?</h2>
+      <p>AI, Telegram botlar va web dasturlash bo'yicha amaliy maslahatlar — Telegram kanalimda.</p>
+      <div class="actions">
+        <a href="https://t.me/ahdigital_01" class="btn btn-primary" target="_blank" rel="noopener">Kanalga obuna bo'lish</a>
+        <a href="/blog/" class="btn btn-secondary">Boshqa maqolalar</a>
+      </div>
+    </section>
+  </article>
+
+  <footer>
+    <span class="brand-name">AHdigital</span>
+    <a href="/">Bosh sahifa</a>
+    <a href="/blog/">Blog</a>
+    <a href="/portfolio.html">Portfolio</a>
+    <a href="/maxfiylik.html">Maxfiylik siyosati</a>
+    <a href="#" data-cookie-settings>Cookie sozlamalari</a>
+    <span>© 2026 · Barcha huquqlar himoyalangan</span>
+  </footer>
+</div>
+<script src="/analytics.js"></script>
+<script src="/consent.js"></script>
+</body>
+</html>
