@@ -1,5 +1,12 @@
 // AHdigital ilovasi (app.html) uchun qo'shimcha lug'at: "O'zbekcha": ["Ruscha", "Inglizcha"]
 window.I18N_EXTRA = Object.assign(window.I18N_EXTRA || {}, {
+  "AI studiya · texnik ishlar": ["AI-студия · технические работы", "AI studio · maintenance"],
+  "Vaqtincha ishlamayapti": ["Временно не работает", "Temporarily unavailable"],
+  "AI studiyani yaxshilayapmiz. Tez orada yangilangan holda qayta ochamiz.": ["Мы улучшаем AI-студию. Скоро откроем её снова в обновлённом виде.", "We're improving the AI studio. It will reopen soon, updated."],
+  "Kreditlaringiz va obunangiz saqlanadi — studiya ochilganda ishlatasiz.": ["Ваши кредиты и подписка сохраняются — используете их, когда студия откроется.", "Your credits and subscription are kept — you can use them when the studio reopens."],
+  "Hozircha sayt, video yoki slaydni bizga buyurtma qiling — ularni o'zimiz tayyorlaymiz.": ["Пока что закажите сайт, видео или слайды у нас — мы сделаем их сами.", "For now, order a website, video or slides from us — we'll make them ourselves."],
+  "Vaqtincha ishlamayapti · texnik ishlar": ["Временно не работает · технические работы", "Temporarily unavailable · maintenance"],
+  "Buyurtma berish": ["Заказать", "Order now"],
   "Bosh": ["Главная", "Home"],
   "Foydali": ["Полезное", "Tools"],
   "Firibgarlik": ["Мошенничество", "Scams"],

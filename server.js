@@ -322,6 +322,9 @@ app.post("/api/orders", rateLimit, async (req, res) => {
   if (!service) {
     return res.status(400).json({ error: "Xizmatni tanlang." });
   }
+  if (service.group === "credit" && studio && studio.paused()) {
+    return res.status(503).json({ error: "AI studiya vaqtincha ishlamayapti — kredit sotib olish ham to'xtatilgan." });
+  }
   if (message.length > 1000) {
     return res.status(400).json({ error: "Izoh 1000 ta belgidan oshmasin." });
   }

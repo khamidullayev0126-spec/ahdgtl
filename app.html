@@ -221,7 +221,7 @@
   <script src="/studio-template.js?v=7"></script>
   <script src="/vendor/mp4-muxer.js?v=1" defer></script>
   <script src="/studio-video.js?v=3" defer></script>
-  <script src="/i18n-app.js"></script>
+  <script src="/i18n-app.js?v=2"></script>
   <script src="/i18n.js"></script>
 </head>
 <body>
@@ -299,7 +299,7 @@ const screens = {
       <div class="stats"><div class="stat"><b>8</b><span>xil xizmat</span></div><div class="stat"><b>30 000</b><span>so'mdan</span></div><div class="stat"><b>1 kun</b><span>kichik ishlar</span></div></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" style="flex:1" href="#buyurtma">Buyurtma berish</a><a class="btn ghost" style="flex:1" href="#chat">AI'dan so'rash</a></div>
       <h2>Bepul vositalar</h2>
-      <a class="tool" href="#studiya"><span class="tool-ic" style="background:#8e3b78">✨</span><span><b>AI studiya — 1 daqiqada</b><span class="s">Sayt, post, slayd · 3 tadan bepul</span></span><span aria-hidden="true">›</span></a>
+      <a class="tool" href="#studiya"><span class="tool-ic" style="background:#8e3b78">✨</span><span><b>AI studiya</b><span class="s">Vaqtincha ishlamayapti · texnik ishlar</span></span><span aria-hidden="true">›</span></a>
       <a class="tool" href="#tekshir"><span class="tool-ic" style="background:#1f6f4a">🛡</span><span><b>Firibgarlikni tekshirish</b><span class="s">Shubhali SMS, havola yoki APK fayl</span></span><span aria-hidden="true">›</span></a>
       <a class="tool" href="#qr"><span class="tool-ic" style="background:#26283a">🔳</span><span><b>QR kod yasash</b><span class="s">Menyu, Wi-Fi, Instagram uchun</span></span><span aria-hidden="true">›</span></a>
       ${window.FOYDALI ? `<span class="kicker">💡 Kun maslahati</span>${window.FOYDALI.tipCard(window.FOYDALI.TIPS[window.FOYDALI.dayIndex()])}<a class="btn ghost sm" href="#maslahat">Barcha maslahatlar</a>` : ""}
@@ -420,6 +420,16 @@ const screens = {
   studiya: { title: "AI studiya", back: true, render() {
     const st = state.studio, f = st.form, info = st.info, m = st.media;
     if (!info) { loadStudio(); return '<div class="st-load"><div class="orb"></div></div>'; }
+    if (info.paused) return `<section class="st-hero"><div class="aurora" aria-hidden="true"></div>
+        <span class="kicker">AI studiya · texnik ishlar</span>
+        <div class="orb big" aria-hidden="true"><span>🛠</span></div>
+        <p class="h1">Vaqtincha ishlamayapti</p>
+        <p class="lead">AI studiyani yaxshilayapmiz. Tez orada yangilangan holda qayta ochamiz.</p>
+      </section>
+      ${info.credits > 0 || info.plan ? '<p class="small" style="text-align:center">Kreditlaringiz va obunangiz saqlanadi — studiya ochilganda ishlatasiz.</p>' : ""}
+      <p class="small" style="text-align:center">Hozircha sayt, video yoki slaydni bizga buyurtma qiling — ularni o'zimiz tayyorlaymiz.</p>
+      <a class="btn" href="#buyurtma" style="width:100%">Buyurtma berish</a>
+      ${info.credits > 0 ? creditCancelBlock() : ""}`;
     const K = STUDIO_KINDS[st.kind], kind = st.kind;
     if (st.busy) return `<section class="st-busy">
         <div class="orb big"><span>${K.e}</span></div>
@@ -918,7 +928,7 @@ if ("serviceWorker" in navigator) addEventListener("load", () => navigator.servi
 </script>
 <script src="/vendor/qrcode-generator.js"></script>
 <script src="/app-maslahatlar.js?v=2"></script>
-<script src="/app-foydali.js?v=6"></script>
+<script src="/app-foydali.js?v=7"></script>
 <script>
   // Telegram bot ichida ochilganda (Mini App): to'liq ekranga yoyiladi va Telegram'ga "tayyor" deydi
   if (inTelegram()) {

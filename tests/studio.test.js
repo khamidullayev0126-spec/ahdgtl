@@ -8,7 +8,7 @@ const { contacts, slug } = require("../studio");
 
 let srv, base, me;
 const J = { "Content-Type": "application/json" };
-before(async () => { srv = await startServer({ STUDIO_FAKE: "1" }); base = srv.base; me = await login(base, 9301, { first_name: "Dilnoza" }); });
+before(async () => { srv = await startServer({ STUDIO_FAKE: "1", STUDIO_PAUSED: "0" }); base = srv.base; me = await login(base, 9301, { first_name: "Dilnoza" }); });
 after(async () => { await srv.stop(); });
 const get = (url, cookie) => fetch(base + url, { headers: cookie ? { cookie } : {} }).then(async r => ({ status: r.status, body: await r.json() }));
 const post = (url, cookie, body = {}) => fetch(base + url, { method: "POST", headers: { ...J, ...(cookie ? { cookie } : {}) }, body: JSON.stringify(body) }).then(async r => ({ status: r.status, body: await r.json() }));
@@ -218,4 +218,20 @@ test("emoji: bitta grafema, birikmalar buzilmaydi, oddiy belgi rangli emojiga ay
   assert.equal(emo("🛡", "✨"), "🛡️");
   assert.equal(emo("👩‍🍳 oshpaz", "✨"), "👩‍🍳");
   assert.equal(emo("", "✨"), "✨️");
+});
+
+test("AI studiya vaqtincha yopiq (standart holat): yaratish va kredit sotish to'xtatilgan", async () => {
+  const s2 = await startServer({ STUDIO_FAKE: "1" });
+  try {
+    const c = await login(s2.base, 9399, { first_name: "Yopiq" });
+    const H = { "Content-Type": "application/json", cookie: c };
+    const info = await (await fetch(s2.base + "/api/studio", { headers: { cookie: c } })).json();
+    assert.equal(info.paused, true);
+    assert.equal(info.enabled, false);
+    const r = await fetch(s2.base + "/api/studio/vizitka", { method: "POST", headers: H, body: JSON.stringify({ prompt: "Samarqanddagi uy tortlari" }) });
+    assert.equal(r.status, 503);
+    assert.equal((await r.json()).paused, true);
+    const o = await fetch(s2.base + "/api/orders", { method: "POST", headers: H, body: JSON.stringify({ name: "Yopiq", contact: "@yopiq_test", serviceId: "kredit-10", message: "" }) });
+    assert.equal(o.status, 503, "yopiq studiyaga kredit sotilmasin");
+  } finally { await s2.stop(); }
 });

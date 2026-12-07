@@ -21,6 +21,10 @@ const aiUsage = require("./ai-usage");
 const { buildSite, PALETTES, STYLES } = require("./studio-template");
 
 const FREE = 3;
+// Vaqtincha yopiq (texnik ishlar): yaratish va kredit sotish to'xtatilgan, kreditlar saqlanadi.
+// Qayta ochish: Render'da STUDIO_PAUSED=0 qo'ying yoki shu qatorni o'zgartiring.
+const PAUSED = () => process.env.STUDIO_PAUSED !== "0";
+const PAUSED_MSG = "AI studiya vaqtincha ishlamayapti — texnik ishlar olib borilmoqda. Tez orada yaxshilab qayta ochamiz.";
 const KEY = "studio-limit";                  // store: { [userId]: { vizitka: n, menyu: n, post: n, slayd: n, credits: n, plan: { "YYYY-MM": n }, orders: [id] } }
 const VISUALS = ["stat", "vs", "checklist", "chat", "progress", "steps", "emoji", "card", "photo"];
 const COST = { vizitka: 1, menyu: 1, post: 1, slayd: 1, video: 1 };
@@ -342,14 +346,16 @@ function createStudio({ store, claude, budgetUsd, plans, services, notifyOwner =
     });
 
     app.get("/api/studio", (req, res) => {
+      if (!req.user && PAUSED()) return res.json({ enabled: false, paused: true, credits: 0, plan: null, packs: [], kinds: {} });
       if (!req.user) return res.status(401).json({ error: "Avval kiring.", login: true });
-      res.json({ enabled: !!client, ...status(req.user.id) });
+      res.json({ enabled: !!client && !PAUSED(), paused: PAUSED(), ...status(req.user.id) });
     });
 
     app.post("/api/studio/:kind", async (req, res) => {
       const kind = req.params.kind;
       if (!SCHEMAS[kind]) return res.status(404).json({ error: "Bunday tur yo'q." });
       if (!req.user) return res.status(401).json({ error: "AI studiyadan foydalanish uchun avval kiring (Telegram yoki Google).", login: true });
+      if (PAUSED()) return res.status(503).json({ error: PAUSED_MSG, paused: true });
       if (!client) return res.status(503).json({ error: "AI studiya hozir ishlamayapti. Keyinroq urinib ko'ring." });
       const uid = req.user.id;
       if (!sourceFor(uid, kind)) return res.status(402).json({ error: "Bu turdagi 3 ta bepul imkoniyat tugadi. Davom etish uchun kredit oling yoki Pro/Max obunasiga o'ting.", limit: true });
@@ -378,7 +384,7 @@ function createStudio({ store, claude, budgetUsd, plans, services, notifyOwner =
     });
   }
 
-  return { install, view, status, addCredits, cancelCredits, generate, voiceFor, contacts, clean };
+  return { paused: PAUSED, install, view, status, addCredits, cancelCredits, generate, voiceFor, contacts, clean };
 }
 
 module.exports = { createStudio, studioInfo, emo, FREE, COST, PLAN_LIMIT, SCHEMAS, contacts, clean, slug };
