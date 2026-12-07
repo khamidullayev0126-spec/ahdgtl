@@ -545,6 +545,8 @@ async function shutdown(sig) {
   await Promise.race([store.flush(), new Promise(r => setTimeout(r, 8000))]);
   process.exit(0);
 }
+// Oxirgi himoya: async yo'lakdagi kutilmagan xato serverni o'chirib qo'ymasin (Express 4 ularni ushlamaydi)
+process.on("unhandledRejection", e => console.error("unhandledRejection:", e && e.message));
 process.on("SIGTERM", () => shutdown("SIGTERM"));
 process.on("SIGINT", () => shutdown("SIGINT"));
 

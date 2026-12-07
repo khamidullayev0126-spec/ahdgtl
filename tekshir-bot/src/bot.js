@@ -713,6 +713,8 @@ function createBot(token, options = {}, deps = {}) {
 // Fayl to'g'ridan-to'g'ri ishga tushirilganda (npm start) — botni ishga tushiramiz.
 // Testlar esa faqat createBot'ni chaqiradi, internetga ulanmaydi.
 if (require.main === module) {
+  // Oxirgi himoya: kutilmagan xato bot jarayonini o'chirib qo'ymasin
+  process.on("unhandledRejection", e => console.error("unhandledRejection:", e && e.message));
   if (!process.env.BOT_TOKEN) {
     // Aniq sababni aytamiz — qayerdan qidirganimizni ham ko'rsatamiz
     console.error("❌ BOT_TOKEN topilmadi.");
@@ -833,14 +835,19 @@ function localizeHtml(html, lang) {
   if (lang !== "en") return html;
   return html.replace(/<!--og:uz-->[\s\S]*?<!--\/og:uz-->\n?/, "").replace(/<!--og:en\n([\s\S]*?)\n\/og:en-->/, "$1").replace('<html lang="uz">', '<html lang="en">');
 }
+// Fayl o'qilmasa server yiqilmaydi — 404
+function pipeFile(res, file, headers) {
+  const st = fs.createReadStream(file);
+  st.on("error", () => { if (!res.headersSent) { res.writeHead(404); res.end(); } else res.destroy(); });
+  st.on("open", () => { res.writeHead(200, headers); st.pipe(res); });
+}
 function sendHtml(res, file, url, headers) {
-  res.writeHead(200, headers);
-  if (ogLang(url) === "en") return res.end(localizeHtml(fs.readFileSync(file, "utf8"), "en"));
-  fs.createReadStream(file).pipe(res);
+  if (ogLang(url) === "en") { res.writeHead(200, headers); return res.end(localizeHtml(fs.readFileSync(file, "utf8"), "en")); }
+  pipeFile(res, file, headers);
 }
 
 function serveApp(req, res) {
-  let p = decodeURIComponent((req.url || "/").split("?")[0]);
+  let p; try { p = decodeURIComponent((req.url || "/").split("?")[0]); } catch { return false; }   // buzuq manzil (masalan /%E0) — 404
   if (p === "/" || p === "/share") p = "/index.html";
   if (p.includes("..") || !/^\/[a-z0-9._-]+$/i.test(p)) return false;      // faqat app/ ichidagi oddiy fayl nomlari
   const file = path.join(APP_DIR, p), ext = path.extname(p);
@@ -915,6 +922,7 @@ function startWebhook(bot, db, base, port = Number(process.env.PORT || 3000), on
   const qalaApi = createQalaHttp(createQala(db.raw), createLimiter);
   const QALA_HTML = path.join(__dirname, "..", "qala", "index.html");
   const server = http.createServer((req, res) => {
+   try {
     // Google Play (TWA): ilova shu sayt egasiniki ekanini tasdiqlash. Render → Environment: ANDROID_PACKAGE, ANDROID_SHA256
     if (req.method === "GET" && req.url === "/.well-known/assetlinks.json") {
       const pkg = process.env.ANDROID_PACKAGE, sha = process.env.ANDROID_SHA256;
@@ -926,8 +934,7 @@ function startWebhook(bot, db, base, port = Number(process.env.PORT || 3000), on
     }
     const qf = { "/qala/icon.svg": "image/svg+xml", "/qala/manifest.webmanifest": "application/manifest+json", "/qala/og.png": "image/png", "/qala/og-en.png": "image/png" }[req.url];
     if (req.method === "GET" && qf) {
-      res.writeHead(200, { "Content-Type": qf, "Cache-Control": "public, max-age=86400", "X-Content-Type-Options": "nosniff" });
-      return fs.createReadStream(path.join(__dirname, "..", req.url.slice(1))).pipe(res);
+      return pipeFile(res, path.join(__dirname, "..", req.url.slice(1)), { "Content-Type": qf, "Cache-Control": "public, max-age=86400", "X-Content-Type-Options": "nosniff" });
     }
     if (req.url.startsWith("/api/qala/")) return qalaApi(req, res, req.url.slice(10).split("?")[0]);
     if (req.method === "GET" && serveApp(req, res)) return;
@@ -940,6 +947,10 @@ function startWebhook(bot, db, base, port = Number(process.env.PORT || 3000), on
     if (req.url === "/api/family/alert") return apiFamily(bot, req, res, "alert");
     if (req.method === "POST" && req.url === hookPath) return handle(req, res).catch(e => { console.error("Webhook:", e.message); if (!res.headersSent) { res.writeHead(500); res.end(); } });
     res.writeHead(404); res.end();
+   } catch (e) {   // kutilmagan xato bitta so'rovni buzadi, butun serverni emas
+    console.error("So'rov xatosi:", e && e.message);
+    if (!res.headersSent) { res.writeHead(500); res.end(); } else res.destroy();
+   }
   });
   server.listen(port, async () => {
     try {

@@ -106,3 +106,9 @@ test("ulashish rasmi (og): o'zbekcha odatiy, ?lang=en — inglizcha sarlavha va 
     }
   }
 }));
+
+test("buzuq manzil (/%E0) serverni yiqitmaydi — 404, keyin ham ishlaydi", async () => withServer(async ({ url }) => {
+  const base = url.replace(/\/api\/check$/, "");
+  assert.strictEqual((await fetch(base + "/%E0")).status, 404);
+  assert.strictEqual((await fetch(base + "/health")).status, 200);
+}));
