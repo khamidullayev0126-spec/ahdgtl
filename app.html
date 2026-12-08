@@ -48,6 +48,7 @@
     .top h1 { margin: 0; font: 400 22px var(--h); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .back { width: 44px; height: 44px; margin-left: -12px; border: 0; background: none; display: flex; align-items: center; justify-content: center; cursor: pointer; }
     .pill { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 20px; background: var(--ink); color: var(--bg); font-weight: 700; font-size: 14px; text-decoration: none; border: 0; cursor: pointer; }
+    .st-wallet { scroll-margin-top: calc(var(--head) + var(--safe-t) + 12px); }
     main { padding: calc(var(--head) + var(--safe-t) + 20px) 16px calc(var(--nav) + var(--safe-b) + 32px); max-width: 640px; margin: 0 auto; }
     .screen { display: flex; flex-direction: column; gap: 18px; animation: in .25s ease; }
     @keyframes in { from { opacity: 0; transform: translateY(6px); } }
@@ -793,7 +794,10 @@ document.addEventListener("click", async e => {
   if (!t) return;
   if (t.dataset.example) { state.studio.form.prompt = t.dataset.example; render(); return; }
   if (t.dataset.rm) { const m = state.studio.media; if (t.dataset.rm === "img") m.images.splice(Number(t.dataset.i), 1); else { m[t.dataset.rm] = ""; if (t.dataset.rm === "file") m.fileName = ""; if (t.dataset.rm === "video") m.videoName = ""; } render(); return; }
-  if (t.dataset.studioKind) { const st = state.studio; if (st.kind !== t.dataset.studioKind) st.form.prompt = ""; if (t.dataset.studioKind === "post") st.media.images = st.media.images.slice(0, 1); st.kind = t.dataset.studioKind; st.err = ""; render(); return; }
+  if (t.dataset.studioKind) { const st = state.studio; if (st.kind !== t.dataset.studioKind) st.form.prompt = ""; if (t.dataset.studioKind === "post") st.media.images = st.media.images.slice(0, 1); st.kind = t.dataset.studioKind; st.err = ""; render();
+    // Anketa katakchalar ostida — bosilganda o'zi o'sha yerga tushadi, aks holda «hech narsa bo'lmadi» deb o'ylash mumkin
+    const to = document.querySelector(".st-wallet"); if (to) requestAnimationFrame(() => to.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
+    return; }
   if (t.dataset.buy) { buyCredits(t.dataset.buy); return; }
   if (t.dataset.layout && state.studio.result) { const r = state.studio.result; r.layout = t.dataset.layout; r.full = window.StudioTemplate.buildSite(r.kind, r.data, r.contacts, { media: r.media, layout: r.layout }); render(); return; }
   if (t.dataset.act === "credit-cancel") { cancelCredits(); return; }
