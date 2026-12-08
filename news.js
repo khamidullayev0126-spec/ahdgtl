@@ -2,6 +2,9 @@
 // Yangi xabar qo'shish: ro'yxat BOSHIGA obyekt qo'shing (eng yangisi birinchi). Faqat haqiqatan bo'lgan narsalar, sanasi bilan.
 // Tarjima: pastdagi I18N_EXTRA lug'atiga "O'zbekcha": ["Ruscha", "Inglizcha"] qo'shing.
 window.NEWS = [
+  { date: "2026-12-08", icon: "🎨", title: "AHdigital'ning o'z Telegram emoji to'plami",
+    text: "20 ta harakatlanuvchi piksel emoji AHdigital maskoti bilan: SALOM, RAHMAT, TAYYOR, TO'LANDI, SUPER va boshqalar. Xabarda ishlatish uchun Telegram Premium kerak.",
+    link: "https://t.me/addemoji/ahdigital", linkText: "To'plamni qo'shish" },
   { date: "2026-12-07", icon: "🔐", title: "Bot ichida kabinetga avtomatik kirish",
     text: "Buyurtma holati haqidagi bot xabari ostida endi «📋 Kabinetni ochish» tugmasi bor. Kabinet bot ichida ochiladi va login so'ramaydi — Telegram sizni o'zi taniydi.",
     link: "/kabinet.html", linkText: "Kabinetni ochish" },
@@ -55,6 +58,9 @@ window.NEWS = [
 ];
 
 window.I18N_EXTRA = Object.assign(window.I18N_EXTRA || {}, {
+  "AHdigital'ning o'z Telegram emoji to'plami": ["Собственный набор эмодзи AHdigital в Telegram", "AHdigital's own Telegram emoji pack"],
+  "20 ta harakatlanuvchi piksel emoji AHdigital maskoti bilan: SALOM, RAHMAT, TAYYOR, TO'LANDI, SUPER va boshqalar. Xabarda ishlatish uchun Telegram Premium kerak.": ["20 анимированных пиксельных эмодзи с маскотом AHdigital: SALOM, RAHMAT, TAYYOR, TO'LANDI, SUPER и другие. Чтобы использовать их в сообщениях, нужен Telegram Premium.", "20 animated pixel emoji with the AHdigital mascot: SALOM, RAHMAT, TAYYOR, TO'LANDI, SUPER and more. Using them in messages requires Telegram Premium."],
+  "To'plamni qo'shish": ["Добавить набор", "Add the pack"],
   "Bot ichida kabinetga avtomatik kirish": ["Автоматический вход в кабинет внутри бота", "Automatic sign-in to your account inside the bot"],
   "Buyurtma holati haqidagi bot xabari ostida endi «📋 Kabinetni ochish» tugmasi bor. Kabinet bot ichida ochiladi va login so'ramaydi — Telegram sizni o'zi taniydi.": ["Под сообщением бота о статусе заказа теперь есть кнопка «📋 Открыть кабинет». Кабинет открывается прямо в боте и не просит входа — Telegram узнаёт вас сам.", "Order status messages from the bot now have an “📋 Open my account” button. Your account opens inside the bot without asking you to sign in — Telegram recognises you."],
   "Kabinetni ochish": ["Открыть кабинет", "Open my account"],
