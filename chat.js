@@ -4,11 +4,13 @@
 
 const crypto = require("crypto");
 const Anthropic = require("@anthropic-ai/sdk");
+const { aiModel } = require("./ai-model");
 const aiUsage = require("./ai-usage");
 const { studioInfo } = require("./studio");
 
 function createSiteChat({ services, allServices = services }) {
   if (!process.env.ANTHROPIC_API_KEY) return null;
+  if (!aiModel(true)) { console.log("ℹ️  AI_MODEL yo'q — saytdagi AI chat o'chiq."); return null; }
   const claude = new Anthropic();
   const fmt = n => n.toLocaleString("ru-RU");
   const priceList = services.map(s => `- ${s.name}: ${fmt(s.price)} so'm / ${s.period}. ${s.desc || ""}${s.soon ? " MUHIM: " + s.soon : ""}`).join("\n");
@@ -51,7 +53,7 @@ ${studioInfo(allServices)}`;
     s.history.push({ role: "user", content: text });
     try {
       const r = await claude.beta.messages.create({
-        model: "claude-sonnet-5-5",                           // saytdagi AI chat: tez va Opus'dan 2 baravar arzon
+        model: aiModel(true),                                 // saytdagi AI chat: tez va arzon model (AI_MODEL_FAST)
         max_tokens: 2000,
         output_config: { effort: "low" },
         betas: ["server-side-fallback-2026-07-01"],

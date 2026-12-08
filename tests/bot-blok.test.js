@@ -3,6 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert");
 
 process.env.ANTHROPIC_API_KEY = "test-kalit";
+process.env.AI_MODEL = process.env.AI_MODEL || "test-model";
 process.env.BOT_AI_DAILY = "3";
 process.env.BOT_FWD_DAILY = "4";
 const calls = [];

@@ -18,6 +18,7 @@
 
 const Anthropic = require("@anthropic-ai/sdk");
 const aiUsage = require("./ai-usage");
+const { aiModel } = require("./ai-model");
 const { buildSite, PALETTES, STYLES } = require("./studio-template");
 
 const FREE = 3;
@@ -34,7 +35,6 @@ function studioInfo(services = []) {
   const packs = services.filter(s => s.group === "credit").map(s => `${s.credits} kredit — ${s.price.toLocaleString("ru-RU")} so'm`).join(", ");
   return `AI studiya (ilovada: ah-digital.uz/app.html#studiya): bitta gap yozilsa, AI o'zi vizitka sayt, menyu sayt, Instagram post, taqdimot slaydlari yoki qisqa Reels video (diktor ovozi, subtitr, fon musiqasi va animatsiya bilan) yasaydi. Saytga kirish kerak. Har turdan 3 tadan bepul, keyin Pro obunasida oyiga ${PLAN_LIMIT.pro} ta, Max obunasida oyiga ${PLAN_LIMIT.max} ta yoki kreditlar (1 kredit = 1 ta natija${packs ? "; paketlar: " + packs : ""}). Natija fayl bo'lib beriladi; saytni internetga joylash (domen) — Abdulhamid orqali alohida. Kredit uchun to'lov avtomatik qaytarilmaydi; kerak bo'lmasa, ilovadagi «Men» sahifasi pastida «Kreditlarni bekor qilish» tugmasi bor — so'rov Abdulhamidga boradi.`;
 }
-const MODEL = "claude-opus-5-5";
 const LANGS = ["uz", "ru", "en"];
 
 const SYSTEM = `Sen AHdigital AI studiyasining matn yozuvchisisan. Mijoz o'z biznesini yoki mavzusini bitta-ikkita gap bilan tasvirlaydi — sen kichik biznes uchun sayt, Instagram post yoki taqdimot slaydlari MAZMUNINI JSON shaklida qaytarasan. Dizaynni studiya o'zi qiladi, sen faqat matn, uslub va rang nomini berasan.
@@ -178,17 +178,17 @@ const slug = s => (String(s).toLowerCase().normalize("NFKD").replace(/[ʻʼ'`]/g
 function fakeClaude() {
   return { beta: { messages: { create: async ({ messages }) => {
     const text = messages[0].content;
-    if (/kazino/i.test(text)) return { model: MODEL, stop_reason: "end_turn", usage: {}, content: [{ type: "text", text: JSON.stringify({ ok: false, reason: "Bunday sayt yasay olmaymiz.", lang: "uz", name: "", tagline: "", emoji: "", palette: "olive", about: "", services: [], categories: [] }) }] };
-    if (/Instagram post/.test(text)) return { model: MODEL, stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: "text", text: JSON.stringify({ ok: true, reason: "", lang: "uz", name: "Shirin Tort", tagline: "", emoji: "🎂", palette: "plum", style: "playful", headline: "Bayramingizga shirin tort", sub: "Ismingiz yozilgan tort — buyurtma bilan", bullets: ["Tabiiy mahsulot", "Yetkazib berish"], cta: "Hozir yozing", caption: "🎂 Tort kerakmi?\nYozing!", hashtags: ["#tort", "samarqand"] }) }] };
-    if (/Reels video/.test(text)) return { model: MODEL, stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: "text", text: JSON.stringify({ ok: true, reason: "", lang: "uz", name: "Shirin Tort", tagline: "Samarqanddagi uy tortlari", emoji: "🎂", palette: "plum", style: "playful", introSay: "Shirin Tort sizni kutmoqda.", scenes: [{ emoji: "🎉", label: "Muammo", title: "Bayram yaqinmi?", text: "Tort hali tanlanmaganmi?", say: "Bayram yaqin, lekin tort hali yo'qmi?", visual: { type: "chat", big: "", small: "", items: ["Ertaga tug'ilgan kun, tort bormi?", "Bor! Ismingiz bilan yozamiz 🎂"], a: "", b: "", pct: 0 } }, { emoji: "🎂", label: "Yechim", title: "Ismingiz bilan tort", text: "Buyurtma 1 kun oldin", say: "Ismingiz yozilgan tortni bir kun oldin buyurtma qiling.", visual: { type: "stat", big: "1 kun", small: "oldin buyurtma bering", a: "Tabiiy", b: "", pct: 0 } }, { emoji: "🚗", label: "Yetkazish", title: "Uyingizgacha", text: "", say: "Uyingizgacha o'zimiz olib boramiz.", visual: { type: "steps", big: "", small: "", items: ["Yozasiz", "Pishiramiz", "Olib boramiz"], a: "", b: "", pct: 0 } }], cta: "Hozir yozing", outroSay: "Hoziroq yozing!", caption: "🎂 Tort kerakmi?", hashtags: ["#tort"] }) }] };
-    if (/Taqdimot slaydlari/.test(text)) return { model: MODEL, stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: "text", text: JSON.stringify({ ok: true, reason: "", lang: "uz", name: "Firibgarlikdan himoya", tagline: "Oila uchun 5 qoida", emoji: "🛡", palette: "navy", style: "bold", slides: [{ emoji: "🔐", title: "SMS kodni aytmang", bullets: ["Bank hech qachon so'ramaydi"] }, { emoji: "🔗", title: "Havolani tekshiring", bullets: ["Harfma-harf o'qing"] }], closing: "Rahmat!" }) }] };
+    if (/kazino/i.test(text)) return { model: "fake", stop_reason: "end_turn", usage: {}, content: [{ type: "text", text: JSON.stringify({ ok: false, reason: "Bunday sayt yasay olmaymiz.", lang: "uz", name: "", tagline: "", emoji: "", palette: "olive", about: "", services: [], categories: [] }) }] };
+    if (/Instagram post/.test(text)) return { model: "fake", stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: "text", text: JSON.stringify({ ok: true, reason: "", lang: "uz", name: "Shirin Tort", tagline: "", emoji: "🎂", palette: "plum", style: "playful", headline: "Bayramingizga shirin tort", sub: "Ismingiz yozilgan tort — buyurtma bilan", bullets: ["Tabiiy mahsulot", "Yetkazib berish"], cta: "Hozir yozing", caption: "🎂 Tort kerakmi?\nYozing!", hashtags: ["#tort", "samarqand"] }) }] };
+    if (/Reels video/.test(text)) return { model: "fake", stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: "text", text: JSON.stringify({ ok: true, reason: "", lang: "uz", name: "Shirin Tort", tagline: "Samarqanddagi uy tortlari", emoji: "🎂", palette: "plum", style: "playful", introSay: "Shirin Tort sizni kutmoqda.", scenes: [{ emoji: "🎉", label: "Muammo", title: "Bayram yaqinmi?", text: "Tort hali tanlanmaganmi?", say: "Bayram yaqin, lekin tort hali yo'qmi?", visual: { type: "chat", big: "", small: "", items: ["Ertaga tug'ilgan kun, tort bormi?", "Bor! Ismingiz bilan yozamiz 🎂"], a: "", b: "", pct: 0 } }, { emoji: "🎂", label: "Yechim", title: "Ismingiz bilan tort", text: "Buyurtma 1 kun oldin", say: "Ismingiz yozilgan tortni bir kun oldin buyurtma qiling.", visual: { type: "stat", big: "1 kun", small: "oldin buyurtma bering", a: "Tabiiy", b: "", pct: 0 } }, { emoji: "🚗", label: "Yetkazish", title: "Uyingizgacha", text: "", say: "Uyingizgacha o'zimiz olib boramiz.", visual: { type: "steps", big: "", small: "", items: ["Yozasiz", "Pishiramiz", "Olib boramiz"], a: "", b: "", pct: 0 } }], cta: "Hozir yozing", outroSay: "Hoziroq yozing!", caption: "🎂 Tort kerakmi?", hashtags: ["#tort"] }) }] };
+    if (/Taqdimot slaydlari/.test(text)) return { model: "fake", stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: "text", text: JSON.stringify({ ok: true, reason: "", lang: "uz", name: "Firibgarlikdan himoya", tagline: "Oila uchun 5 qoida", emoji: "🛡", palette: "navy", style: "bold", slides: [{ emoji: "🔐", title: "SMS kodni aytmang", bullets: ["Bank hech qachon so'ramaydi"] }, { emoji: "🔗", title: "Havolani tekshiring", bullets: ["Harfma-harf o'qing"] }], closing: "Rahmat!" }) }] };
     const menyu = /Menyu sayt/.test(text);
     const data = { ok: true, reason: "", lang: "uz", name: "Shirin <b>Tort</b>", tagline: "Uyda pishirilgan mazali tortlar", emoji: "🎂", palette: "plum", style: "playful",
       about: "Har bir tortni buyurtma asosida pishiramiz.", services: [{ icon: "🎂", title: "Tug'ilgan kun tortlari", text: "Ismingiz yozilgan tort." }],
       highlights: [{ icon: "🌿", title: "Tabiiy mahsulotlar", text: "Faqat yangi sariyog' va tuxum." }],
       categories: [{ title: "Tortlar", items: [{ name: "Napoleon", desc: "", price: "120 000 so'm" }] }] };
     if (!menyu) delete data.categories; else { delete data.about; delete data.services; delete data.highlights; }
-    return { model: MODEL, stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: "text", text: JSON.stringify(data) }] };
+    return { model: "fake", stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: "text", text: JSON.stringify(data) }] };
   } } } };
 }
 
@@ -235,7 +235,7 @@ function fakeTts(lines) {
 
 function createStudio({ store, claude, budgetUsd, plans, services, notifyOwner = () => {}, tts } = {}) {
   const fake = process.env.AHD_TEST === "1" && process.env.STUDIO_FAKE === "1";
-  const client = claude || (fake ? fakeClaude() : process.env.ANTHROPIC_API_KEY ? new Anthropic() : null);
+  const client = claude || (fake ? fakeClaude() : process.env.ANTHROPIC_API_KEY && aiModel() ? new Anthropic() : null);
   const BUDGET = budgetUsd != null ? budgetUsd : Number(process.env.STUDIO_BUDGET_USD) || 20;
   const busy = new Map();                         // userId -> oxirgi so'rov vaqti (ketma-ket bosishga qarshi)
   const speak = tts || (fake ? async l => fakeTts(l) : elevenTts);
@@ -317,7 +317,7 @@ function createStudio({ store, claude, budgetUsd, plans, services, notifyOwner =
     const photos = kind === "video" ? Math.max(0, Math.min(6, Math.round(Number(body.photos) || 0))) : 0;
     const user = `${TASK[kind]}${kind === "video" ? (photos ? `\n\nMijoz ${photos} ta rasm yukladi — 1–2 sahnada visual.type = photo ishlat.` : "\n\nMijoz rasm yuklamadi — photo ishlatma.") : ""}\n\n<mijoz_tasviri>\n${prompt}\n</mijoz_tasviri>` + (items ? `\n\n<taomlar_royxati>\n${items}\n</taomlar_royxati>` : "");
     const r = await client.beta.messages.create({
-      model: MODEL,
+      model: aiModel(),
       max_tokens: 8000,
       betas: ["server-side-fallback-2026-07-01"],     // model rad etsa — boshqa modelda avtomatik qayta urinish
       fallbacks: "default",

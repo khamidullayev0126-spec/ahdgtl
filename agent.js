@@ -7,12 +7,12 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const Anthropic = require("@anthropic-ai/sdk");
+const { aiModel } = require("./ai-model");
 const aiUsage = require("./ai-usage");
 const { createChannelHistory } = require("./kanal-tarix");
 let imager = null;                                   // rasm yaratish (satori + resvg o'rnatilgan bo'lsa)
 try { imager = require("./image"); } catch (e) { console.log("ℹ️  Rasm yaratish o'chiq:", e.message); }
 
-const MODEL = "claude-opus-5-5";
 const MAX_STEPS = 10;            // bitta xabarga agent nechta qadam qila oladi
 const MAX_HISTORY = 60;          // shundan oshsa — suhbat yangidan boshlanadi (eslatmalar va xotira saqlanadi)
 const STATUSES = ["yangi", "tasdiqlandi", "jarayonda", "bajarildi", "bekor"];
@@ -35,6 +35,7 @@ const todayTashkent = () => new Date(Date.now() + 5 * 3600e3).toISOString().slic
 
 function createAgent({ api, send, ownerChatId, services, readOrders, writeOrders, store, channel, client, caller, sendPhoto, business, notifyStatus, tz, kp }) {
   if (!process.env.ANTHROPIC_API_KEY) return null;
+  if (!aiModel()) { console.log("ℹ️  AI_MODEL yo'q — admin AI agenti o'chiq."); return null; }
   const claude = client || new Anthropic();   // client — faqat sinov uchun
 
   // ---------- Doimiy saqlanadigan ma'lumotlar (data/ papkasida) ----------
@@ -485,7 +486,7 @@ ${priceList}`;
     try {
       for (let step = 0; step < MAX_STEPS; step++) {
         const res = await claude.beta.messages.create({
-          model: MODEL,
+          model: aiModel(),
           max_tokens: 16000,
           output_config: { effort: "medium" },
           betas: ["server-side-fallback-2026-07-01"],

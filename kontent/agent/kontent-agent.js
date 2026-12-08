@@ -8,7 +8,7 @@ const fs = require("fs");
 const path = require("path");
 const Anthropic = require("@anthropic-ai/sdk");
 
-const MODEL = "claude-opus-5-5";
+const MODEL = process.env.AI_MODEL;   // model nomi kodda emas — .env yoki Render sozlamasida
 const OUT_DIR = path.join(__dirname, "out");
 
 const topic = process.argv.slice(2).join(" ").trim();

@@ -3,6 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert");
 
 process.env.ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY || "test-kalit";
+process.env.AI_MODEL = process.env.AI_MODEL || "test-model";
 const { createAgent, nextTime } = require("../agent");
 
 function makeStore() {

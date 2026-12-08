@@ -8,6 +8,7 @@
 const crypto = require("crypto");
 const { studioInfo } = require("./studio");
 const Anthropic = require("@anthropic-ai/sdk");
+const { aiModel } = require("./ai-model");
 const aiUsage = require("./ai-usage");
 const path = require("path");
 const { createAgent } = require("./agent");
@@ -125,7 +126,7 @@ function createBot({ token, ownerChatId, publicUrl, services, readOrders, writeO
   };
 
   // ---------- Claude ----------
-  const claude = process.env.ANTHROPIC_API_KEY ? new Anthropic() : null;
+  const claude = process.env.ANTHROPIC_API_KEY && aiModel(true) ? new Anthropic() : null;
   const priceList = services.filter(s => !s.hidden).map(s => `- ${s.name}: ${s.price.toLocaleString("ru-RU")} so'm / ${s.period}. ${s.desc}`).join("\n");
   const SYSTEM = `Sen Claude — Anthropic yaratgan AI yordamchisan. AHdigital (Abdulhamid Xamidullayevning AI kontent va web sayt xizmatlari) Telegram botida mijozlar bilan gaplashyapsan.
 Qoidalar:
@@ -149,7 +150,7 @@ ${studioInfo(services)}`;
     ] }] : history;
     try {
       const response = await claude.beta.messages.create({
-        model: "claude-sonnet-5-5",                           // mijozlar bilan bot suhbati: tez va Opus'dan 2 baravar arzon
+        model: aiModel(true),                                 // mijozlar bilan bot suhbati: tez va arzon model (AI_MODEL_FAST)
         max_tokens: 2000,
         output_config: { effort: "low" },                    // oddiy chat uchun tez va arzon
         betas: ["server-side-fallback-2026-07-01"],
@@ -696,7 +697,7 @@ Javob uchun menga yozing, masalan: "${msg.chat.first_name || "unga"}ga yoz: ..."
 
     // Server qayta ishga tushsa — kutilayotgan tasdiqlarni tiklaymiz
     readOrders().filter(o => o.tgChatId && o.status === "yangi").forEach(scheduleConfirm);
-    if (!claude) console.log("ℹ️  ANTHROPIC_API_KEY yo'q — bot savollarga Claude bilan javob bermaydi.");
+    if (!claude) console.log("ℹ️  ANTHROPIC_API_KEY yoki AI_MODEL yo'q — bot savollarga Claude bilan javob bermaydi.");
     if (agent) {
       agent.start();                       // xotira va eslatmalarni ombordan yuklaydi
       console.log("🧠 Shaxsiy AI agent yoqildi (egasi uchun)");
