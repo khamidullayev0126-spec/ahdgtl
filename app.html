@@ -48,7 +48,6 @@
     .top h1 { margin: 0; font: 400 22px var(--h); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .back { width: 44px; height: 44px; margin-left: -12px; border: 0; background: none; display: flex; align-items: center; justify-content: center; cursor: pointer; }
     .pill { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 20px; background: var(--ink); color: var(--bg); font-weight: 700; font-size: 14px; text-decoration: none; border: 0; cursor: pointer; }
-    .st-wallet { scroll-margin-top: calc(var(--head) + var(--safe-t) + 12px); }
     main { padding: calc(var(--head) + var(--safe-t) + 20px) 16px calc(var(--nav) + var(--safe-b) + 32px); max-width: 640px; margin: 0 auto; }
     .screen { display: flex; flex-direction: column; gap: 18px; animation: in .25s ease; }
     @keyframes in { from { opacity: 0; transform: translateY(6px); } }
@@ -163,6 +162,13 @@
     .studio-kind b { display: block; font-size: 16px; } .studio-kind span { font-size: 13px; color: var(--muted); }
     .st-wallet { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px 14px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); font-size: 14px; }
     .st-wallet b { font-size: 17px; } .st-wallet .sp { flex: 1; } .st-wallet .pl { padding: 3px 10px; border-radius: 999px; background: #1d1626; color: #ffd38f; font-weight: 700; font-size: 12px; }
+    .st-sheet { width: 100%; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: 24px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.08); }
+    .st-sheet-h { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+    .st-sheet-h em { grid-row: span 2; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: var(--accent-soft); font-style: normal; font-size: 28px; }
+    .st-sheet-h div { min-width: 0; } .st-sheet-h b { display: block; font-size: 18px; } .st-sheet-h span { font-size: 13px; color: var(--muted); }
+    .st-sheet-h small { justify-self: start; margin-top: 4px; padding: 2px 10px; border-radius: 99px; background: var(--accent-soft); font-weight: 700; font-size: 12px; }
+    .st-form { display: flex; flex-direction: column; gap: 14px; } .st-form .inp, .st-form textarea { width: 100%; }
+    .st-out { display: flex; flex-direction: column; gap: 10px; text-align: center; padding: 6px 0; }
     .packs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .pack { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 16px 6px 12px; border-radius: 18px; border: 2px solid var(--field); background: var(--card); color: inherit; font: inherit; cursor: pointer; transition: transform .2s, border-color .2s; }
     .pack:hover { transform: translateY(-2px); border-color: var(--accent); } .pack em { font-style: normal; font-size: 26px; } .pack b { font-size: 17px; } .pack span { font-weight: 700; font-size: 14px; } .pack small { font-size: 11px; color: var(--muted); }
@@ -222,7 +228,7 @@
   <script src="/studio-template.js?v=8"></script>
   <script src="/vendor/mp4-muxer.js?v=1" defer></script>
   <script src="/studio-video.js?v=3" defer></script>
-  <script src="/i18n-app.js?v=3"></script>
+  <script src="/i18n-app.js?v=4"></script>
   <script src="/i18n.js"></script>
 </head>
 <body>
@@ -398,6 +404,7 @@ const screens = {
     return `
       ${state.owner ? `<a class="li white" href="/admin.html" style="border:2px solid var(--accent)"><span class="ico">${ICON.card}</span><span style="flex:1"><b>Admin panel</b><span class="s">Buyurtmalar, to'lovlar, statistika</span></span><span aria-hidden="true">›</span></a>` : ""}
       ${u ? `<div class="card"><div class="hello">${u.photo ? `<img class="ava" src="${esc(u.photo)}" alt="">` : `<span class="ava" aria-hidden="true">${esc((u.name || "?")[0])}</span>`}<div style="min-width:0"><b style="font-size:18px">${esc(u.name)}</b><p class="small">${esc(u.username ? "@" + u.username : u.email || "")}</p></div></div></div>` : ""}
+      ${u ? studioCreditsBlock() : ""}
       <h2>Buyurtmalarim</h2>
       ${state.orders.length ? orderList(state.orders) : '<p class="small">Hozircha buyurtma yo\'q.</p>'}
       <div class="install card" id="install" hidden></div>
@@ -440,22 +447,24 @@ const screens = {
         <ol class="st-steps" id="st-steps">${K.steps.map((x, i) => `<li data-i="${i}">${x}</li>`).join("")}</ol>
       </section>`;
     if (st.result) return studioResult(st.result);
+    if (current() !== "anketa") return `<section class="st-hero"><div class="aurora" aria-hidden="true"></div>
+        <span class="kicker">AI studiya · beta</span>
+        <p class="h1">Bitta gap yozing —<br><span class="grad">AI qolganini qiladi</span> ✨</p>
+        <p class="lead">Nima yasaymiz? Turini tanlang — kichik anketa ochiladi. Har bir turdan 3 ta bepul.</p>
+      </section>
+      <div class="studio-kinds" role="group" aria-label="Nima yasaymiz?">
+        ${Object.entries(STUDIO_KINDS).map(([id, x]) => `<button class="studio-kind${x.wide ? " wide" : ""}" type="button" data-studio-kind="${id}"><em>${x.e}</em><b>${x.l}${x.isNew ? '<span class="new">Yangi</span>' : ""}</b><span>${x.d}</span><small>${studioBadge(id)}</small></button>`).join("")}
+      </div>
+      ${!info.enabled ? '<p class="err">AI studiya hozir ishlamayapti. Keyinroq urinib ko\'ring.</p>' : ""}`;
     const can = studioCan(kind);
     const thumbs = m.images.map((u, i) => `<span class="th"><img src="${u}" alt=""><button type="button" data-rm="img" data-i="${i}" aria-label="O'chirish">×</button></span>`).join("");
     const site = kind === "vizitka" || kind === "menyu" || kind === "markaz" || kind === "sartarosh", maxImg = kind === "post" ? 1 : STUDIO_MAX.images, vid = kind === "video";
-    return `<section class="st-hero"><div class="aurora" aria-hidden="true"></div>
-        <span class="kicker">AI studiya · beta</span>
-        <p class="h1">Bitta gap yozing —<br><span class="grad">AI qolganini qiladi</span> ✨</p>
-        <p class="lead">Reels video, sayt, Instagram post yoki taqdimot. AI matn yozadi, dizayn tanlaydi, rasmlaringizni joylaydi. Har bir turdan 3 ta bepul.</p>
-      </section>
-      <div class="studio-kinds" role="group" aria-label="Nima yasaymiz?">
-        ${Object.entries(STUDIO_KINDS).map(([id, x]) => `<button class="studio-kind${x.wide ? " wide" : ""}" type="button" data-studio-kind="${id}" aria-pressed="${kind === id}"><em>${x.e}</em><b>${x.l}${x.isNew ? '<span class="new">Yangi</span>' : ""}</b><span>${x.d}</span><small>${studioBadge(id)}</small></button>`).join("")}
-      </div>
-      <div class="st-wallet"><span>💎 <b>${info.credits || 0}</b> kredit</span>${info.plan ? `<span class="pl">⭐ ${info.plan.kind === "max" ? "Max" : "Pro"} · bu oy ${info.plan.used}/${info.plan.limit}</span>` : ""}<span class="sp"></span><button class="btn ghost sm" type="button" data-act="studio-packs">+ Kredit olish</button></div>
-      ${st.packs || !can ? studioPacks(can) : ""}
+    return `<section class="st-sheet">
+      <div class="st-sheet-h"><em aria-hidden="true">${K.e}</em><div><b>${K.l}</b><span>${K.d}</span></div><small>${studioBadge(kind)}</small></div>
       ${!info.enabled ? '<p class="err">AI studiya hozir ishlamayapti. Keyinroq urinib ko\'ring.</p>' : ""}
+      ${can ? "" : `<div class="st-out"><b>Bepul imkoniyatlar tugadi</b><p class="small" style="margin:0">Bu turdan yana yasash uchun 1 kredit kerak. Kreditlar «Men» sahifasida.</p><button class="btn" type="button" data-act="studio-credits">💎 Kredit olish</button></div>`}
       ${!can ? "" : `
-      <form id="studio-form" class="screen" style="gap:16px" novalidate>
+      <form id="studio-form" class="st-form" novalidate>
         <div class="field"><label for="s-prompt">1. ${K.q}</label><textarea id="s-prompt" name="prompt" rows="3" maxlength="400" required placeholder="${esc(K.ex[0][1])}">${esc(f.prompt || "")}</textarea>
           <div class="chips scroll">${K.ex.map(([l, v]) => `<button class="chip" type="button" data-example="${esc(v)}">${l}</button>`).join("")}</div></div>
         ${kind === "menyu" ? `<input name="name" maxlength="60" placeholder="🍽 Nomi (masalan: Lazzat kafesi)" value="${esc(f.name || "")}" class="inp" aria-label="Kafe nomi">
@@ -492,9 +501,13 @@ const screens = {
         <label class="tgl"><input type="checkbox" data-sound ${st.sound === false ? "" : "checked"}> 🔊 Effekt tovushlari (vush, pop)</label>` : ""}
         ${st.err ? `<p class="err" role="alert">${esc(st.err)}</p>` : ""}
         <button class="btn magic" type="submit" ${info.enabled ? "" : "disabled"}>✨ ${K.go}</button>
-        <p class="small" style="text-align:center">${studioSourceNote(kind)}</p>
-      </form>`}`;
+        <p class="small" style="text-align:center;margin:0">${studioSourceNote(kind)}</p>
+      </form>`}
+      </section>`;
   } },
+
+  // Tanlangan tur uchun alohida ixcham anketa sahifasi (#anketa)
+  anketa: { title: "AI studiya", back: true, render() { return screens.studiya.render(); } },
 
   chat: { title: "AI yordamchi", back: true, render() {
     const msgs = state.chat.length ? state.chat : [{ who: "bot", text: "Salom! Men AHdigital'ning AI yordamchisiman. Xizmatlar va narxlar haqida so'rang." }];
@@ -575,7 +588,7 @@ async function buyCredits(id) {
     if (!state.me) { const r = await fetch("/api/me"); if (r.ok) state.me = (await r.json()).user; }
     const r = await fetch("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: (state.me && state.me.name || "Mijoz").slice(0, 60).padEnd(2, "."), contact: contact.trim(), serviceId: id, message: "AI studiya kreditlari", lang: document.documentElement.lang || "uz" }) });
     const d = await r.json().catch(() => ({}));
-    if (r.status === 401) { await signIn("/app.html#studiya"); return; }
+    if (r.status === 401) { await signIn("/app.html#men"); return; }
     if (!r.ok) throw new Error(d.error || "Buyurtma yuborilmadi.");
     if (d.payUrl) { location.href = d.payUrl; return; }
     st.buyErr = "Buyurtma qabul qilindi. To'lov uchun Abdulhamid siz bilan bog'lanadi."; render();
@@ -601,6 +614,14 @@ async function studioRecord(data) {
     Object.assign(data, { videoUrl: URL.createObjectURL(v.blob), ext: v.ext, videoErr: "", voiced: v.voiced, poster: v.poster });
     data.filename = data.filename.replace(/\.\w+$/, "." + v.ext);
   } catch (e) { data.videoUrl = ""; data.videoErr = e.message || "Video yozilmadi."; }
+}
+// AI studiya kreditlari endi «Men» sahifasida — studiya sahifasi faqat tanlov va anketa uchun
+function studioCreditsBlock() {
+  const st = state.studio, i = st.info;
+  if (!i) { loadStudio(); return ""; }
+  return `<h2 id="kreditlar" style="scroll-margin-top:calc(var(--head) + var(--safe-t) + 12px)">AI studiya kreditlari</h2>
+    <div class="st-wallet"><span>💎 <b>${i.credits || 0}</b> kredit</span>${i.plan ? `<span class="pl">⭐ ${i.plan.kind === "max" ? "Max" : "Pro"} · bu oy ${i.plan.used}/${i.plan.limit}</span>` : ""}<span class="sp"></span><button class="btn ghost sm" type="button" data-act="studio-packs" aria-expanded="${!!st.packs}">${st.packs ? "Yopish" : "+ Kredit olish"}</button></div>
+    ${st.packs ? studioPacks(true) : ""}`;
 }
 function creditCancelBlock() {
   const i = state.studio.info;
@@ -708,7 +729,7 @@ async function loadStudio() {
     state.studio.info = await r.json();
   } catch { state.studio.info = { enabled: false, credits: 0, plan: null, packs: [], kinds: Object.fromEntries(Object.keys(STUDIO_KINDS).map(k => [k, { left: 0, free: 3 }])) }; }
   if (!state.me) fetch("/api/me").then(r => r.ok ? r.json() : null).then(d => { if (d) state.me = d.user; }).catch(() => {});
-  if (current() === "studiya" || current() === "men") render();
+  if (current() === "studiya" || current() === "anketa" || current() === "men") render();
 }
 async function sendStudio(form) {
   const st = state.studio;
@@ -781,6 +802,7 @@ function render() {
   document.querySelectorAll(".nav a").forEach(a => { if (a.dataset.tab === tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   view.innerHTML = `<div class="screen">${sc.render()}</div>`;
   if (name === "men") showInstall();
+  if (name === "men" && state.studio.toCredits && document.getElementById("kreditlar")) { state.studio.toCredits = false; requestAnimationFrame(() => document.getElementById("kreditlar").scrollIntoView({ block: "start" })); }
   if (window.I18N_MOUNT) window.I18N_MOUNT();
   if (name === "chat") { scrollTo(0, document.body.scrollHeight); }
 }
@@ -794,15 +816,14 @@ document.addEventListener("click", async e => {
   if (!t) return;
   if (t.dataset.example) { state.studio.form.prompt = t.dataset.example; render(); return; }
   if (t.dataset.rm) { const m = state.studio.media; if (t.dataset.rm === "img") m.images.splice(Number(t.dataset.i), 1); else { m[t.dataset.rm] = ""; if (t.dataset.rm === "file") m.fileName = ""; if (t.dataset.rm === "video") m.videoName = ""; } render(); return; }
-  if (t.dataset.studioKind) { const st = state.studio; if (st.kind !== t.dataset.studioKind) st.form.prompt = ""; if (t.dataset.studioKind === "post") st.media.images = st.media.images.slice(0, 1); st.kind = t.dataset.studioKind; st.err = ""; render();
-    // Anketa katakchalar ostida — bosilganda o'zi o'sha yerga tushadi, aks holda «hech narsa bo'lmadi» deb o'ylash mumkin
-    const to = document.querySelector(".st-wallet"); if (to) requestAnimationFrame(() => to.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
-    return; }
+  if (t.dataset.studioKind) { const st = state.studio; if (st.kind !== t.dataset.studioKind) st.form.prompt = ""; if (t.dataset.studioKind === "post") st.media.images = st.media.images.slice(0, 1); st.kind = t.dataset.studioKind; st.err = "";
+    location.hash = "anketa"; return; }
   if (t.dataset.buy) { buyCredits(t.dataset.buy); return; }
   if (t.dataset.layout && state.studio.result) { const r = state.studio.result; r.layout = t.dataset.layout; r.full = window.StudioTemplate.buildSite(r.kind, r.data, r.contacts, { media: r.media, layout: r.layout }); render(); return; }
   if (t.dataset.act === "credit-cancel") { cancelCredits(); return; }
   if (t.dataset.act === "studio-rerender" && state.studio.result) { const st = state.studio; studioAudio(); st.busy = true; render(); scrollTo(0, 0); await studioRecord(st.result); st.busy = false; render(); scrollTo(0, 0); return; }
   if (t.dataset.act === "studio-packs") { state.studio.packs = !state.studio.packs; render(); return; }
+  if (t.dataset.act === "studio-credits") { state.studio.packs = true; state.studio.toCredits = true; location.hash = "men"; return; }
   if (t.dataset.act === "studio-copy" && state.studio.result) { const txt = document.getElementById("st-cap").textContent; try { await navigator.clipboard.writeText(txt); t.textContent = "✓ Nusxalandi"; } catch { t.textContent = "Nusxalab bo'lmadi — matnni bosib turing"; } return; }
   if (t.dataset.act === "studio-new") { if (state.studio.result && state.studio.result.videoUrl) URL.revokeObjectURL(state.studio.result.videoUrl); state.studio.result = null; render(); scrollTo(0, 0); return; }
   if (t.dataset.act === "studio-dl" && state.studio.result) {
