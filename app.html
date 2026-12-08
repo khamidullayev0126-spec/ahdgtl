@@ -221,7 +221,7 @@
   <script src="/studio-template.js?v=7"></script>
   <script src="/vendor/mp4-muxer.js?v=1" defer></script>
   <script src="/studio-video.js?v=3" defer></script>
-  <script src="/i18n-app.js?v=2"></script>
+  <script src="/i18n-app.js?v=3"></script>
   <script src="/i18n.js"></script>
 </head>
 <body>
@@ -299,7 +299,7 @@ const screens = {
       <div class="stats"><div class="stat"><b>8</b><span>xil xizmat</span></div><div class="stat"><b>30 000</b><span>so'mdan</span></div><div class="stat"><b>1 kun</b><span>kichik ishlar</span></div></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" style="flex:1" href="#buyurtma">Buyurtma berish</a><a class="btn ghost" style="flex:1" href="#chat">AI'dan so'rash</a></div>
       <h2>Bepul vositalar</h2>
-      <a class="tool" href="#studiya"><span class="tool-ic" style="background:#8e3b78">✨</span><span><b>AI studiya</b><span class="s">Vaqtincha ishlamayapti · texnik ishlar</span></span><span aria-hidden="true">›</span></a>
+      <a class="tool" href="#studiya"><span class="tool-ic" style="background:#8e3b78">✨</span><span><b>AI studiya</b><span class="s">Sayt, Reels video, post, slayd · har turdan 3 ta bepul</span></span><span aria-hidden="true">›</span></a>
       <a class="tool" href="#tekshir"><span class="tool-ic" style="background:#1f6f4a">🛡</span><span><b>Firibgarlikni tekshirish</b><span class="s">Shubhali SMS, havola yoki APK fayl</span></span><span aria-hidden="true">›</span></a>
       <a class="tool" href="#qr"><span class="tool-ic" style="background:#26283a">🔳</span><span><b>QR kod yasash</b><span class="s">Menyu, Wi-Fi, Instagram uchun</span></span><span aria-hidden="true">›</span></a>
       ${window.FOYDALI ? `<span class="kicker">💡 Kun maslahati</span>${window.FOYDALI.tipCard(window.FOYDALI.TIPS[window.FOYDALI.dayIndex()])}<a class="btn ghost sm" href="#maslahat">Barcha maslahatlar</a>` : ""}
@@ -948,7 +948,7 @@ if ("serviceWorker" in navigator) addEventListener("load", () => navigator.servi
 </script>
 <script src="/vendor/qrcode-generator.js"></script>
 <script src="/app-maslahatlar.js?v=2"></script>
-<script src="/app-foydali.js?v=7"></script>
+<script src="/app-foydali.js?v=8"></script>
 <script>
   // Telegram bot ichida ochilganda (Mini App): to'liq ekranga yoyiladi va Telegram'ga "tayyor" deydi
   if (inTelegram()) {

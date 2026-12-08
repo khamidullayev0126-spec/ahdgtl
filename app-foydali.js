@@ -95,7 +95,7 @@
         <p class="lead">Hamma uchun bepul vositalar — firibgarlardan himoya va kichik biznes uchun.</p>
         <span class="kicker">💡 Kun maslahati</span>
         ${tipCard(TIPS[dayIndex()], true)}
-        <a class="tool" href="#studiya"><span class="tool-ic" style="background:#8e3b78">✨</span><span><b>AI studiya</b><span class="s">Vaqtincha ishlamayapti · texnik ishlar</span></span><span aria-hidden="true">›</span></a>
+        <a class="tool" href="#studiya"><span class="tool-ic" style="background:#8e3b78">✨</span><span><b>AI studiya</b><span class="s">Sayt, Reels video, post, slayd · har turdan 3 ta bepul</span></span><span aria-hidden="true">›</span></a>
         <a class="tool" href="#tekshir"><span class="tool-ic" style="background:#1f6f4a">🛡</span><span><b>Tekshirish</b><span class="s">Shubhali xabar, havola yoki APK faylni tekshiring</span></span><span aria-hidden="true">›</span></a>
         <a class="tool" href="#qr"><span class="tool-ic" style="background:#26283a">🔳</span><span><b>QR kod yasash</b><span class="s">Menyu, Wi-Fi, Instagram yoki telefon uchun — bepul</span></span><span aria-hidden="true">›</span></a>
         <a class="tool" href="#maslahat"><span class="tool-ic" style="background:#c67139">💡</span><span><b>Maslahatlar</b><span class="s">${TIPS.length} ta maslahat · ${CATS.length} yo'nalish</span></span><span aria-hidden="true">›</span></a>`;
