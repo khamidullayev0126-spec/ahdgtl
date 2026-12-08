@@ -327,8 +327,26 @@ function createStudio({ store, claude, budgetUsd, plans, services, notifyOwner =
     if (!sub || !PLAN_LIMIT[sub.serviceId] || !(new Date(sub.startedAt) <= Date.now() && new Date(sub.expiresAt) > Date.now())) return null;
     return { kind: sub.serviceId, used: ((usedOf(uid).plan || {})[month()]) || 0, limit: PLAN_LIMIT[sub.serviceId] };
   }
+  // Studiyada ochilgan Navbat joyi (faqat ID saqlanadi; kalit hech qachon)
+  function myNavbat(uid) {
+    const id = usedOf(uid).navbat, j = id && navbat && navbat.get(id);
+    if (!j) return null;
+    const l = navbat.links(id), faol = !j.muddat || j.muddat >= new Date(Date.now() + 5 * 3600_000).toISOString().slice(0, 10);
+    return { id, nomi: j.nomi, muddat: j.muddat || null, sinov: !!j.sinov, faol, plakat: l.plakat, ekran: l.ekran, telegram: l.telegram };
+  }
+  // Sartaroshxona sayti uchun Navbat joyi: bor bo'lsa — o'sha (kalit o'zgarmaydi, boshqaruv havolasi qaytarilmaydi),
+  // yo'q bo'lsa — yangi (30 kun bepul), boshqaruv havolasi faqat shu javobda bir marta beriladi
+  function openNavbat(uid, nomi, u) {
+    const had = myNavbat(uid);
+    if (had) return { ...had, yangi: false };
+    const made = navbat.create(nomi || "Sartaroshxona", "studio");
+    const mine = usedOf(uid); mine.navbat = made.id; save(uid, mine);
+    const j = navbat.get(made.id);
+    try { notifyOwner(`🎫 AI studiyadan yangi Navbat joyi\n🏷 ${j.nomi} (id: ${made.id})\n👤 ${(u && u.name) || "—"} · ID ${uid}\n🎁 Bepul sinov: ${j.muddat} gacha, keyin ${navbat.PRICE}`); } catch (e) { console.error("notifyOwner:", e.message); }
+    return { ...myNavbat(uid), boshqaruv: made.links.boshqaruv, yangi: true };
+  }
   function status(uid) {
-    return { kinds: view(uid), credits: usedOf(uid).credits || 0, plan: planOf(uid),
+    return { kinds: view(uid), credits: usedOf(uid).credits || 0, plan: planOf(uid), navbat: myNavbat(uid),
       packs: (services || []).filter(s => s.group === "credit").map(s => ({ id: s.id, name: s.name, credits: s.credits, price: s.price })) };
   }
   // Qaysi hisobdan: "free" | "plan" | "credit" | null (hech narsa qolmagan)
@@ -411,6 +429,15 @@ function createStudio({ store, claude, budgetUsd, plans, services, notifyOwner =
       res.json({ ok: true, cancelled: r.credits, credits: 0 });
     });
 
+    // Navbat boshqaruv havolasi yo'qolsa — yangisi (eski havola ishlamay qoladi). Faqat o'zi studiyada ochgan joy.
+    app.post("/api/studio/navbat-kalit", (req, res) => {
+      if (!req.user) return res.status(401).json({ error: "Avval kiring.", login: true });
+      const had = myNavbat(req.user.id);
+      if (!had) return res.status(404).json({ error: "Sizda AI studiyada ochilgan navbat joyi yo'q." });
+      const made = navbat.rekey(had.id);
+      res.json({ ...had, boshqaruv: made.links.boshqaruv });
+    });
+
     app.get("/api/studio", (req, res) => {
       if (!req.user && PAUSED()) return res.json({ enabled: false, paused: true, credits: 0, plan: null, packs: [], kinds: {} });
       if (!req.user) return res.status(401).json({ error: "Avval kiring.", login: true });
@@ -442,12 +469,17 @@ function createStudio({ store, claude, budgetUsd, plans, services, notifyOwner =
         const source = sourceFor(uid, kind);              // so'rov davomida boshqa so'rov sarflagan bo'lishi mumkin
         if (!source) return res.status(402).json({ error: "Imkoniyatlar tugadi.", limit: true });
         spend(uid, kind, source);
+        let navbatNew;
+        if (kind === "sartarosh" && !nv && navbat && (req.body.navbatNew === true || req.body.navbatNew === "1")) {
+          try { navbatNew = openNavbat(uid, cut(out.data.name, 60), req.user); if (navbatNew) nv = navbatFor(navbatNew.id, navbat); }
+          catch (e) { console.error("AI studiya navbat:", e.message); }
+        }
         const c = { ...contacts(req.body || {}), ...(nv ? { navbat: nv } : {}) }, site = kind === "vizitka" || kind === "menyu" || kind === "markaz" || kind === "sartarosh";
         const st = status(uid);
         const wantVoice = kind === "video" && req.body.voice !== false && req.body.voice !== "0";
         const voice = wantVoice ? await voiceFor(out.data) : undefined;
         res.json({ voice, data: out.data, contacts: c, html: site ? buildSite(kind, out.data, c) : undefined, filename: `${slug(out.data.name)}.${site ? "html" : kind === "video" ? "mp4" : "png"}`,
-          left: st.kinds[kind].left, credits: st.credits, plan: st.plan, source });
+          left: st.kinds[kind].left, credits: st.credits, plan: st.plan, source, navbatNew });
       } catch (e) {
         console.error("AI studiya:", e instanceof Anthropic.APIError ? `${e.status} ${e.message}` : e.message);
         res.status(503).json({ error: "Hozir sayt yasab bo'lmadi. Bir ozdan keyin qayta urinib ko'ring — imkoniyat sarflanmadi." });

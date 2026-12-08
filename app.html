@@ -178,6 +178,9 @@
     .studio-kind .new { margin-left: 6px; padding: 2px 8px; border-radius: 99px; background: #8e3b78; color: #fff; font-size: 11px; font-weight: 800; vertical-align: 2px; }
     .reel { display: block; width: min(100%, 320px); margin: 0 auto; aspect-ratio: 9 / 16; border-radius: 26px; background: #111; box-shadow: 0 24px 50px rgba(0,0,0,.3); object-fit: cover; }
     .tgl { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; } .tgl input { width: 22px; height: 22px; accent-color: var(--accent); }
+    .nv-card { display: grid; gap: 10px; padding: 14px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); margin: 0 0 14px; }
+    .nv-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .nv-btns .btn { width: 100%; }
     .cancel-box { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 6px; text-align: center; }
     .cancel-box button { background: none; border: 0; color: #9b2c1f; font: inherit; font-weight: 700; font-size: 14px; text-decoration: underline; cursor: pointer; padding: 8px; }
     .caption-box { white-space: pre-wrap; font-size: 14px; line-height: 1.5; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
@@ -193,6 +196,7 @@
     .field label { font-weight: 700; font-size: 14px; }
     .field input, .field select, .field textarea { min-height: 52px; padding: 0 16px; border-radius: 16px; border: 1px solid var(--field); background: var(--card); font: 16px var(--b); color: var(--ink); width: 100%; }
     .field select { padding: 0 12px; }
+    .field .tgl input { min-height: 0; width: 22px; height: 22px; padding: 0; flex: none; }
     .field textarea { padding: 14px 16px; resize: none; }
     .err { color: #9b2c1f; font-weight: 600; font-size: 14px; margin: 0; }
     .ok { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; padding: 32px 16px; border-radius: 24px; background: var(--sage-soft); color: var(--sage); }
@@ -225,7 +229,7 @@
   <script src="/studio-template.js?v=10"></script>
   <script src="/vendor/mp4-muxer.js?v=1" defer></script>
   <script src="/studio-video.js?v=3" defer></script>
-  <script src="/i18n-app.js?v=6"></script>
+  <script src="/i18n-app.js?v=7"></script>
   <script src="/i18n.js"></script>
 </head>
 <body>
@@ -401,7 +405,7 @@ const screens = {
     return `
       ${state.owner ? `<a class="li white" href="/admin.html" style="border:2px solid var(--accent)"><span class="ico">${ICON.card}</span><span style="flex:1"><b>Admin panel</b><span class="s">Buyurtmalar, to'lovlar, statistika</span></span><span aria-hidden="true">›</span></a>` : ""}
       ${u ? `<div class="card"><div class="hello">${u.photo ? `<img class="ava" src="${esc(u.photo)}" alt="">` : `<span class="ava" aria-hidden="true">${esc((u.name || "?")[0])}</span>`}<div style="min-width:0"><b style="font-size:18px">${esc(u.name)}</b><p class="small">${esc(u.username ? "@" + u.username : u.email || "")}</p></div></div></div>` : ""}
-      ${u ? studioCreditsBlock() : ""}
+      ${u ? studioCreditsBlock() + studioNavbatBlock() : ""}
       <h2>Buyurtmalarim</h2>
       ${state.orders.length ? orderList(state.orders) : '<p class="small">Hozircha buyurtma yo\'q.</p>'}
       <div class="install card" id="install" hidden></div>
@@ -455,6 +459,7 @@ const screens = {
       ${!info.enabled ? '<p class="err">AI studiya hozir ishlamayapti. Keyinroq urinib ko\'ring.</p>' : ""}`;
     const can = studioCan(kind);
     const thumbs = m.images.map((u, i) => `<span class="th"><img src="${u}" alt=""><button type="button" data-rm="img" data-i="${i}" aria-label="O'chirish">×</button></span>`).join("");
+    const myNv = (info || {}).navbat;
     const site = kind === "vizitka" || kind === "menyu" || kind === "markaz" || kind === "sartarosh", maxImg = STUDIO_MAX.images, vid = kind === "video";
     return `<section class="st-sheet">
       <div class="st-sheet-h"><em aria-hidden="true">${K.e}</em><div><b>${K.l}</b><span>${K.d}</span></div><small>${studioBadge(kind)}</small></div>
@@ -477,7 +482,9 @@ const screens = {
         <div class="field"><label for="s-masters">Ustalar <span class="opt">(ixtiyoriy, har qatorda: ism — nima qiladi)</span></label><textarea id="s-masters" name="masters" rows="3" maxlength="1500" placeholder="Aziz — barber, 8 yillik tajriba&#10;Sardor — bolalar soch olishi">${esc(f.masters || "")}</textarea></div>
         <input name="hours" maxlength="200" placeholder="🕒 Ish vaqti: har kuni 10:00–21:00" value="${esc(f.hours || "")}" class="inp" aria-label="Ish vaqti">
         <div class="field"><label for="s-navbat">🎫 Onlayn navbat <span class="opt">(ixtiyoriy)</span></label><input id="s-navbat" name="navbat" maxlength="300" placeholder="Navbat havolasi: t.me/…?start=nv_…" value="${esc(f.navbat || "")}" class="inp" autocomplete="off">
-          <span class="small">AHdigital Navbat tizimingiz bo'lsa — botdagi yoki QR plakatdagi havolani qo'ying. Saytda «Navbat olish» tugmasi va hozirgi raqam chiqadi. Navbat tizimi yo'qmi? <a href="#buyurtma" style="color:var(--accent-ink);font-weight:700">Ulab beramiz →</a></span></div>` : ""}
+          <span class="small">AHdigital Navbat tizimingiz bo'lsa — botdagi yoki QR plakatdagi havolani qo'ying. Saytda «Navbat olish» tugmasi va hozirgi raqam chiqadi.</span>
+          <label class="tgl"><input type="checkbox" name="navbatNew" value="1" ${f.navbatNew || myNv ? "checked" : ""}> ${myNv ? `🎫 Mening navbat joyimni («${esc(myNv.nomi)}») ulash` : "🎫 Navbat tizimim yo'q — yangisini ochib bering (30 kun bepul, keyin 99 000 so'm/oy)"}</label>
+          <span class="small">Havola yozilgan bo'lsa, o'sha ulanadi.</span></div>` : ""}
         <div class="field"><label>2. ${vid ? "Rasmlar va logo" : "Rasm, video va fayllar"} <span class="opt">(ixtiyoriy)</span></label>
           <div class="up-grid">
             <label class="up"><input type="file" accept="image/*" ${maxImg > 1 ? "multiple" : ""} data-up="images" hidden><em>📷</em><b>Rasmlar</b><span>${m.images.length}/${maxImg}</span></label>
@@ -633,6 +640,39 @@ async function cancelCredits() {
   } catch (e) { state.studio.cancelMsg = e.message; }
   render();
 }
+// Onlayn navbat: studiyada ochilgan joy (sayt natijasi va Men sahifasi)
+function navbatLinkBox(n) {
+  return n.boshqaruv ? `<div class="field"><label>🔑 Boshqaruv havolasi — parol o'rnida</label><div class="caption-box" id="nv-key" style="word-break:break-all">${esc(n.boshqaruv)}</div>
+      <span class="small">«Keyingisi» tugmasi va kutayotganlar ro'yxati shu sahifada. Havolani faqat o'zingizda saqlang: uni bilgan odam navbatni boshqara oladi. Boshqa joyda ko'rsatilmaydi.</span></div>
+      <div class="nv-btns"><button class="btn ghost" type="button" data-act="nv-copy">📋 Nusxalash</button><a class="btn ghost" href="${esc(n.boshqaruv)}" target="_blank" rel="noopener">Ochish</a></div>` : "";
+}
+function navbatTarif(n) { const d = n.muddat ? n.muddat.split("-").reverse().join(".") : ""; return !n.faol ? `⚠️ Muddati tugagan (${d}) — yangi raqam berilmaydi.` : n.sinov ? `🎁 Bepul sinov: ${d} gacha, keyin 99 000 so'm/oy.` : `✅ Obuna: ${d} gacha.`; }
+function studioNavbatNote(n) {
+  if (!n) return "";
+  return `<div class="nv-card"><b>🎫 ${n.yangi ? "Onlayn navbat ochildi" : "Saytga navbatingiz ulandi"}: ${esc(n.nomi)}</b>
+      <p class="small" style="margin:4px 0 0">${navbatTarif(n)} Saytda «Navbat olish» tugmasi va hozirgi raqam chiqadi.</p>
+      ${navbatLinkBox(n)}
+      <a class="btn ghost" style="width:100%" href="${esc(n.plakat)}" target="_blank" rel="noopener">🖨 QR plakat (eshikka yopishtiriladi)</a></div>`;
+}
+function studioNavbatBlock() {
+  const i = state.studio.info, n = i && i.navbat;
+  if (!n) return "";
+  const k = state.studio.nvKey;
+  return `<h2>Onlayn navbat</h2><div class="nv-card"><b>🎫 ${esc(n.nomi)}</b><p class="small" style="margin:4px 0 0">${navbatTarif(n)}</p>
+      ${k ? navbatLinkBox(k) : ""}
+      <div class="nv-btns"><a class="btn ghost" href="${esc(n.plakat)}" target="_blank" rel="noopener">🖨 QR plakat</a><a class="btn ghost" href="${esc(n.ekran)}" target="_blank" rel="noopener">📺 Ekran</a></div>
+      ${k ? "" : `<div class="cancel-box"><button type="button" data-act="nv-rekey" style="color:var(--accent-ink)">Boshqaruv havolasi yo'qoldimi? Yangisini olish</button></div>`}</div>`;
+}
+async function navbatRekey() {
+  if (!confirm((window.T || String)("Yangi boshqaruv havolasi beriladi. Eski havola (planshet yoki telefonda ochilgan bo'lsa) ishlamay qoladi. Davom etasizmi?"))) return;
+  try {
+    const r = await fetch("/api/studio/navbat-kalit", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || "Havola olinmadi.");
+    state.studio.nvKey = d;
+  } catch (e) { alert(e.message); }
+  render();
+}
 function studioResult(r) {
   const K = STUDIO_KINDS[r.kind];
   const head = `<section class="st-done"><div class="confetti" aria-hidden="true">${"<i></i>".repeat(18)}</div>
@@ -655,7 +695,7 @@ function studioResult(r) {
   const T = window.StudioTemplate, lays = ["markaz", "sartarosh", "menyu"].includes(r.kind) && T && T.LAYOUTS ? Object.keys(T.LAYOUTS) : [];
   const names = (T && T.LC && (T.LC[r.data.lang] || T.LC.uz).layouts) || {};
   const pick = lays.length ? `<div class="chips" role="group" aria-label="Maket">${lays.map(l => `<button class="chip" type="button" data-layout="${l}" aria-pressed="${r.layout === l}">${r.layout === l ? "✓ " : ""}${esc(names[l] || l)}</button>`).join("")}</div><p class="small" style="text-align:center;margin:0">Maketni almashtirish bepul — imkoniyat sarflanmaydi.</p>` : "";
-  return `${head}${pick}<div class="phone-mock"><div class="notch"></div><iframe class="studio-frame" title="Sayt ko'rinishi" sandbox="allow-popups allow-popups-to-escape-sandbox" srcdoc="${esc(r.full)}"></iframe></div>
+  return `${head}${pick}${studioNavbatNote(r.navbatNew)}<div class="phone-mock"><div class="notch"></div><iframe class="studio-frame" title="Sayt ko'rinishi" sandbox="allow-popups allow-popups-to-escape-sandbox" srcdoc="${esc(r.full)}"></iframe></div>
       <button class="btn" type="button" data-act="studio-dl" style="width:100%">📥 HTML faylni yuklab olish</button>
       <a class="btn tg" style="width:100%" href="https://t.me/Abdulkhamid_2905?text=${text}" target="_blank" rel="noopener">🌐 Domen olish</a>${tail}`;
 }
@@ -734,6 +774,7 @@ async function sendStudio(form) {
     else { data.media = media; data.layout = "yorqin"; data.full = T ? T.buildSite(st.kind, data.data, data.contacts, { media, layout: data.layout }) : data.html; }
     st.result = data;
     Object.assign(st.info, { credits: data.credits, plan: data.plan }); st.info.kinds[st.kind].left = data.left; st.packs = false;
+    if (data.navbatNew) { const { boshqaruv, yangi, ...nv } = data.navbatNew; st.info.navbat = nv; }
   } catch (e) { st.err = e.message; }
   st.busy = false; render(); scrollTo(0, 0);
 }
@@ -808,6 +849,8 @@ document.addEventListener("click", async e => {
   if (t.dataset.act === "studio-packs") { state.studio.packs = !state.studio.packs; render(); return; }
   if (t.dataset.act === "studio-credits") { state.studio.packs = true; state.studio.toCredits = true; location.hash = "men"; return; }
   if (t.dataset.act === "studio-copy" && state.studio.result) { const txt = document.getElementById("st-cap").textContent; try { await navigator.clipboard.writeText(txt); t.textContent = "✓ Nusxalandi"; } catch { t.textContent = "Nusxalab bo'lmadi — matnni bosib turing"; } return; }
+  if (t.dataset.act === "nv-copy") { const el = document.getElementById("nv-key"); try { await navigator.clipboard.writeText(el.textContent); t.textContent = "✓ Nusxalandi"; } catch { t.textContent = "Havolani bosib turib nusxalang"; } return; }
+  if (t.dataset.act === "nv-rekey") { navbatRekey(); return; }
   if (t.dataset.act === "studio-new") { if (state.studio.result && state.studio.result.videoUrl) URL.revokeObjectURL(state.studio.result.videoUrl); state.studio.result = null; render(); scrollTo(0, 0); return; }
   if (t.dataset.act === "studio-dl" && state.studio.result) {
     const r = state.studio.result;

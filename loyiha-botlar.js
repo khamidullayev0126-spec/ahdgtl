@@ -80,7 +80,7 @@ function createNavbatBot({ store, token = process.env.NAVBAT_BOT_TOKEN, ownerId,
     }
     if (owner && text === "/joylar") {
       const l = navbat.list();
-      return bot.send(chat, l.length ? "🎫 Navbat joylari:\n" + l.map(x => `• ${x.nomi} (id: ${x.id}) — ${x.ochiq ? "ochiq" : "yopiq"}, jami ${x.jami} ta raqam\n  ${!x.faol ? "⚠️ muddati tugagan: " : x.sinov ? "🎁 sinov: " : "✅ obuna: "}${fmt(x.muddat)} gacha\n  📺 ${navbat.links(x.id).ekran}\n  🖨 ${navbat.links(x.id).plakat}`).join("\n") : "Hali navbat joyi yo'q.\n/yangi Sartaroshxona «Ali»");
+      return bot.send(chat, l.length ? "🎫 Navbat joylari:\n" + l.map(x => `• ${x.nomi} (id: ${x.id})${x.manba === "studio" ? " · AI studiyadan" : ""} — ${x.ochiq ? "ochiq" : "yopiq"}, jami ${x.jami} ta raqam\n  ${!x.faol ? "⚠️ muddati tugagan: " : x.sinov ? "🎁 sinov: " : "✅ obuna: "}${fmt(x.muddat)} gacha\n  📺 ${navbat.links(x.id).ekran}\n  🖨 ${navbat.links(x.id).plakat}`).join("\n") : "Hali navbat joyi yo'q.\n/yangi Sartaroshxona «Ali»");
     }
     const uz = owner && text.match(/^\/uzaytir(?:\s+([a-z0-9]{6,12}))?(?:\s+(\d{1,2}))?$/);
     if (uz) {

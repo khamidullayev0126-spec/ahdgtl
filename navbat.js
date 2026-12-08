@@ -134,19 +134,27 @@ function createNavbat({ store, send = async () => {}, botUsername = () => "", to
   const faol = j => !j.muddat || today(now()) <= j.muddat;       // muddati yo'q (eski joy) — cheklovsiz
   const aheadOf = (j, n) => waiting(j).filter(x => x.n < n).length;
 
-  function create(nomi) {
+  function create(nomi, manba) {
     const name = String(nomi || "").replace(/\s+/g, " ").trim().slice(0, 60);
     if (name.length < 2) throw new Error("Joy nomi kerak, masalan: /yangi Sartaroshxona «Ali»");
     let id; do id = crypto.randomBytes(5).toString("hex").slice(0, 8); while (all()[id]);
     const key = crypto.randomBytes(12).toString("base64url");
-    save({ id, nomi: name, kalit: sha(key), yaratildi: new Date(now()).toISOString(), ochiq: true, kun: today(now()), raqam: 0, joriy: 0, list: [], jami: 0, muddat: addDays(today(now()), TRIAL_DAYS), sinov: true });
+    save({ id, nomi: name, kalit: sha(key), yaratildi: new Date(now()).toISOString(), ochiq: true, kun: today(now()), raqam: 0, joriy: 0, list: [], jami: 0, muddat: addDays(today(now()), TRIAL_DAYS), sinov: true, ...(manba ? { manba } : {}) });
+    return { id, key, links: links(id, key) };
+  }
+  /** Yangi boshqaruv kaliti (eski havola ishlamay qoladi) — havola yo'qolganda */
+  function rekey(id) {
+    const j = get(id);
+    if (!j) return null;
+    const key = crypto.randomBytes(12).toString("base64url");
+    j.kalit = sha(key); save(j);
     return { id, key, links: links(id, key) };
   }
   function links(id, key) {
     const site = SITE(), u = botUsername();
     return { boshqaruv: key ? `${site}/navbat/${id}/boshqaruv#${key}` : null, plakat: `${site}/navbat/${id}/plakat`, ekran: `${site}/navbat/${id}`, telegram: u ? `https://t.me/${u}?start=nv_${id}` : null };
   }
-  const list = () => Object.values(all()).map(j => ({ id: j.id, nomi: j.nomi, ochiq: j.ochiq, jami: j.jami || 0, muddat: j.muddat || null, sinov: !!j.sinov, faol: faol(j) }));
+  const list = () => Object.values(all()).map(j => ({ id: j.id, nomi: j.nomi, ochiq: j.ochiq, jami: j.jami || 0, muddat: j.muddat || null, sinov: !!j.sinov, faol: faol(j), manba: j.manba || null }));
   /** To'lov qilindi: muddat `oy` oyga uzaytiriladi (tugagan bo'lsa — bugundan) */
   function extend(id, oy = 1) {
     const j = get(id);
@@ -337,7 +345,7 @@ ol li i{display:block;font:800 9mm Figtree,system-ui;font-style:normal}.f{margin
     app.post("/api/navbat/:id/ochiq", owner((j, b) => setOpen(j.id, b.ochiq)));
   }
 
-  return { create, list, extend, PRICE, links, get, take, leave, status, next, manual, setOpen, mount, keyOk };
+  return { create, rekey, list, extend, PRICE, links, get, take, leave, status, next, manual, setOpen, mount, keyOk };
 }
 
 module.exports = { createNavbat };

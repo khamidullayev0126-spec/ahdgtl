@@ -132,3 +132,63 @@ test("alohida Navbat boti: /yangi yaratadi, QR'dan raqam, boshqaruv kalit bilan,
     assert.deepStrictEqual(h.kutayotganlar, []);
   } finally { await srv.stop(); }
 });
+
+test("AI studiya: navbat tizimi yo'q sartaroshxonaga joy avtomatik ochiladi, kalit saytga tushmaydi", async () => {
+  const TOKEN = "777:navbat-test";
+  const srv = await startServer({ NAVBAT_BOT_TOKEN: TOKEN, STUDIO_FAKE: "1", STUDIO_PAUSED: "0" });
+  try {
+    const base = srv.base;
+    const u = await login(base, 9461, { first_name: "Usta" });
+    const api = (path, body, cookie = u) => fetch(base + path, { method: "POST", headers: { "Content-Type": "application/json", cookie }, body: JSON.stringify(body || {}) }).then(async r => ({ status: r.status, body: await r.json() }));
+    const studio = body => api("/api/studio/sartarosh", { prompt: "Chilonzordagi erkaklar sartaroshxonasi", services: "Soch olish — 60 000 so'm", ...body });
+
+    // Belgilanmasa — joy ochilmaydi
+    const plain = await studio({});
+    assert.strictEqual(plain.status, 200); assert.ok(!plain.body.navbatNew); assert.ok(!plain.body.contacts.navbat);
+
+    const site = await studio({ navbatNew: "1" });
+    assert.strictEqual(site.status, 200, JSON.stringify(site.body));
+    const n = site.body.navbatNew;
+    assert.ok(n && n.yangi && /^[a-z0-9]{6,12}$/.test(n.id), "yangi joy ochilishi kerak");
+    const key = n.boshqaruv.split("#")[1];
+    assert.ok(key && key.length >= 12, "boshqaruv havolasi faqat shu javobda");
+    assert.ok(n.sinov && n.faol && /^\d{4}-\d{2}-\d{2}$/.test(n.muddat), "30 kun bepul sinov");
+    assert.strictEqual(site.body.contacts.navbat.id, n.id);
+    assert.match(site.body.html, /id="navbat"[\s\S]*Navbat olish/);
+    assert.ok(!site.body.html.includes(key), "kalit saytga tushmasin");
+    assert.ok(!JSON.stringify(site.body.contacts).includes(key));
+    assert.strictEqual((await fetch(`${base}/api/navbat/${n.id}`)).status, 200);
+
+    // Kalit ishlaydi; holatda faqat ID va muddat, kalit yo'q
+    const ctl = k => fetch(`${base}/api/navbat/${n.id}/holat`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ k }) });
+    assert.strictEqual((await ctl(key)).status, 200);
+    const info = await (await fetch(base + "/api/studio", { headers: { cookie: u } })).json();
+    assert.strictEqual(info.navbat.id, n.id); assert.ok(!("boshqaruv" in info.navbat)); assert.ok(!JSON.stringify(info).includes(key));
+
+    // Qayta yasash — o'sha joy, kalit o'zgarmaydi, havola qaytarilmaydi
+    const again = await studio({ navbatNew: "1" });
+    assert.strictEqual(again.body.navbatNew.id, n.id); assert.strictEqual(again.body.navbatNew.yangi, false);
+    assert.ok(!("boshqaruv" in again.body.navbatNew));
+    assert.strictEqual((await ctl(key)).status, 200, "eski kalit ishlayveradi");
+
+    // Havola yo'qolsa — yangisi; eskisi ishlamaydi
+    const rk = await api("/api/studio/navbat-kalit");
+    assert.strictEqual(rk.status, 200); const key2 = rk.body.boshqaruv.split("#")[1];
+    assert.notStrictEqual(key2, key);
+    assert.strictEqual((await ctl(key)).status, 403); assert.strictEqual((await ctl(key2)).status, 200);
+
+    // Boshqa foydalanuvchi — o'z joyi yo'q, kalit ololmaydi
+    const other = await login(base, 9462, { first_name: "Boshqa" });
+    assert.strictEqual((await api("/api/studio/navbat-kalit", {}, other)).status, 404);
+    assert.strictEqual((await fetch(base + "/api/studio/navbat-kalit", { method: "POST" })).status, 401);
+
+    // Havola yozilgan bo'lsa — o'sha ulanadi, yangi joy ochilmaydi
+    const withLink = await api("/api/studio/sartarosh", { prompt: "Yunusoboddagi sartaroshxona", navbat: n.id, navbatNew: "1" }, other);
+    assert.strictEqual(withLink.status, 200); assert.ok(!withLink.body.navbatNew); assert.strictEqual(withLink.body.contacts.navbat.id, n.id);
+
+    // Egaga xabar ketadi, unda kalit yo'q
+    const owner = srv.telegram().filter(m => m.method === "sendMessage" && /AI studiyadan yangi Navbat joyi/.test(m.body.text || ""));
+    assert.strictEqual(owner.length, 1, "faqat birinchi ochilishda");
+    assert.ok(!owner[0].body.text.includes(key));
+  } finally { await srv.stop(); }
+});
