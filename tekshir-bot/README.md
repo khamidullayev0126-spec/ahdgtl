@@ -203,6 +203,11 @@ Zaxirada xabar matni yo'q: faqat Telegram ID, til, natijalar va raqamlarning has
 ### Yangilash
 GitHub'ga yangi kod yuklansa (`git push`), Render botni o'zi qayta quradi va ishga tushiradi.
 
+### Xato bo'lsa — Telegram'ga xabar
+Botda yoki serverda kutilmagan xato chiqsa, bot `ADMIN_IDS` dagi adminlarga Telegram'da qisqa xabar yuboradi (`src/xato-xabar.js`):
+qayerda bo'lgani, xato turi va kodning qaysi qatori. Foydalanuvchi yozgan matn xabarga **tushmaydi**; havola, raqam va emaillar yashiriladi.
+Bir xil xato 30 daqiqada bir marta, umuman soatiga 10 tadan ko'p yozilmaydi. Yangi kalit kerak emas — `BOT_TOKEN` va `ADMIN_IDS` yetadi.
+
 ### Muammo bo'lsa
 - **Bot javob bermayapti:** 1 daqiqa kuting (uxlab yotgan bo'lishi mumkin). Keyin Render → **Logs** → `❌` bilan boshlangan qatorni qidiring.
 - **`Webhook o'rnatilmadi`:** `BOT_TOKEN` to'g'ri kiritilganini tekshiring.

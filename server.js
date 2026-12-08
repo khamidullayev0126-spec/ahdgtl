@@ -28,6 +28,9 @@ const PORT = process.env.PORT || 3000;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "admin123";
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || "";
 const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID || "";
+// Xato bo'lsa — egasiga (TELEGRAM_CHAT_ID) Telegram'da qisqa xabar (xato-xabar.js). Testlarda o'chiq.
+const xato = require("./xato-xabar");
+if (!process.env.AHD_TEST) xato.configure({ token: TELEGRAM_BOT_TOKEN, chatIds: [TELEGRAM_CHAT_ID], name: "AHdigital sayti" });
 
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, "data");   // testlar vaqtinchalik papka beradi
 const ORDERS_FILE = path.join(DATA_DIR, "orders.json");
@@ -221,7 +224,7 @@ app.use((req, res, next) => {
 // Papkasiz tuzilishda server fayllari va buyurtmalar brauzerga ko'rinmasin
 if (FLAT) {
   // Server kodi, sozlamalar va ichki papkalar internetdan yashiriladi — QAYSI papkada bo'lishidan qat'i nazar
-  const HIDDEN = /^\/(data|node_modules|fonts|tests|\.github|\.git|github-toliq|testlar|xavfsizlik|play-store|kontent|tekshir-bot|tekshir-android|docs)(\/|$)|(^|\/)(server|bot|agent|call|image|chat|store|auth|payments|legends|legends-darslar|seo|ai-usage|tz|kp|kanal-tarix|studio|marketing)\.js$|(^|\/)(package(-lock)?\.json|render\.yaml|README\.(md|txt)|\.env.*|\.gitignore)$/i;
+  const HIDDEN = /^\/(data|node_modules|fonts|tests|\.github|\.git|github-toliq|testlar|xavfsizlik|play-store|kontent|tekshir-bot|tekshir-android|docs)(\/|$)|(^|\/)(server|bot|agent|call|image|chat|store|auth|payments|legends|legends-darslar|seo|ai-usage|tz|kp|kanal-tarix|studio|marketing|xato-xabar)\.js$|(^|\/)(package(-lock)?\.json|render\.yaml|README\.(md|txt)|\.env.*|\.gitignore)$/i;
   app.use((req, res, next) => (HIDDEN.test(req.path) ? res.status(404).send("Topilmadi") : next()));
 }
 // Eski portfolio manzillari → yangi portfolio.html
@@ -539,14 +542,19 @@ async function runBackups() {
 
 // ---------- To'xtashdan oldin ma'lumotni yozib ulgurish (Render deployda SIGTERM yuboradi) ----------
 let server = null;
-async function shutdown(sig) {
+async function shutdown(sig, code = 0) {
   console.log(`⏹  ${sig}: ma'lumotlar bazaga yozilmoqda...`);
   if (server) server.close();
   await Promise.race([store.flush(), new Promise(r => setTimeout(r, 8000))]);
-  process.exit(0);
+  process.exit(code);
 }
 // Oxirgi himoya: async yo'lakdagi kutilmagan xato serverni o'chirib qo'ymasin (Express 4 ularni ushlamaydi)
-process.on("unhandledRejection", e => console.error("unhandledRejection:", e && e.message));
+process.on("unhandledRejection", e => { console.error("unhandledRejection:", e && e.message); xato.report(e, "unhandledRejection"); });
+// Ushlanmagan xato: jarayon baribir buzilgan — xabar yuborib, ma'lumotni yozib, to'xtaymiz (Render qayta ishga tushiradi)
+process.on("uncaughtException", e => {
+  console.error("uncaughtException:", e && e.stack || e);
+  xato.report(e, "uncaughtException").finally(() => shutdown("uncaughtException", 1));
+});
 process.on("SIGTERM", () => shutdown("SIGTERM"));
 process.on("SIGINT", () => shutdown("SIGINT"));
 
@@ -563,6 +571,15 @@ store.init().catch(err => { console.error("❌", err.message); process.exit(1); 
   app.use((req, res) => {
     if (req.path.startsWith("/api/")) return res.status(404).json({ error: "Topilmadi." });
     res.status(404).sendFile(path.join(PUBLIC_DIR, "404.html"));
+  });
+  // Kutilmagan xato (500): egasiga Telegram xabari, mijozga — sodda javob (ichki tafsilotsiz)
+  app.use((err, req, res, next) => {
+    if (err && (err.type === "entity.parse.failed" || err.type === "entity.too.large")) return res.status(err.status || 400).json({ error: "So'rov noto'g'ri." });
+    console.error("Server xatosi:", req.method, req.path, err && err.message);
+    xato.report(err, `${req.method} ${req.path.replace(/\/[0-9a-f-]{8,}|\/\d{3,}/gi, "/:id")}`);
+    if (res.headersSent) return next(err);
+    if (req.path.startsWith("/api/")) return res.status(500).json({ error: "Serverda xato. Birozdan keyin qayta urinib ko'ring." });
+    res.status(500).send("Serverda xato. Birozdan keyin qayta urinib ko'ring.");
   });
   if (!process.env.AHD_TEST) { setTimeout(runBackups, 60_000); setInterval(runBackups, 24 * 3600_000).unref(); }
   // Obunalar: har oy 1-sanada o'tgan oy hisoboti va tugashdan 3 kun oldin eslatma (soatda bir tekshiradi, har biri bir marta)

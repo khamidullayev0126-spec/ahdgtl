@@ -24,6 +24,7 @@ const { createQala, createQalaHttp } = require("./qala");
 const { createTips } = require("./tips");
 const { isAdmin, adminIds, formatStats } = require("./admin");
 const cache = require("./cache");
+const xato = require("./xato-xabar");
 const { extractNumbers, reportPoints } = require("./checkers/numbers");
 const crypto = require("crypto");
 const { aiCheck, aiImage, enabled: aiEnabled } = require("./checkers/ai");
@@ -622,6 +623,7 @@ function createBot(token, options = {}, deps = {}) {
   // Xato bo'lsa — bot to'xtab qolmasin: log'ga yozamiz, foydalanuvchiga yumshoq javob
   bot.catch(async err => {
     console.error("Bot xatosi:", err.error?.message || err.message);
+    xato.report(err.error || err, "bot (Telegram xabari)");
     try { await err.ctx.reply(t(getLang(err.ctx.from?.id), "error")); } catch { /* javob ham yuborilmasa — jim */ }
   });
 
@@ -713,8 +715,15 @@ function createBot(token, options = {}, deps = {}) {
 // Fayl to'g'ridan-to'g'ri ishga tushirilganda (npm start) — botni ishga tushiramiz.
 // Testlar esa faqat createBot'ni chaqiradi, internetga ulanmaydi.
 if (require.main === module) {
+  // Xato bo'lsa — adminlarga (ADMIN_IDS) Telegram'da qisqa xabar (xato-xabar.js)
+  xato.configure({ token: process.env.BOT_TOKEN, chatIds: adminIds(), name: "Tekshir bot" });
   // Oxirgi himoya: kutilmagan xato bot jarayonini o'chirib qo'ymasin
-  process.on("unhandledRejection", e => console.error("unhandledRejection:", e && e.message));
+  process.on("unhandledRejection", e => { console.error("unhandledRejection:", e && e.message); xato.report(e, "unhandledRejection"); });
+  // Ushlanmagan xato: jarayon baribir buzilgan — xabar yuborib, 3 soniyadan keyin to'xtaymiz (Render qayta ishga tushiradi)
+  process.on("uncaughtException", e => {
+    console.error("uncaughtException:", e && e.stack || e);
+    xato.report(e, "uncaughtException").finally(() => setTimeout(() => process.exit(1), 3000).unref());
+  });
   if (!process.env.BOT_TOKEN) {
     // Aniq sababni aytamiz — qayerdan qidirganimizni ham ko'rsatamiz
     console.error("❌ BOT_TOKEN topilmadi.");
@@ -883,7 +892,7 @@ async function apiCheck(bot, req, res) {
   try { data = JSON.parse(body || "{}"); } catch { return send(400, { error: "JSON xato" }); }
   if (!String(data.text || "").trim() && !(data.file && data.file.name)) return send(400, { error: "bo'sh" });
   try { send(200, await bot.checkForApp(data)); }
-  catch (e) { console.error("API:", e.message); send(500, { error: "xato" }); }
+  catch (e) { console.error("API:", e.message); xato.report(e, "/api/check"); send(500, { error: "xato" }); }
 }
 
 // ---------- /api/family/* — Tekshir Android ilovasi (oila himoyasi) ----------
@@ -906,7 +915,7 @@ async function apiFamily(bot, req, res, action) {
     }
     const r = await bot.familyAlert(data);
     return send({ ok: 200, unknown: 404, limit: 429, bad: 400 }[r], { ok: r === "ok", result: r });
-  } catch (e) { console.error("Oila API:", e.message); send(500, { error: "xato" }); }
+  } catch (e) { console.error("Oila API:", e.message); xato.report(e, "/api/family/" + action); send(500, { error: "xato" }); }
 }
 
 // ---------- Webhook rejimi (serverda) ----------
@@ -945,10 +954,11 @@ function startWebhook(bot, db, base, port = Number(process.env.PORT || 3000), on
     if (req.url === "/api/check") return apiCheck(bot, req, res);
     if (req.url === "/api/family/link") return apiFamily(bot, req, res, "link");
     if (req.url === "/api/family/alert") return apiFamily(bot, req, res, "alert");
-    if (req.method === "POST" && req.url === hookPath) return handle(req, res).catch(e => { console.error("Webhook:", e.message); if (!res.headersSent) { res.writeHead(500); res.end(); } });
+    if (req.method === "POST" && req.url === hookPath) return handle(req, res).catch(e => { console.error("Webhook:", e.message); xato.report(e, "webhook"); if (!res.headersSent) { res.writeHead(500); res.end(); } });
     res.writeHead(404); res.end();
    } catch (e) {   // kutilmagan xato bitta so'rovni buzadi, butun serverni emas
     console.error("So'rov xatosi:", e && e.message);
+    xato.report(e, "HTTP so'rov");
     if (!res.headersSent) { res.writeHead(500); res.end(); } else res.destroy();
    }
   });
