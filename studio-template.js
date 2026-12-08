@@ -232,13 +232,13 @@ ${stickyBar(c, t)}
   const LS = {
     uz: { ...LC.uz, courses: "Xizmatlar", coursesH: "Xizmatlar va narxlar", teachers: "Ustalar", why: "Nega bizga kelishadi", schedule: "Ish vaqti", steps: "Qanday yoziladi",
       pick: "Xizmatni tanlash", nCourses: n => `${n} ta xizmat`, nTeachers: n => `${n} ta usta`,
-      msg: c => `Assalomu alaykum! «${c}» xizmatiga yozilmoqchiman. Qachon bo'sh vaqt bor?`, msgAny: "Assalomu alaykum! Yozilmoqchiman. Qachon bo'sh vaqt bor?", id: "xizmatlar", icList: "✂️", icPeople: "💈", fill: ["💈", "🪒", "💇", "🧴", "✨"] },
+      msg: c => `Assalomu alaykum! «${c}» xizmatiga yozilmoqchiman. Qachon bo'sh vaqt bor?`, msgAny: "Assalomu alaykum! Yozilmoqchiman. Qachon bo'sh vaqt bor?", id: "xizmatlar", icList: "✂️", icPeople: "💈", fill: ["💈", "🪒", "💇", "🧴", "✨"], nvKick: "Onlayn navbat", nvH: "Navbatni uydan oling", nvP: "Telegram orqali raqam oling va ishingizni qilavering — navbatingiz yaqinlashganda xabar keladi.", nvBtn: "Navbat olish", nvNow: "Hozir", nvWait: "Kutayotganlar", nvClosed: "Hozir onlayn navbat olinmayapti — joyida yoziling." },
     ru: { ...LC.ru, courses: "Услуги", coursesH: "Услуги и цены", teachers: "Мастера", why: "Почему выбирают нас", schedule: "Время работы", steps: "Как записаться",
       pick: "Выбрать услугу", nCourses: n => `Услуг: ${n}`, nTeachers: n => `Мастеров: ${n}`,
-      msg: c => `Здравствуйте! Хочу записаться на «${c}». Когда есть свободное время?`, msgAny: "Здравствуйте! Хочу записаться. Когда есть свободное время?", id: "xizmatlar", icList: "✂️", icPeople: "💈", fill: ["💈", "🪒", "💇", "🧴", "✨"] },
+      msg: c => `Здравствуйте! Хочу записаться на «${c}». Когда есть свободное время?`, msgAny: "Здравствуйте! Хочу записаться. Когда есть свободное время?", id: "xizmatlar", icList: "✂️", icPeople: "💈", fill: ["💈", "🪒", "💇", "🧴", "✨"], nvKick: "Онлайн-очередь", nvH: "Займите очередь из дома", nvP: "Получите номер в Telegram и занимайтесь своими делами — когда очередь подойдёт, придёт сообщение.", nvBtn: "Занять очередь", nvNow: "Сейчас", nvWait: "Ожидают", nvClosed: "Сейчас онлайн-очередь не работает — запишитесь на месте." },
     en: { ...LC.en, courses: "Services", coursesH: "Services & prices", teachers: "Our team", why: "Why clients choose us", schedule: "Opening hours", steps: "How to book", enroll: "Book",
       pick: "Choose a service", nCourses: n => `${n} services`, nTeachers: n => `${n} masters`,
-      msg: c => `Hello! I'd like to book "${c}". When are you free?`, msgAny: "Hello! I'd like to book an appointment. When are you free?", id: "xizmatlar", icList: "✂️", icPeople: "💈", fill: ["💈", "🪒", "💇", "🧴", "✨"] }
+      msg: c => `Hello! I'd like to book "${c}". When are you free?`, msgAny: "Hello! I'd like to book an appointment. When are you free?", id: "xizmatlar", icList: "✂️", icPeople: "💈", fill: ["💈", "🪒", "💇", "🧴", "✨"], nvKick: "Online queue", nvH: "Join the queue from home", nvP: "Get a number in Telegram and go about your day — you'll get a message when it's almost your turn.", nvBtn: "Join the queue", nvNow: "Now serving", nvWait: "Waiting", nvClosed: "The online queue is closed right now — please sign up on site." }
   };
   // Kafe / restoran menyusi: o'sha maketlar, har taom yonida «Buyurtma»
   const LK = {
@@ -310,6 +310,9 @@ body{font-family:"${ly.body}",system-ui,-apple-system,"Segoe UI",Roboto,sans-ser
 .faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";font-size:22px;line-height:1;color:${p.accent}}
 .faq details[open] summary::after{content:"–"}.faq details p{margin:0 0 18px;color:${p.muted}}
 .end{text-align:center;background:linear-gradient(135deg,${p.accent},${p.accent2});color:#fff;border-radius:${r + 6}px;padding:44px 24px;width:calc(100% - 40px);max-width:1000px}
+.nv-in{display:flex;align-items:center;justify-content:space-between;gap:20px 32px;flex-wrap:wrap;background:${p.card};border:2px solid ${p.accent};border-radius:${r + 6}px;padding:28px}
+.nv-txt{flex:1 1 320px;min-width:0}.nv-txt h2{margin:6px 0 8px}.nv-txt p{margin:0;color:${p.muted}}
+.nv-live{margin-top:14px!important;display:inline-flex;gap:6px;flex-wrap:wrap;padding:8px 14px;border-radius:999px;background:${p.soft};color:${p.ink}!important;font-weight:600}.nv-live b{color:${p.accent}}
 .end h2{color:#fff;margin-bottom:10px}.end p{margin:0 auto 22px;max-width:520px;opacity:.92}
 .end .btn{background:#fff;color:${p.accent};border-color:#fff}
 .menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;align-items:start}
@@ -406,13 +409,26 @@ ${tints.map((t, i) => `.collage i:nth-child(${i + 1}),.courses .course:nth-child
     else if (lay === "zamonaviy") visual = `<div class="orbit" aria-hidden="true"><b>${esc(d.emoji || k.icList)}</b>${icons.map((x, i) => { const a = (i / Math.max(icons.length, 1)) * 2 * Math.PI - Math.PI / 2; return `<i style="left:${(50 + Math.cos(a) * 44).toFixed(1)}%;top:${(50 + Math.sin(a) * 44).toFixed(1)}%;translate:-50% -50%;animation-delay:${(i * .7).toFixed(1)}s">${esc(x)}</i>`; }).join("")}</div>`;
     else visual = `<div class="collage" aria-hidden="true">${[...new Set([...icons, d.emoji || k.icList, ...k.fill])].slice(0, 6).map((x, i) => `<i style="animation-delay:${(i * .08).toFixed(2)}s">${esc(x)}</i>`).join("")}</div>`;
 
+    // Navbat (faqat sartaroshxona): server mavjud joyni tekshirib beradi; shablon ham havola shaklini tekshiradi
+    const okUrl = u => /^https?:\/\/[^\s"'<>\\]+$/.test(String(u || ""));
+    const nv = opts.kind === "sartarosh" && c.navbat && okUrl(c.navbat.link) && okUrl(c.navbat.api) ? c.navbat : null;
     const btns = [
-      courses.length || cats.length ? `<a class="btn" href="#${k.id}">${esc(k.pick)}</a>` : "",
-      c.telegram ? `<a class="btn ghost" href="https://t.me/${esc(c.telegram)}" target="_blank" rel="noopener">✈️ Telegram</a>` : c.phone ? `<a class="btn ghost" href="tel:${esc(tel(c.phone))}">📞 ${esc(t.call)}</a>` : ""
+      nv ? `<a class="btn" href="${esc(nv.link)}" target="_blank" rel="noopener">🎫 ${esc(k.nvBtn)}</a>` : "",
+      courses.length || cats.length ? `<a class="btn${nv ? " ghost" : ""}" href="#${k.id}">${esc(k.pick)}</a>` : "",
+      nv ? "" : c.telegram ? `<a class="btn ghost" href="https://t.me/${esc(c.telegram)}" target="_blank" rel="noopener">✈️ Telegram</a>` : c.phone ? `<a class="btn ghost" href="tel:${esc(tel(c.phone))}">📞 ${esc(t.call)}</a>` : ""
     ].join("");
     let body = `<nav class="top"><a class="brand" href="#">${brandIc}<span>${esc(d.name)}</span></a>${anyHref ? `<a class="btn" href="${anyHref}"${ext(anyHref)}>${esc(k.enroll)}</a>` : ""}</nav>
 <header class="hero split${photo ? " has-photo" : ""}"><div class="blob b1"></div><div class="blob b2"></div>
   <div class="hero-in"><div class="hero-copy"><span class="eyebrow">${esc(d.emoji || k.icList)} ${esc(d.tagline)}</span><h1>${esc(d.name)}</h1>${d.about ? `<p class="lead">${esc(d.about)}</p>` : ""}${btns ? `<div class="cta">${btns}</div>` : ""}</div>${visual}</div></header>`;
+    if (nv) {
+      const js = v => JSON.stringify(v).replace(/</g, "\\u003c");
+      body += `<section class="nv rise" id="navbat"><div class="nv-in"><div class="nv-txt"><span class="kicker">🎫 ${esc(k.nvKick)}</span><h2>${esc(k.nvH)}</h2><p>${esc(k.nvP)}</p><p class="nv-live" id="nv-live" aria-live="polite" hidden></p></div><a class="btn" href="${esc(nv.link)}" target="_blank" rel="noopener">🎫 ${esc(k.nvBtn)}</a></div></section>
+<script>(function(){var u=${js(nv.api)},L=${js({ now: k.nvNow, wait: k.nvWait, closed: k.nvClosed })},el=document.getElementById("nv-live");
+function b(x){var e=document.createElement("b");e.textContent=String(x);return e}
+function f(){fetch(u,{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;el.textContent="";
+if(!j.faol||!j.ochiq)el.textContent=L.closed;else el.append(L.now+": ",b(j.joriy||"—")," · "+L.wait+": ",b(Number(j.kutmoqda)||0));el.hidden=false}).catch(function(){})}
+f();setInterval(f,30000)})();</script>`;
+    }
 
     if (courses.length) body += `<section id="${k.id}"><span class="kicker">${esc(k.courses)}</span><h2>${esc(k.coursesH)}</h2><div class="courses${courses.length === 4 ? " n4" : ""}">${courses.map((x, i) => {
       const href = enrollHref(c, k.msg(x.title));

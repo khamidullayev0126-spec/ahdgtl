@@ -3,7 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert");
 const crypto = require("crypto");
 const { createNavbat } = require("../navbat");
-const { startServer, OWNER_ID } = require("./helpers");
+const { startServer, OWNER_ID, login } = require("./helpers");
 
 function makeStore() { const m = new Map(); return { get: (k, d) => (m.has(k) ? JSON.parse(JSON.stringify(m.get(k))) : d), set: (k, v) => m.set(k, JSON.parse(JSON.stringify(v))) }; }
 function make(t0 = Date.UTC(2026, 11, 4, 5)) {
@@ -73,7 +73,7 @@ test("yopiq navbat raqam bermaydi; ertasi kuni navbat noldan", () => {
 
 test("alohida Navbat boti: /yangi yaratadi, QR'dan raqam, boshqaruv kalit bilan, chaqiruv xabari", async () => {
   const TOKEN = "222:NAVBAT-TEST";
-  const srv = await startServer({ NAVBAT_BOT_TOKEN: TOKEN });
+  const srv = await startServer({ NAVBAT_BOT_TOKEN: TOKEN, STUDIO_FAKE: "1", STUDIO_PAUSED: "0" });
   try {
     const { base } = srv;
     const secret = crypto.createHash("sha256").update(TOKEN).digest("hex").slice(0, 32);
@@ -94,9 +94,25 @@ test("alohida Navbat boti: /yangi yaratadi, QR'dan raqam, boshqaruv kalit bilan,
     assert.strictEqual(ticket.body.parse_mode, "HTML");
 
     // Sahifalar
-    const pub = await (await fetch(`${base}/api/navbat/${id}`)).json();
+    const pubRes = await fetch(`${base}/api/navbat/${id}`);
+    assert.strictEqual(pubRes.headers.get("access-control-allow-origin"), "*", "studiya saytlari boshqa domendan o'qiydi");
+    const pub = await pubRes.json();
     assert.deepStrictEqual({ nomi: pub.nomi, kutmoqda: pub.kutmoqda, joriy: pub.joriy }, { nomi: "Sartaroshxona Ali", kutmoqda: 1, joriy: 0 });
     assert.ok(!("kutayotganlar" in pub), "ochiq API'da ismlar bo'lmasin");
+    // AI studiya: sartaroshxona sayti shu joyga ulanadi; boshqaruv kaliti saytga tushmaydi
+    const u = await login(base, 9450, { first_name: "Usta" });
+    const studio = body => fetch(base + "/api/studio/sartarosh", { method: "POST", headers: { "Content-Type": "application/json", cookie: u }, body: JSON.stringify({ prompt: "Chilonzordagi erkaklar sartaroshxonasi", services: "Soch olish — 60 000 so'm", ...body }) }).then(async r => ({ status: r.status, body: await r.json() }));
+    const site = await studio({ navbat: `${base}/navbat/${id}/boshqaruv#${key}` });
+    assert.strictEqual(site.status, 200, JSON.stringify(site.body));
+    assert.strictEqual(site.body.contacts.navbat.id, id);
+    assert.ok(site.body.html.includes(`"${base}/api/navbat/${id}"`), "jonli raqam shu joydan o'qiladi");
+    assert.match(site.body.html, /id="navbat"[\s\S]*Navbat olish/);
+    assert.ok(!site.body.html.includes(key) && !JSON.stringify(site.body).includes(key), "boshqaruv kaliti saytga tushmasin");
+    const bad = await studio({ navbat: "https://t.me/x?start=nv_zzzzzzzz" });
+    assert.strictEqual(bad.status, 400); assert.match(bad.body.error, /Navbat havolasi topilmadi/);
+    assert.strictEqual(site.body.left, 2, "topilmagan havola imkoniyatni sarflamaydi");
+    assert.strictEqual((await (await fetch(base + "/api/studio", { headers: { cookie: u } })).json()).kinds.sartarosh.left, 2);
+
     const poster = await (await fetch(`${base}/navbat/${id}/plakat`)).text();
     assert.match(poster, /NAVBATDA TURMANG[\s\S]*<svg/);
     assert.strictEqual((await fetch(`${base}/navbat/${id}`)).status, 200);

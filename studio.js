@@ -145,6 +145,20 @@ function contacts(b) {
   };
 }
 
+// Navbat havolasi → joy ID: t.me/<bot>?start=nv_<id>, …/navbat/<id>[/plakat] yoki ID'ning o'zi
+function navbatId(raw) {
+  const s = cut(raw, 300).toLowerCase();
+  const m = s.match(/(?:start=nv_|\/navbat\/)([a-z0-9]{6,12})(?![a-z0-9])/) || s.match(/^([a-z0-9]{6,12})$/);
+  return m ? m[1] : "";
+}
+// Sartaroshxona saytidagi «Navbat olish»: faqat mavjud joy; boshqaruv kaliti (#…) hech qachon saytga tushmaydi
+function navbatFor(raw, navbat) {
+  const id = navbatId(raw);
+  if (!id || !navbat || !navbat.get(id)) return null;
+  const l = navbat.links(id);
+  return { id, link: l.telegram || l.ekran, api: l.ekran.replace("/navbat/", "/api/navbat/") };
+}
+
 // Bitta emoji: birinchi grafema (👩‍🍳 kabi birikmalar buzilmaydi); oddiy belgi bo'lib chiqmasin (🛡 → 🛡️)
 const SEG = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter("en", { granularity: "grapheme" }) : null;
 function emo(x, def) {
@@ -307,7 +321,7 @@ function fakeTts(lines) {
   return { audio: buf.toString("base64"), mime: "audio/wav", marks: lines.map((_, i) => i * per), words };
 }
 
-function createStudio({ store, claude, budgetUsd, plans, services, notifyOwner = () => {}, tts } = {}) {
+function createStudio({ store, claude, budgetUsd, plans, services, notifyOwner = () => {}, tts, navbat } = {}) {
   const fake = process.env.AHD_TEST === "1" && process.env.STUDIO_FAKE === "1";
   const client = claude || (fake ? fakeClaude() : process.env.ANTHROPIC_API_KEY && aiModel() ? new Anthropic() : null);
   const BUDGET = budgetUsd != null ? budgetUsd : Number(process.env.STUDIO_BUDGET_USD) || 20;
@@ -440,6 +454,11 @@ function createStudio({ store, claude, budgetUsd, plans, services, notifyOwner =
       if (!sourceFor(uid, kind)) return res.status(402).json({ error: "Bu turdagi 3 ta bepul imkoniyat tugadi. Davom etish uchun kredit oling yoki Pro/Max obunasiga o'ting.", limit: true });
       if (cut(req.body.prompt, 400).length < 8) return res.status(400).json({ error: "Biznesingizni bir-ikki gap bilan yozing (kamida 8 belgi)." });
       if (aiUsage.monthSpend("studio") >= BUDGET) return res.status(503).json({ error: "Bu oy AI studiya chegarasiga yetdi. Keyingi oy yana ochiladi yoki Telegram @Abdulkhamid_2905 ga yozing." });
+      let nv = null;
+      if (kind === "sartarosh" && cut(req.body.navbat, 300)) {
+        nv = navbatFor(req.body.navbat, navbat);
+        if (!nv) return res.status(400).json({ error: "Navbat havolasi topilmadi. Navbat botidagi yoki QR plakatdagi havolani nusxalab qo'ying yoki maydonni bo'sh qoldiring." });
+      }
       const last = busy.get(uid) || 0;
       if (Date.now() - last < 15_000) return res.status(429).json({ error: "Biroz kuting — oldingi sayt hali tayyorlanyapti." });
       busy.set(uid, Date.now());
@@ -450,7 +469,7 @@ function createStudio({ store, claude, budgetUsd, plans, services, notifyOwner =
         const source = sourceFor(uid, kind);              // so'rov davomida boshqa so'rov sarflagan bo'lishi mumkin
         if (!source) return res.status(402).json({ error: "Imkoniyatlar tugadi.", limit: true });
         spend(uid, kind, source);
-        const c = contacts(req.body || {}), site = kind === "vizitka" || kind === "menyu" || kind === "markaz" || kind === "sartarosh";
+        const c = { ...contacts(req.body || {}), ...(nv ? { navbat: nv } : {}) }, site = kind === "vizitka" || kind === "menyu" || kind === "markaz" || kind === "sartarosh";
         const st = status(uid);
         const wantVoice = kind === "video" && req.body.voice !== false && req.body.voice !== "0";
         const voice = wantVoice ? await voiceFor(out.data) : undefined;
@@ -466,4 +485,4 @@ function createStudio({ store, claude, budgetUsd, plans, services, notifyOwner =
   return { paused: PAUSED, install, view, status, addCredits, cancelCredits, generate, voiceFor, contacts, clean };
 }
 
-module.exports = { createStudio, studioInfo, emo, FREE, COST, PLAN_LIMIT, SCHEMAS, contacts, clean, slug };
+module.exports = { createStudio, studioInfo, emo, FREE, COST, PLAN_LIMIT, SCHEMAS, contacts, clean, slug, navbatId, navbatFor };

@@ -320,7 +320,8 @@ ol li i{display:block;font:800 9mm Figtree,system-ui;font-style:normal}.f{margin
     app.get("/navbat/:id", async (req, res) => { const j = get(req.params.id); if (!j) return nf(req, res); page(res, screenPage(j, await qr(j), pageLang(req))); });
     app.get("/navbat/:id/plakat", async (req, res) => { const j = get(req.params.id); if (!j) return nf(req, res); page(res, posterPage(j, await qr(j), pageLang(req))); });
     app.get("/navbat/:id/boshqaruv", (req, res) => { const j = get(req.params.id); if (!j) return nf(req, res); page(res, controlPage(j, pageLang(req))); });
-    app.get("/api/navbat/:id", (req, res) => { const j = get(req.params.id); if (!j) return res.sendStatus(404); res.set("Cache-Control", "no-store").json(pub(j)); });
+    // Ochiq holat (raqam, kutayotganlar soni) — AI studiyada yasalgan sartaroshxona saytlari boshqa domendan o'qiydi
+    app.get("/api/navbat/:id", (req, res) => { res.set("Access-Control-Allow-Origin", "*"); const j = get(req.params.id); if (!j) return res.sendStatus(404); res.set("Cache-Control", "no-store").json(pub(j)); });
     // Egasining amallari: kalit body'da (URL'da emas — server loglariga tushmasin)
     const owner = fn => async (req, res) => {
       const j = get(req.params.id);

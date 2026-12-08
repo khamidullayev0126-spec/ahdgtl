@@ -1,7 +1,7 @@
 // AHdigital ilovasi — service worker
 // Ilova internet sekin yoki yo'q bo'lsa ham ochilishi uchun asosiy fayllarni saqlab qo'yadi.
 // Yangilanganda VERSION raqamini oshiring — eski kesh o'chadi.
-const VERSION = "ahd-v35";   // v35 — studiya: alohida anketa sahifasi, kreditlar «Men»da
+const VERSION = "ahd-v36";   // v36 — sartaroshxona sayti Navbat bilan ulanadi
 const SHELL = ["/app.html", "/manifest.json", "/icon-192.png", "/icon-512.png", "/images/logo.svg", "/offline.html"];
 
 self.addEventListener("install", e => {

@@ -244,7 +244,7 @@ tz.mount(app, { rateLimit });
 kp.mount(app, { rateLimit });   // mijoz kirmasdan ochadi — shuning uchun kirish tekshiruvidan oldin
 navbat.mount(app);   // QR navbat: ekran, plakat, boshqaruv — kirishsiz
 kitob.mount(app);    // oilaviy kitob sahifasi — kalit bilan, kirishsiz
-if (auth) { auth.install(app); app.use(auth.gate); teams.mount(app); plans.mount(app); studio = createStudio({ store, plans, services: SERVICES, notifyOwner: t => bot && bot.sendOwner(t) }); studio.install(app); }   // AI studiya — studio.js
+if (auth) { auth.install(app); app.use(auth.gate); teams.mount(app); plans.mount(app); studio = createStudio({ store, plans, services: SERVICES, navbat, notifyOwner: t => bot && bot.sendOwner(t) }); studio.install(app); }   // AI studiya — studio.js
 else app.get("/api/auth/config", (req, res) => res.json({ bot: "", google: "", email: false }));
 
 // Bosh sahifa: Google uchun JSON-LD (xizmatlar, narxlar, savol-javoblar) server o'zi qo'shadi — seo.js

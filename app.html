@@ -225,10 +225,10 @@
   </style>
   <script src="/news.js?v=6"></script>
   <script src="/src.js?v=1"></script>
-  <script src="/studio-template.js?v=8"></script>
+  <script src="/studio-template.js?v=9"></script>
   <script src="/vendor/mp4-muxer.js?v=1" defer></script>
   <script src="/studio-video.js?v=3" defer></script>
-  <script src="/i18n-app.js?v=4"></script>
+  <script src="/i18n-app.js?v=5"></script>
   <script src="/i18n.js"></script>
 </head>
 <body>
@@ -478,7 +478,9 @@ const screens = {
         ${kind === "sartarosh" ? `<input name="name" maxlength="60" placeholder="💈 Nomi (masalan: Usta Barber)" value="${esc(f.name || "")}" class="inp" aria-label="Sartaroshxona nomi">
         <div class="field"><label for="s-services">Xizmatlar <span class="opt">(har qatorda bittadan: nomi — narxi — necha daqiqa)</span></label><textarea id="s-services" name="services" rows="4" maxlength="2500" placeholder="Soch olish — 60 000 so'm — 40 daqiqa&#10;Soqol — 30 000 so'm&#10;Bolalar soch olishi — 40 000 so'm">${esc(f.services || "")}</textarea><span class="small">Narxni yozmasangiz, saytda narx chiqmaydi — AI narx o'ylab topmaydi.</span></div>
         <div class="field"><label for="s-masters">Ustalar <span class="opt">(ixtiyoriy, har qatorda: ism — nima qiladi)</span></label><textarea id="s-masters" name="masters" rows="3" maxlength="1500" placeholder="Aziz — barber, 8 yillik tajriba&#10;Sardor — bolalar soch olishi">${esc(f.masters || "")}</textarea></div>
-        <input name="hours" maxlength="200" placeholder="🕒 Ish vaqti: har kuni 10:00–21:00" value="${esc(f.hours || "")}" class="inp" aria-label="Ish vaqti">` : ""}
+        <input name="hours" maxlength="200" placeholder="🕒 Ish vaqti: har kuni 10:00–21:00" value="${esc(f.hours || "")}" class="inp" aria-label="Ish vaqti">
+        <div class="field"><label for="s-navbat">🎫 Onlayn navbat <span class="opt">(ixtiyoriy)</span></label><input id="s-navbat" name="navbat" maxlength="300" placeholder="Navbat havolasi: t.me/…?start=nv_…" value="${esc(f.navbat || "")}" class="inp" autocomplete="off">
+          <span class="small">AHdigital Navbat tizimingiz bo'lsa — botdagi yoki QR plakatdagi havolani qo'ying. Saytda «Navbat olish» tugmasi va hozirgi raqam chiqadi. Navbat tizimi yo'qmi? <a href="#buyurtma" style="color:var(--accent-ink);font-weight:700">Ulab beramiz →</a></span></div>` : ""}
         <div class="field"><label>2. ${kind === "post" ? "Fon rasmi va logo" : kind === "slayd" || vid ? "Rasmlar va logo" : "Rasm, video va fayllar"} <span class="opt">(ixtiyoriy)</span></label>
           <div class="up-grid">
             <label class="up"><input type="file" accept="image/*" ${maxImg > 1 ? "multiple" : ""} data-up="images" hidden><em>📷</em><b>${kind === "post" ? "Rasm" : "Rasmlar"}</b><span>${m.images.length}/${maxImg}</span></label>

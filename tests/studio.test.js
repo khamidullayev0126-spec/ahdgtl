@@ -4,7 +4,7 @@ const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const { startServer, login, OWNER_ID } = require("./helpers");
 const { buildSite, buildSlides } = require("../studio-template");
-const { contacts, slug } = require("../studio");
+const { contacts, slug, navbatId, navbatFor } = require("../studio");
 
 let srv, base, me;
 const J = { "Content-Type": "application/json" };
@@ -379,4 +379,38 @@ test("model sozlanmagan bo'lsa studiya o'chiq (kalit bo'lsa ham)", () => {
   } finally {
     for (const [k, v] of [["ANTHROPIC_API_KEY", save.k], ["AI_MODEL", save.m], ["AHD_TEST", save.t], ["STUDIO_PAUSED", save.p]]) v === undefined ? delete process.env[k] : (process.env[k] = v);
   }
+});
+
+// ---------- Sartaroshxona + Navbat ----------
+test("navbat: havoladan joy ID, faqat mavjud joy, kalit saytga tushmaydi", () => {
+  assert.equal(navbatId("https://t.me/ahd_navbat_bot?start=nv_ab12cd34"), "ab12cd34");
+  assert.equal(navbatId("https://www.ah-digital.uz/navbat/ab12cd34/plakat"), "ab12cd34");
+  assert.equal(navbatId("ah-digital.uz/navbat/AB12CD34/boshqaruv#sirli-kalit"), "ab12cd34");
+  assert.equal(navbatId("ab12cd34"), "ab12cd34");
+  assert.equal(navbatId("https://t.me/ahd_navbat_bot"), ""); assert.equal(navbatId("javascript:alert(1)"), ""); assert.equal(navbatId(""), "");
+  const { createNavbat } = require("../navbat");
+  const m = new Map(), store = { get: (k, d) => (m.has(k) ? JSON.parse(JSON.stringify(m.get(k))) : d), set: (k, v) => m.set(k, JSON.parse(JSON.stringify(v))) };
+  const nb = createNavbat({ store, botUsername: () => "ahd_navbat_bot" });
+  const { id, key } = nb.create("Usta Barber");
+  const nv = navbatFor(`https://www.ah-digital.uz/navbat/${id}/boshqaruv#${key}`, nb);
+  assert.deepEqual(nv, { id, link: `https://t.me/ahd_navbat_bot?start=nv_${id}`, api: `https://www.ah-digital.uz/api/navbat/${id}` });
+  assert.ok(!JSON.stringify(nv).includes(key));
+  assert.equal(navbatFor("zzzzzzzz", nb), null); assert.equal(navbatFor(id, null), null);
+});
+
+test("navbat: shablon — tugma, bo'lim va jonli raqam faqat sartaroshxonada va to'g'ri havolada", () => {
+  const nv = { id: "ab12cd34", link: "https://t.me/ahd_navbat_bot?start=nv_ab12cd34", api: "https://www.ah-digital.uz/api/navbat/ab12cd34" };
+  for (const l of Object.keys(LAYOUTS)) {
+    const h = buildSite("sartarosh", salon(), { telegram: "usta", navbat: nv }, { layout: l, kind: "sartarosh" });
+    assert.match(h, /<a class="btn" href="https:\/\/t\.me\/ahd_navbat_bot\?start=nv_ab12cd34"[^>]*>🎫 Navbat olish/);
+    assert.match(h, /<section class="nv rise" id="navbat">/);
+    assert.ok(h.includes('var u="https://www.ah-digital.uz/api/navbat/ab12cd34"'));
+    assert.match(h, /Hozir onlayn navbat olinmayapti/);
+  }
+  const ru = buildSite("sartarosh", salon({ lang: "ru" }), { navbat: nv });
+  assert.match(ru, /Занять очередь/); assert.match(ru, /Онлайн-очередь/);
+  assert.doesNotMatch(buildSite("sartarosh", salon(), { telegram: "usta" }), /<script|id="navbat"/);
+  assert.doesNotMatch(buildSite("markaz", salon(), { navbat: nv }), /id="navbat"|start=nv_/, "faqat sartaroshxonada");
+  for (const bad of [{ ...nv, link: "javascript:alert(1)" }, { ...nv, api: 'https://x.uz/"</script><b>' }])
+    assert.doesNotMatch(buildSite("sartarosh", salon(), { navbat: bad }), /<script|id="navbat"/);
 });
