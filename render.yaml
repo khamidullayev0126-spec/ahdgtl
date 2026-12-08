@@ -18,6 +18,10 @@ services:
         sync: false
       - key: ANTHROPIC_API_KEY
         sync: false
+      - key: AI_MODEL              # Claude modeli: studiya va admin agenti (nomi Render'da yoziladi, kodda emas)
+        sync: false
+      - key: AI_MODEL_FAST         # sayt chati va Telegram bot uchun tezroq model (bo'lmasa AI_MODEL)
+        sync: false
       - key: TELEGRAM_CHANNEL
         value: "@ahdigital_01"
       - key: CALLMEBOT_USER

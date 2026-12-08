@@ -235,3 +235,74 @@ test("AI studiya vaqtincha yopiq (standart holat): yaratish va kredit sotish to'
     assert.equal(o.status, 503, "yopiq studiyaga kredit sotilmasin");
   } finally { await s2.stop(); }
 });
+
+// ---------- O'quv markazi sayti ----------
+const { clean } = require("../studio");
+const { LAYOUTS } = require("../studio-template");
+const center = (over = {}) => ({ lang: "uz", name: "Bilim", tagline: "Bilim maskani", emoji: "📚", palette: "navy", style: "bold", about: "", schedule: "",
+  courses: [{ icon: "📘", title: 'Ingliz tili "Start" <1>', age: "", duration: "", price: "", text: "", points: [] }], teachers: [], highlights: [], steps: [], faq: [], ...over });
+
+test("markaz: anketadan sayt — narx faqat mijoz yozgani, ustoz, «Yozilish» Telegram xabari bilan; limit alohida", async () => {
+  const u = await login(base, 9310, { first_name: "Nodira" });
+  assert.deepEqual((await get("/api/studio", u)).body.kinds.markaz, { used: 0, free: 3, left: 3 });
+  const r = await post("/api/studio/markaz", u, { prompt: "Yunusoboddagi o'quv markazi, maktab o'quvchilari uchun", name: "Bilim Plus",
+    courses: "Ingliz tili Start — 7–12 yosh — 350 000 so'm/oy — 3 oy\nMatematika — 5–9-sinf", teachers: "Dilnoza — ingliz tili", schedule: "Du–Ju 14:00–19:00", telegram: "@bilim_plus", phone: "+998 90 123 45 67" });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.left, 2);
+  assert.match(r.body.filename, /\.html$/);
+  const [eng, math] = r.body.data.courses;
+  assert.equal(eng.price, "350 000 so'm"); assert.equal(eng.age, "7–12 yosh"); assert.equal(eng.duration, "3 oy");
+  assert.equal(math.price, "", "mijoz yozmagan narx (AI o'ylab topgan) olib tashlanadi");
+  assert.equal(r.body.data.teachers[0].name, "Dilnoza");
+  const html = r.body.html;
+  assert.doesNotMatch(html, /<script/i);
+  assert.match(html, /Bilim &lt;Plus&gt;/);
+  assert.match(html, /https:\/\/t\.me\/bilim_plus\?text=/);
+  assert.match(html, /%C2%ABIngliz%20tili%20%5C%22Start%5C%22|%C2%ABIngliz%20tili%20%22Start%22/);
+  assert.match(html, /Ustozlar/); assert.match(html, /Dars vaqti/);
+  assert.equal((await get("/api/studio", u)).body.kinds.vizitka.left, 3, "boshqa tur limiti o'zgarmaydi");
+});
+
+test("markaz: clean — kurssiz javob rad etiladi, ro'yxatlar chegaralanadi, raqamli qiymat manbadan tekshiriladi", () => {
+  assert.equal(clean("markaz", center({ courses: [] }), ""), null);
+  const many = Array.from({ length: 20 }, (_, i) => ({ icon: "📘", title: "Kurs " + i, age: "", duration: "", price: "", text: "", points: [] }));
+  const d = clean("markaz", center({ courses: many, teachers: Array.from({ length: 20 }, (_, i) => ({ name: "U" + i, subject: "", note: "" })) }), "");
+  assert.equal(d.courses.length, 12); assert.equal(d.teachers.length, 12);
+  const src = "IELTS — 15 yoshdan — 1 200 000 so'm";
+  const x = clean("markaz", center({ courses: [{ icon: "🎓", title: "IELTS", age: "15+ yosh", duration: "4 oy", price: "1 200 000 so'm", text: "", points: [] }] }), src).courses[0];
+  assert.equal(x.price, "1 200 000 so'm"); assert.equal(x.age, "15+ yosh"); assert.equal(x.duration, "", "manbada «4» yo'q");
+});
+
+test("markaz shablon: 3 maket, Telegram ham telefon ham bo'lmasa «Yozilish» tugmasi yo'q, ustozsiz bo'lim chiqmaydi, tirnoq buzmaydi", () => {
+  assert.deepEqual(Object.keys(LAYOUTS), ["yorqin", "jiddiy", "zamonaviy"]);
+  const bodies = Object.keys(LAYOUTS).map(l => buildSite("markaz", center(), { telegram: "bilim" }, { layout: l }));
+  bodies.forEach((h, i) => assert.match(h, new RegExp(`class="ly-${Object.keys(LAYOUTS)[i]}"`)));
+  assert.notEqual(bodies[0], bodies[1]);
+  assert.match(buildSite("markaz", center(), {}, { layout: "nope" }), /class="ly-yorqin"/);
+  const none = buildSite("markaz", center(), {});
+  assert.doesNotMatch(none, /t\.me\/[a-z]|href="tel:/);
+  assert.doesNotMatch(none, />Yozilish</);
+  assert.doesNotMatch(none, /Ustozlar/);
+  const tg = buildSite("markaz", center(), { telegram: "bilim" });
+  assert.doesNotMatch(tg, /<1>|"Start"[^%]/, "kurs nomi HTML'da ekranlangan");
+  assert.match(tg, /&quot;Start&quot; &lt;1&gt;/);
+  const phone = buildSite("markaz", center(), { phone: "+998 90 111 22 33" });
+  assert.match(phone, /href="tel:\+998901112233"/);
+  const ru = buildSite("markaz", center({ lang: "ru" }), { telegram: "bilim" });
+  assert.match(ru, /Записаться/); assert.match(ru, /lang="ru"/);
+});
+
+test("model sozlanmagan bo'lsa studiya o'chiq (kalit bo'lsa ham)", () => {
+  const { createStudio } = require("../studio");
+  const save = { k: process.env.ANTHROPIC_API_KEY, m: process.env.AI_MODEL, t: process.env.AHD_TEST, p: process.env.STUDIO_PAUSED };
+  try {
+    process.env.ANTHROPIC_API_KEY = "test"; process.env.AHD_TEST = "0"; process.env.STUDIO_PAUSED = "0";
+    const enabledNow = () => { let e; createStudio({ store: { get: (k, d) => d, set() {} } }).install({ get: (p, fn) => { if (p === "/api/studio") fn({ user: { id: 1 } }, { json: b => { e = b.enabled; } }); }, post() {} }); return e; };
+    process.env.AI_MODEL = "test-model";
+    assert.equal(enabledNow(), true, "model bor — studiya ochiq");
+    delete process.env.AI_MODEL;
+    assert.equal(enabledNow(), false, "model yo'q — studiya o'chiq");
+  } finally {
+    for (const [k, v] of [["ANTHROPIC_API_KEY", save.k], ["AI_MODEL", save.m], ["AHD_TEST", save.t], ["STUDIO_PAUSED", save.p]]) v === undefined ? delete process.env[k] : (process.env[k] = v);
+  }
+});

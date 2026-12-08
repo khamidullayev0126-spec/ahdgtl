@@ -184,6 +184,7 @@ footer .made a{color:${p.accent};font-weight:700}.btn.domain{margin-top:14px;min
 
   // kind: "vizitka" | "menyu"; d — Claude javobi (tozalangan); c — mijoz kiritgan aloqa; m — media (brauzerda)
   function buildSite(kind, d, c = {}, opts = {}) {
+    if (kind === "markaz") return buildCenter(d, c, opts);
     const badge = opts.badge !== false, m = opts.media || {};
     const lang = L[d.lang] ? d.lang : "uz";
     const t = L[lang], p = PALETTES[d.palette] || PALETTES.terracotta, st = STYLES[d.style] || STYLES.bold;
@@ -213,6 +214,207 @@ ${css(p, st)}
 </style>
 </head>
 <body>
+${body}
+${footer(d.name, t, badge)}
+${stickyBar(c, t)}
+</body>
+</html>
+`;
+  }
+
+  // ================= O'quv markazi sayti: 3 maket (mijoz natijada almashtiradi, AI qayta chaqirilmaydi) =================
+  const LAYOUTS = {
+    yorqin:    { font: "Nunito", w: 900, radius: 28, hero: "split", body: "Nunito" },
+    jiddiy:    { font: "Playfair Display", w: 700, radius: 10, hero: "split", body: "Inter" },
+    zamonaviy: { font: "Unbounded", w: 700, radius: 22, hero: "split", body: "Inter" }
+  };
+  const LC = {
+    uz: { courses: "Kurslar", coursesH: "Farzandingizga mos kursni tanlang", teachers: "Ustozlar", why: "Nega bizni tanlashadi", schedule: "Dars vaqti", steps: "Qanday boshlanadi", faq: "Ko'p beriladigan savollar",
+      enroll: "Yozilish", pick: "Kursni tanlash", age: "Kim uchun", dur: "Davomiyligi", price: "Narxi", nCourses: n => `${n} ta kurs`, nTeachers: n => `${n} ta ustoz`,
+      msg: c => `Assalomu alaykum! «${c}» kursiga yozilmoqchiman.`, msgAny: "Assalomu alaykum! Kurslaringiz haqida bilmoqchiman.", layouts: { yorqin: "Yorqin", jiddiy: "Jiddiy", zamonaviy: "Zamonaviy" } },
+    ru: { courses: "Курсы", coursesH: "Выберите курс для ребёнка", teachers: "Преподаватели", why: "Почему выбирают нас", schedule: "Время занятий", steps: "Как начать", faq: "Частые вопросы",
+      enroll: "Записаться", pick: "Выбрать курс", age: "Для кого", dur: "Длительность", price: "Цена", nCourses: n => `Курсов: ${n}`, nTeachers: n => `Преподавателей: ${n}`,
+      msg: c => `Здравствуйте! Хочу записаться на курс «${c}».`, msgAny: "Здравствуйте! Хочу узнать о ваших курсах.", layouts: { yorqin: "Яркий", jiddiy: "Строгий", zamonaviy: "Современный" } },
+    en: { courses: "Courses", coursesH: "Choose the right course", teachers: "Teachers", why: "Why families choose us", schedule: "Class hours", steps: "How to start", faq: "FAQ",
+      enroll: "Enroll", pick: "Choose a course", age: "For", dur: "Duration", price: "Price", nCourses: n => `${n} courses`, nTeachers: n => `${n} teachers`,
+      msg: c => `Hello! I'd like to enroll in the "${c}" course.`, msgAny: "Hello! I'd like to know more about your courses.", layouts: { yorqin: "Bright", jiddiy: "Classic", zamonaviy: "Modern" } }
+  };
+  // «Yozilish»: Telegram bo'lsa — xabar tayyor holda ochiladi; bo'lmasa — qo'ng'iroq; ikkalasi ham bo'lmasa — tugma chiqmaydi
+  function enrollHref(c, msg) {
+    if (c.telegram) return `https://t.me/${esc(c.telegram)}?text=${encodeURIComponent(msg)}`;
+    if (c.phone) return `tel:${esc(tel(c.phone))}`;
+    return "";
+  }
+  const ext = h => /^https:/.test(h) ? ' target="_blank" rel="noopener"' : "";
+  const first = s => { const g = SEGT ? (SEGT.segment(String(s).trim())[Symbol.iterator]().next().value || {}).segment : [...String(s).trim()][0]; return (g || "?").toUpperCase(); };
+  const SEGT = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter("en", { granularity: "grapheme" }) : null;
+
+  function centerCss(p, ly, lay) {
+    const r = ly.radius;
+    const tints = ["#ffe3d6", "#d9f1ff", "#e4f8d9", "#fff1c7", "#efe2ff", "#ffdbe8"];
+    const common = `
+body{font-family:"${ly.body}",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.top{max-width:1100px;margin:0 auto;padding:16px 20px;display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:"${ly.font}",system-ui,sans-serif;font-weight:${ly.w};font-size:19px;min-width:0}
+.brand span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brand img,.brand i{width:38px;height:38px;border-radius:${Math.min(r, 14)}px;object-fit:cover;flex:none;display:grid;place-items:center;font-style:normal;font-size:22px;background:${p.soft}}
+.top .btn{margin-left:auto;min-height:42px;padding:0 18px;font-size:15px;flex:none}
+.hero{padding-top:40px}
+.hero-in{grid-template-columns:1.05fr .95fr}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:${p.accent};background:${p.soft};padding:6px 14px;border-radius:999px;margin-bottom:18px}
+.lead{font-size:clamp(16px,2vw,18px);color:${p.muted};margin:14px 0 0;max-width:540px}
+.facts{display:grid;gap:10px;margin:0;padding:22px;list-style:none;background:${p.card};border-radius:${r}px;box-shadow:0 20px 50px rgba(0,0,0,.08);border:1px solid ${p.soft}}
+.facts li{display:flex;gap:12px;align-items:center;font-weight:700;overflow-wrap:anywhere}
+.facts li span{width:40px;height:40px;border-radius:12px;background:${p.soft};display:grid;place-items:center;flex:none;font-size:20px}
+.courses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.course{display:flex;flex-direction:column;gap:12px;background:${p.card};border-radius:${r}px;padding:24px;border:1px solid ${p.soft};box-shadow:0 12px 34px rgba(0,0,0,.06);min-width:0}
+.c-top{display:flex;gap:14px;align-items:center;min-width:0}
+.c-ic{width:56px;height:56px;border-radius:${Math.min(r, 18)}px;display:grid;place-items:center;font-size:28px;flex:none;background:${p.soft}}
+.course h3{font-size:21px;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips span{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:${p.bg};border:1px solid ${p.soft};color:${p.muted}}
+.course p{margin:0;color:${p.muted}}
+.pts{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.pts li{display:flex;gap:8px;font-weight:600;font-size:15px}.pts li::before{content:"✓";color:${p.accent};font-weight:900}
+.c-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:12px;border-top:1px dashed ${p.soft};flex-wrap:wrap}
+.c-price{font-family:"${ly.font}",system-ui,sans-serif;font-weight:${ly.w};font-size:20px;color:${p.ink}}
+.c-price small{display:block;font:600 12px/1.2 "${ly.body}",system-ui,sans-serif;color:${p.muted}}
+.btn.sm{min-height:44px;padding:0 20px;font-size:15px}
+.teachers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.t-card{display:flex;gap:14px;align-items:center;background:${p.card};border-radius:${r}px;padding:18px;border:1px solid ${p.soft};min-width:0}
+.av{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;flex:none;font-family:"${ly.font}",system-ui,sans-serif;font-weight:${ly.w};font-size:24px;color:#fff;background:linear-gradient(135deg,${p.accent},${p.accent2})}
+.t-card b{display:block;font-size:17px;overflow-wrap:anywhere}.t-card small{display:block;color:${p.accent};font-weight:700}.t-card p{margin:4px 0 0;color:${p.muted};font-size:14px}
+.how{display:grid;grid-template-columns:1.3fr .7fr;gap:18px;align-items:start}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:16px;align-items:flex-start;background:${p.card};border-radius:${r}px;padding:18px 20px;border:1px solid ${p.soft}}
+.steps li::before{content:counter(s);width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:900;background:${p.accent};color:#fff}
+.steps b{display:block;font-size:17px}.steps p{margin:2px 0 0;color:${p.muted};font-size:15px}
+.sched{background:${p.dark};color:#fff;border-radius:${r}px;padding:24px}
+.sched span{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.7}.sched p{margin:8px 0 0;font-size:20px;font-weight:800;line-height:1.35;overflow-wrap:anywhere}
+.faq{display:grid;gap:10px;max-width:820px}
+.faq details{background:${p.card};border-radius:${Math.min(r, 16)}px;border:1px solid ${p.soft};padding:0 20px}
+.faq summary{cursor:pointer;font-weight:800;padding:18px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";font-size:22px;line-height:1;color:${p.accent}}
+.faq details[open] summary::after{content:"–"}.faq details p{margin:0 0 18px;color:${p.muted}}
+.end{text-align:center;background:linear-gradient(135deg,${p.accent},${p.accent2});color:#fff;border-radius:${r + 6}px;padding:44px 24px;width:calc(100% - 40px);max-width:1000px}
+.end h2{color:#fff;margin-bottom:10px}.end p{margin:0 auto 22px;max-width:520px;opacity:.92}
+.end .btn{background:#fff;color:${p.accent};border-color:#fff}
+@media (min-width:760px){.courses.n4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.c-row{padding:14px;gap:12px}.c-row .ic{width:44px;height:44px;font-size:22px;border-radius:12px}
+@media (max-width:759px){.hero-in,.how{grid-template-columns:1fr!important}.top .btn{display:none}.course{padding:20px}.collage{max-width:300px;gap:10px}.orbit{max-width:260px}.orbit i{width:48px;height:48px;font-size:22px;border-radius:14px}.hero{padding-bottom:40px}}`;
+    if (lay === "jiddiy") return common + `
+body{background:#fbfaf7}
+.top{border-bottom:1px solid ${p.soft};max-width:none;padding-left:max(20px,calc(50% - 530px));padding-right:max(20px,calc(50% - 530px))}
+.hero{background:none}.hero .blob{display:none}
+h1{font-size:clamp(36px,6.4vw,62px);font-weight:700}
+.eyebrow{background:none;padding:0;border-radius:0;letter-spacing:.14em;text-transform:uppercase;font-size:12.5px;border-bottom:2px solid ${p.accent};padding-bottom:4px}
+.facts{border-radius:4px;box-shadow:none;border:1px solid ${p.soft};border-top:4px solid ${p.accent}}
+.facts li span{background:none;border:1px solid ${p.soft};border-radius:50%}
+.courses{grid-template-columns:1fr;gap:0;border-top:1px solid ${p.soft}}
+.course{border-radius:0;border:0;border-bottom:1px solid ${p.soft};box-shadow:none;background:none;padding:22px 4px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:8px 28px;align-items:center}
+.course .c-ic{background:none;border:1px solid ${p.soft};border-radius:50%;width:48px;height:48px;font-size:22px}
+.course .pts{grid-column:2;grid-row:1/span 2}.course>p{grid-column:1}
+.c-foot{border:0;padding:0;margin:0;grid-column:3;grid-row:1/span 2;flex-direction:column;align-items:flex-end;text-align:right}
+.btn{border-radius:6px;box-shadow:none}
+.t-card,.steps li,.faq details{border-radius:4px}.av{border-radius:50%;background:${p.ink}}
+.sched{background:${p.ink};border-radius:4px}
+.end{border-radius:4px;background:${p.ink}}.end .btn{color:${p.ink}}
+.why{background:${p.ink};border-radius:4px}
+@media (max-width:759px){.course{grid-template-columns:1fr}.course .pts,.course>p,.c-foot{grid-column:1;grid-row:auto}.c-foot{flex-direction:row;align-items:center;text-align:left}}`;
+    if (lay === "zamonaviy") return common + `
+.top .brand{color:#fff}
+.hero{background:radial-gradient(120% 90% at 85% 0%,${p.accent2}55 0%,transparent 55%),radial-gradient(90% 80% at 0% 100%,${p.accent}66 0%,transparent 60%),${p.bg}}
+.hero .blob{display:none}
+h1{font-size:clamp(34px,6.6vw,64px);letter-spacing:-.03em;background:linear-gradient(100deg,#fff 30%,${p.accent});-webkit-background-clip:text;background-clip:text;color:transparent}
+.eyebrow{background:rgba(255,255,255,.08);color:${p.accent};border:1px solid rgba(255,255,255,.14)}
+.orbit{position:relative;aspect-ratio:1;max-width:420px;margin:0 auto;width:100%;border-radius:50%;border:1px dashed rgba(255,255,255,.18);display:grid;place-items:center}
+.orbit>b{font-size:clamp(80px,14vw,130px);filter:drop-shadow(0 20px 40px ${p.accent}88)}
+.orbit i{position:absolute;width:64px;height:64px;border-radius:20px;display:grid;place-items:center;font-style:normal;font-size:30px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(6px);animation:float 7s ease-in-out infinite}
+.course,.t-card,.steps li,.faq details,.facts{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1);box-shadow:none}
+.course:hover{border-color:${p.accent2}88}
+.c-ic{background:linear-gradient(135deg,${p.accent}55,${p.accent2}33)}
+.chips span{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+.c-price{color:#fff}
+.sched{background:linear-gradient(135deg,${p.accent},${p.accent2})}
+.why{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.c-row{background:rgba(255,255,255,.05)!important;box-shadow:none!important}
+.btn.ghost{background:transparent!important;color:#fff!important;border-color:rgba(255,255,255,.35)!important}
+.bar{background:#000;border:1px solid rgba(255,255,255,.12)}`;
+    // yorqin
+    return common + `
+.hero{background:linear-gradient(180deg,${p.soft} 0%,${p.bg} 100%)}
+h1{font-size:clamp(38px,7.4vw,66px)}
+.collage{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:440px;margin:0 auto;width:100%}
+.collage i{aspect-ratio:1;border-radius:${r}px;display:grid;place-items:center;font-style:normal;font-size:clamp(36px,6vw,54px);box-shadow:0 14px 30px rgba(0,0,0,.08);animation:pop .7s both}
+.collage i:nth-child(odd){transform:rotate(-4deg)}.collage i:nth-child(even){transform:rotate(3deg) translateY(10px)}
+${tints.map((t, i) => `.collage i:nth-child(${i + 1}),.courses .course:nth-child(6n+${i + 1}) .c-ic{background:${t}}`).join("\n")}
+.course{border:2px solid ${p.soft}}.course:hover{transform:translateY(-4px)}
+.steps li::before{background:${p.accent2};color:${p.dark}}`;
+  }
+
+  function buildCenter(d, c = {}, opts = {}) {
+    const badge = opts.badge !== false, m = opts.media || {};
+    const lay = LAYOUTS[opts.layout] ? opts.layout : "yorqin", ly = LAYOUTS[lay];
+    const lang = LC[d.lang] ? d.lang : "uz", t = L[lang], k = LC[lang];
+    let p = PALETTES[d.palette] && d.palette !== "charcoal" ? PALETTES[d.palette] : PALETTES.navy;
+    if (lay === "jiddiy") p = { ...p, bg: "#fbfaf7", card: "#ffffff" };
+    if (lay === "zamonaviy") p = { ...p, bg: p.dark, card: "rgba(255,255,255,.05)", ink: "#f6f3ee", muted: "#bdb7ae", soft: "rgba(255,255,255,.12)", accent: p.accent2, accent2: p.accent };
+    const courses = d.courses || [], teachers = d.teachers || [];
+    const anyHref = enrollHref(c, k.msgAny);
+    const photo = (m.images || []).find(okImg);
+    const brandIc = okImg(m.logo) ? `<img src="${m.logo}" alt="">` : `<i aria-hidden="true">${esc(d.emoji || "📚")}</i>`;
+
+    const factsList = [
+      courses.length ? ["📚", k.nCourses(courses.length)] : null,
+      d.schedule ? ["🕒", d.schedule] : null,
+      teachers.length ? ["👩‍🏫", k.nTeachers(teachers.length)] : null,
+      c.address ? ["📍", c.address] : null
+    ].filter(Boolean);
+    const icons = courses.map(x => x.icon).filter(Boolean).slice(0, 6);
+    let visual;
+    if (photo) visual = `<div class="hero-photo"><img src="${photo}" alt=""></div>`;
+    else if (lay === "jiddiy") visual = factsList.length ? `<ul class="facts">${factsList.map(([i, x]) => `<li><span aria-hidden="true">${esc(i)}</span>${esc(x)}</li>`).join("")}</ul>` : "";
+    else if (lay === "zamonaviy") visual = `<div class="orbit" aria-hidden="true"><b>${esc(d.emoji || "📚")}</b>${icons.map((x, i) => { const a = (i / Math.max(icons.length, 1)) * 2 * Math.PI - Math.PI / 2; return `<i style="left:${(50 + Math.cos(a) * 44).toFixed(1)}%;top:${(50 + Math.sin(a) * 44).toFixed(1)}%;translate:-50% -50%;animation-delay:${(i * .7).toFixed(1)}s">${esc(x)}</i>`; }).join("")}</div>`;
+    else visual = `<div class="collage" aria-hidden="true">${[...new Set([...icons, d.emoji || "📚", "✏️", "🎒", "💡", "📐", "🧠"])].slice(0, 6).map((x, i) => `<i style="animation-delay:${(i * .08).toFixed(2)}s">${esc(x)}</i>`).join("")}</div>`;
+
+    const btns = [
+      courses.length ? `<a class="btn" href="#kurslar">${esc(k.pick)}</a>` : "",
+      c.telegram ? `<a class="btn ghost" href="https://t.me/${esc(c.telegram)}" target="_blank" rel="noopener">✈️ Telegram</a>` : c.phone ? `<a class="btn ghost" href="tel:${esc(tel(c.phone))}">📞 ${esc(t.call)}</a>` : ""
+    ].join("");
+    let body = `<nav class="top"><a class="brand" href="#">${brandIc}<span>${esc(d.name)}</span></a>${anyHref ? `<a class="btn" href="${anyHref}"${ext(anyHref)}>${esc(k.enroll)}</a>` : ""}</nav>
+<header class="hero split${photo ? " has-photo" : ""}"><div class="blob b1"></div><div class="blob b2"></div>
+  <div class="hero-in"><div class="hero-copy"><span class="eyebrow">${esc(d.emoji || "📚")} ${esc(d.tagline)}</span><h1>${esc(d.name)}</h1>${d.about ? `<p class="lead">${esc(d.about)}</p>` : ""}${btns ? `<div class="cta">${btns}</div>` : ""}</div>${visual}</div></header>`;
+
+    if (courses.length) body += `<section id="kurslar"><span class="kicker">${esc(k.courses)}</span><h2>${esc(k.coursesH)}</h2><div class="courses${courses.length === 4 ? " n4" : ""}">${courses.map((x, i) => {
+      const href = enrollHref(c, k.msg(x.title));
+      const chips = [x.age ? `<span title="${esc(k.age)}">👤 ${esc(x.age)}</span>` : "", x.duration ? `<span title="${esc(k.dur)}">⏱ ${esc(x.duration)}</span>` : ""].join("");
+      const foot = (x.price ? `<b class="c-price"><small>${esc(k.price)}</small>${esc(x.price)}</b>` : "<span></span>") + (href ? `<a class="btn sm" href="${href}"${ext(href)}>${esc(k.enroll)}</a>` : "");
+      return `<article class="course rise" style="animation-delay:${(0.06 * i).toFixed(2)}s"><div class="c-top"><span class="c-ic" aria-hidden="true">${esc(x.icon)}</span><div style="min-width:0"><h3>${esc(x.title)}</h3>${chips ? `<div class="chips">${chips}</div>` : ""}</div></div>${x.text ? `<p>${esc(x.text)}</p>` : ""}${(x.points || []).length ? `<ul class="pts">${x.points.map(q => `<li>${esc(q)}</li>`).join("")}</ul>` : ""}${x.price || href ? `<div class="c-foot">${foot}</div>` : ""}</article>`;
+    }).join("")}</div></section>`;
+    if ((d.highlights || []).length) body += `<section class="why"><h2>${esc(k.why)}</h2><div class="grid">${cards(d.highlights, "hl")}</div></section>`;
+    if (teachers.length) body += `<section id="ustozlar"><span class="kicker">${esc(k.teachers)}</span><h2>${esc(k.teachers)}</h2><div class="teachers">${teachers.map(x => `<div class="t-card rise"><span class="av" aria-hidden="true">${esc(first(x.name))}</span><div style="min-width:0"><b>${esc(x.name)}</b>${x.subject ? `<small>${esc(x.subject)}</small>` : ""}${x.note ? `<p>${esc(x.note)}</p>` : ""}</div></div>`).join("")}</div></section>`;
+    if ((d.steps || []).length || d.schedule) body += `<section><h2>${esc(k.steps)}</h2><div class="how">${(d.steps || []).length ? `<ol class="steps">${d.steps.map(x => `<li><div><b>${esc(x.icon)} ${esc(x.title)}</b>${x.text ? `<p>${esc(x.text)}</p>` : ""}</div></li>`).join("")}</ol>` : "<div></div>"}${d.schedule ? `<div class="sched"><span>🕒 ${esc(k.schedule)}</span><p>${esc(d.schedule)}</p></div>` : ""}</div></section>`;
+    body += gallery(m, t) + videoBlock(m, t) + fileBlock(m, t);
+    if ((d.faq || []).length) body += `<section><h2>${esc(k.faq)}</h2><div class="faq">${d.faq.map(x => `<details><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join("")}</div></section>`;
+    if (anyHref) body += `<section class="end rise"><h2>${esc(d.name)}</h2><p>${esc(d.tagline)}</p><a class="btn" href="${anyHref}"${ext(anyHref)}>${esc(k.enroll)}</a></section>`;
+    body += contactBlock(c, t);
+    const fonts = [...new Set([ly.font, ly.body])].map(f => `family=${encodeURIComponent(f)}:wght@400;600;700;800${f === ly.font && ly.w > 800 ? ";900" : ""}`).join("&");
+    return `<!doctype html>
+<html lang="${esc(lang)}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(d.name)}</title>
+<meta name="description" content="${esc(d.tagline)}">
+<meta name="theme-color" content="${p.accent}">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?${fonts}&display=swap" rel="stylesheet">
+<style>
+${css(p, ly)}
+${centerCss(p, ly, lay)}
+</style>
+</head>
+<body class="ly-${lay}">
 ${body}
 ${footer(d.name, t, badge)}
 ${stickyBar(c, t)}
@@ -389,7 +591,7 @@ go(0);})();
 
   // Ichki yordamchilar — studio-video.js ishlatadi
   const _h = { okImg, loadImg, loadFont, rr, wrap, fitText };
-  const api = { buildSite, buildSlides, drawPost, PALETTES, STYLES, esc, _h };
+  const api = { buildSite, buildSlides, drawPost, PALETTES, STYLES, LAYOUTS, LC, esc, _h };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.StudioTemplate = api;
 })(typeof window !== "undefined" ? window : globalThis);

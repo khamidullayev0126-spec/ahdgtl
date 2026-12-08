@@ -4,7 +4,7 @@
   const $ = id => document.getElementById(id);
   const R = window.EXTRA_RENDER;
   const SRC_NAME = { instagram: "Instagram", telegram: "Telegram", youtube: "YouTube", tiktok: "TikTok", facebook: "Facebook", google: "Google", linkedin: "LinkedIn", ilova: "Ilova", boshqa: "Boshqa" };
-  const KIND = { video: "🎬 Video", vizitka: "💳 Vizitka", menyu: "🍽 Menyu", post: "🖼 Post", slayd: "📊 Slayd" };
+  const KIND = { video: "🎬 Video", vizitka: "💳 Vizitka", menyu: "🍽 Menyu", markaz: "🎓 O'quv markazi", post: "🖼 Post", slayd: "📊 Slayd" };
   const CAL_T = { reels: "🎬 Reels", post: "🖼 Post", karusel: "🗂 Karusel", stories: "⏱ Stories", youtube: "▶️ YouTube", boshqa: "📌 Boshqa" };
   const CAL_S = { reja: "Reja", yasalmoqda: "Yasalmoqda", tayyor: "Tayyor", joylandi: "Joylandi" };
   const PLAT = ["instagram", "telegram", "youtube", "tiktok", "facebook", "linkedin", "boshqa"];

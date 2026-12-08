@@ -28,7 +28,7 @@ const PAUSED = () => process.env.STUDIO_PAUSED !== "0";
 const PAUSED_MSG = "AI studiya vaqtincha ishlamayapti — texnik ishlar olib borilmoqda. Tez orada yaxshilab qayta ochamiz.";
 const KEY = "studio-limit";                  // store: { [userId]: { vizitka: n, menyu: n, post: n, slayd: n, credits: n, plan: { "YYYY-MM": n }, orders: [id] } }
 const VISUALS = ["stat", "vs", "checklist", "chat", "progress", "steps", "emoji", "card", "photo"];
-const COST = { vizitka: 1, menyu: 1, post: 1, slayd: 1, video: 1 };
+const COST = { vizitka: 1, menyu: 1, markaz: 1, post: 1, slayd: 1, video: 1 };
 const PLAN_LIMIT = { pro: 50, max: 200 };     // oyiga, hamma turlar birga
 // AI yordamchilar (chat.js, bot.js) uchun qisqa ma'lumot — narxlar services.js dan olinadi
 function studioInfo(services = []) {
@@ -90,6 +90,17 @@ const SCHEMAS = {
       cta: { type: "string" }, outroSay: { type: "string" }, caption: { type: "string" }, hashtags: { type: "array", items: { type: "string" } } },
     required: [...Object.keys(common), "introSay", "scenes", "cta", "outroSay", "caption", "hashtags"]
   },
+  markaz: {
+    type: "object", additionalProperties: false,
+    properties: { ...common, about: { type: "string" }, schedule: { type: "string" },
+      courses: { type: "array", items: { type: "object", additionalProperties: false, properties: {
+        icon: { type: "string" }, title: { type: "string" }, age: { type: "string" }, duration: { type: "string" }, price: { type: "string" },
+        text: { type: "string" }, points: { type: "array", items: { type: "string" } } }, required: ["icon", "title", "age", "duration", "price", "text", "points"] } },
+      teachers: { type: "array", items: { type: "object", additionalProperties: false, properties: { name: { type: "string" }, subject: { type: "string" }, note: { type: "string" } }, required: ["name", "subject", "note"] } },
+      highlights: { type: "array", items: ICON_ITEM }, steps: { type: "array", items: ICON_ITEM },
+      faq: { type: "array", items: { type: "object", additionalProperties: false, properties: { q: { type: "string" }, a: { type: "string" } }, required: ["q", "a"] } } },
+    required: [...Object.keys(common), "about", "schedule", "courses", "teachers", "highlights", "steps", "faq"]
+  },
   slayd: {
     type: "object", additionalProperties: false,
     properties: { ...common, slides: { type: "array", items: { type: "object", additionalProperties: false, properties: {
@@ -103,6 +114,7 @@ const TASK = {
   post: "Instagram post (1080×1350 rasm + matn): headline — rasm ustidagi asosiy gap, 3–7 so'z, diqqatni tortsin; sub — 6–14 so'z; bullets — 0–3 ta juda qisqa band (har biri 2–5 so'z); cta — harakatga chaqiruv 2–4 so'z; caption — post ostidagi matn 2–5 qator, emoji bilan; hashtags — 3–6 ta, # belgisisiz. name — biznes yoki brend nomi.",
   slayd: "Taqdimot slaydlari: name — taqdimot sarlavhasi, tagline — kichik sarlavha; slides — 5–8 ta slayd, har birida title (3–7 so'z), 2–4 ta qisqa band (har biri 3–10 so'z) va bitta emoji; closing — oxirgi slayd uchun 1 gap (rahmat yoki aloqa). Faktlarni o'ylab topma: raqam, foiz va manba faqat mijoz aytgan bo'lsa.",
   vizitka: "Vizitka sayt: 3–6 ta xizmat (services). Narx yozma.",
+  markaz: "O'quv markazi sayti (ota-onalar va o'quvchilar uchun). courses — FAQAT <kurslar> ro'yxatidagi kurslar, shu tartibda; ro'yxat bo'lmasa — tasvirdan 2–4 ta kurs. Har kursda: title — kurs nomi; age — kim uchun (yosh yoki sinf), duration — davomiyligi, price — narxi: uchalasi ham FAQAT mijoz yozgan bo'lsa, mijoz yozganidek, aks holda \"\"; text — 1 gap: kursda nima o'rganiladi; points — 2–3 ta qisqa band (2–5 so'z), faqat kurs nomidan aniq bo'lgan narsa (masalan «Gapirish va tinglash»), raqam, sertifikat va natija va'dasi yozma; icon — fanga mos BITTA emoji. teachers — FAQAT <ustozlar> ro'yxatidagilar, ism mijoz yozganidek; subject — fani; note — mijoz yozgan qisqa ma'lumot yoki \"\"; ro'yxat bo'lmasa — bo'sh ro'yxat. schedule — <dars_vaqti> matnini chiroyli qilib qayta yoz (yangi narsa qo'shma) yoki \"\". about — 1–2 gap. highlights — 3 ta afzallik (mijoz aytgan yoki o'quv markazi turidan aniq: masalan «Kichik guruhlar» — faqat mijoz aytgan bo'lsa; aks holda umumiy: «Tajribali ustozlar» kabi va'da yozma, o'rniga «Har bir o'quvchiga e'tibor» kabi sifat). steps — «Qanday boshlanadi» 3 qadam: 1) yozilish yoki qo'ng'iroq, 2) vaqt va guruhni kelishish, 3) darsni boshlash; bepul sinov darsi yoki chegirmani faqat mijoz aytgan bo'lsa qo'sh. faq — 3–5 ta savol-javob, javob FAQAT mijoz bergan ma'lumotdan; javobini bilmagan savolni yozma. Hamma matn iliq, ota-onaga tushunarli.",
   menyu: "Menyu sayt: mijoz ro'yxatidagi taomlarni bo'limlarga (categories) ajrat. Faqat ro'yxatdagi taomlar va narxlar; narxni mijoz yozganidek qoldir (masalan «25 000 so'm»). Ro'yxat bo'lmasa — tasvirga qarab 2–3 bo'limda 6–10 ta odatiy taom, narxsiz. desc — ixtiyoriy, 3–8 so'z."
 };
 
@@ -129,8 +141,16 @@ function emo(x, def) {
   return g;
 }
 
+// Raqamli qiymat (narx, yosh, muddat) faqat mijoz yozgan raqamlardan iborat bo'lsa qoladi — AI o'ylab topgan narx chiqmaydi
+function fromClient(val, src) {
+  const nums = String(val || "").replace(/(\d)[\s.,'’](?=\d{3}\b)/g, "$1").match(/\d+/g);
+  if (!nums) return val;
+  const hay = String(src || "").replace(/(\d)[\s.,'’](?=\d{3}\b)/g, "$1");
+  return nums.every(n => new RegExp(`(^|\\D)${n}(\\D|$)`).test(hay)) ? val : "";
+}
+
 // ---- Claude javobini tekshirish: hamma maydon matn, uzunlik chegaralangan ----
-function clean(kind, d) {
+function clean(kind, d, src = "") {
   const out = {
     lang: LANGS.includes(d.lang) ? d.lang : "uz",
     name: cut(d.name, 60), tagline: cut(d.tagline, 140),
@@ -151,6 +171,18 @@ function clean(kind, d) {
     out.scenes = (Array.isArray(d.scenes) ? d.scenes : []).slice(0, 6).map(x => ({ emoji: emo(x.emoji, "✨"), label: cut(x.label, 30), title: cut(x.title, 60), text: cut(x.text, 110), say: cut(x.say, 160), visual: vis(x.visual) })).filter(x => x.title);
     Object.assign(out, { introSay: cut(d.introSay, 140), outroSay: cut(d.outroSay, 120), cta: cut(d.cta, 40), caption: String(d.caption || "").slice(0, 1200).trim(), hashtags: strs(d.hashtags, 8, 40).map(h => h.replace(/^#+/, "").replace(/\s+/g, "")) });
     return out.scenes.length >= 2 ? out : null;
+  }
+  if (kind === "markaz") {
+    out.about = cut(d.about, 400);
+    out.schedule = cut(d.schedule, 200);
+    out.courses = (Array.isArray(d.courses) ? d.courses : []).slice(0, 12).map(x => ({ icon: emo(x.icon, "📘"), title: cut(x.title, 70),
+      age: cut(fromClient(x.age, src), 40), duration: cut(fromClient(x.duration, src), 40), price: cut(fromClient(x.price, src), 40),
+      text: cut(x.text, 200), points: strs(x.points, 3, 50) })).filter(x => x.title);
+    out.teachers = (Array.isArray(d.teachers) ? d.teachers : []).slice(0, 12).map(x => ({ name: cut(x.name, 50), subject: cut(x.subject, 60), note: cut(x.note, 120) })).filter(x => x.name);
+    out.highlights = icons(d.highlights).slice(0, 4);
+    out.steps = icons(d.steps).slice(0, 4);
+    out.faq = (Array.isArray(d.faq) ? d.faq : []).slice(0, 6).map(x => ({ q: cut(x.q, 120), a: cut(x.a, 300) })).filter(x => x.q && x.a);
+    return out.courses.length ? out : null;
   }
   if (kind === "slayd") {
     out.slides = (Array.isArray(d.slides) ? d.slides : []).slice(0, 10).map(x => ({ emoji: emo(x.emoji, "✦"), title: cut(x.title, 80), bullets: strs(x.bullets, 5, 140) })).filter(x => x.title);
@@ -182,6 +214,13 @@ function fakeClaude() {
     if (/Instagram post/.test(text)) return { model: "fake", stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: "text", text: JSON.stringify({ ok: true, reason: "", lang: "uz", name: "Shirin Tort", tagline: "", emoji: "🎂", palette: "plum", style: "playful", headline: "Bayramingizga shirin tort", sub: "Ismingiz yozilgan tort — buyurtma bilan", bullets: ["Tabiiy mahsulot", "Yetkazib berish"], cta: "Hozir yozing", caption: "🎂 Tort kerakmi?\nYozing!", hashtags: ["#tort", "samarqand"] }) }] };
     if (/Reels video/.test(text)) return { model: "fake", stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: "text", text: JSON.stringify({ ok: true, reason: "", lang: "uz", name: "Shirin Tort", tagline: "Samarqanddagi uy tortlari", emoji: "🎂", palette: "plum", style: "playful", introSay: "Shirin Tort sizni kutmoqda.", scenes: [{ emoji: "🎉", label: "Muammo", title: "Bayram yaqinmi?", text: "Tort hali tanlanmaganmi?", say: "Bayram yaqin, lekin tort hali yo'qmi?", visual: { type: "chat", big: "", small: "", items: ["Ertaga tug'ilgan kun, tort bormi?", "Bor! Ismingiz bilan yozamiz 🎂"], a: "", b: "", pct: 0 } }, { emoji: "🎂", label: "Yechim", title: "Ismingiz bilan tort", text: "Buyurtma 1 kun oldin", say: "Ismingiz yozilgan tortni bir kun oldin buyurtma qiling.", visual: { type: "stat", big: "1 kun", small: "oldin buyurtma bering", a: "Tabiiy", b: "", pct: 0 } }, { emoji: "🚗", label: "Yetkazish", title: "Uyingizgacha", text: "", say: "Uyingizgacha o'zimiz olib boramiz.", visual: { type: "steps", big: "", small: "", items: ["Yozasiz", "Pishiramiz", "Olib boramiz"], a: "", b: "", pct: 0 } }], cta: "Hozir yozing", outroSay: "Hoziroq yozing!", caption: "🎂 Tort kerakmi?", hashtags: ["#tort"] }) }] };
     if (/Taqdimot slaydlari/.test(text)) return { model: "fake", stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: "text", text: JSON.stringify({ ok: true, reason: "", lang: "uz", name: "Firibgarlikdan himoya", tagline: "Oila uchun 5 qoida", emoji: "🛡", palette: "navy", style: "bold", slides: [{ emoji: "🔐", title: "SMS kodni aytmang", bullets: ["Bank hech qachon so'ramaydi"] }, { emoji: "🔗", title: "Havolani tekshiring", bullets: ["Harfma-harf o'qing"] }], closing: "Rahmat!" }) }] };
+    if (/O'quv markazi sayti/.test(text)) return { model: "fake", stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: "text", text: JSON.stringify({ ok: true, reason: "", lang: /<kurslar>[\s\S]*Английский/.test(text) ? "ru" : "uz", name: "Bilim <Plus>", tagline: "Farzandingiz uchun ishonchli bilim maskani", emoji: "📚", palette: "navy", style: "bold",
+      about: "Yunusoboddagi o'quv markazimizda maktab o'quvchilari uchun kurslar bor.", schedule: "Dushanba–Juma, 14:00–19:00",
+      courses: [{ icon: "🇬🇧", title: "Ingliz tili \"Start\"", age: "7–12 yosh", duration: "3 oy", price: "350 000 so'm", text: "Gapirish va tinglash.", points: ["Gapirish", "Grammatika"] },
+        { icon: "➗", title: "Matematika", age: "5–9-sinf", duration: "6 oy", price: "999 000 so'm", text: "Maktab dasturi.", points: ["Masalalar"] }],
+      teachers: [{ name: "Dilnoza", subject: "Ingliz tili", note: "" }], highlights: [{ icon: "👀", title: "Har bir o'quvchiga e'tibor", text: "Ota-onaga har oy hisobot." }],
+      steps: [{ icon: "✍️", title: "Yoziling", text: "Telegram'da yozing." }, { icon: "🗓", title: "Vaqtni kelishamiz", text: "Guruh tanlanadi." }, { icon: "🎒", title: "Darsni boshlaymiz", text: "Birinchi dars." }],
+      faq: [{ q: "Darslar qachon?", a: "Dushanba–Juma, 14:00–19:00." }] }) }] };
     const menyu = /Menyu sayt/.test(text);
     const data = { ok: true, reason: "", lang: "uz", name: "Shirin <b>Tort</b>", tagline: "Uyda pishirilgan mazali tortlar", emoji: "🎂", palette: "plum", style: "playful",
       about: "Har bir tortni buyurtma asosida pishiramiz.", services: [{ icon: "🎂", title: "Tug'ilgan kun tortlari", text: "Ismingiz yozilgan tort." }],
@@ -314,14 +353,16 @@ function createStudio({ store, claude, budgetUsd, plans, services, notifyOwner =
   async function generate(kind, body) {
     const prompt = cut(body.prompt, 400);
     const items = kind === "menyu" ? String(body.items || "").split("\n").map(l => cut(l, 120)).filter(Boolean).slice(0, 60).join("\n") : "";
+    const extra = kind === "markaz" ? [["kurslar", cut(String(body.courses || "").split("\n").map(l => cut(l, 160)).filter(Boolean).slice(0, 12).join("\n"), 2000)],
+      ["ustozlar", String(body.teachers || "").split("\n").map(l => cut(l, 120)).filter(Boolean).slice(0, 12).join("\n")], ["dars_vaqti", cut(body.schedule, 200)], ["markaz_nomi", cut(body.name, 60)]].filter(x => x[1]) : [];
     const photos = kind === "video" ? Math.max(0, Math.min(6, Math.round(Number(body.photos) || 0))) : 0;
-    const user = `${TASK[kind]}${kind === "video" ? (photos ? `\n\nMijoz ${photos} ta rasm yukladi — 1–2 sahnada visual.type = photo ishlat.` : "\n\nMijoz rasm yuklamadi — photo ishlatma.") : ""}\n\n<mijoz_tasviri>\n${prompt}\n</mijoz_tasviri>` + (items ? `\n\n<taomlar_royxati>\n${items}\n</taomlar_royxati>` : "");
+    const user = `${TASK[kind]}${kind === "video" ? (photos ? `\n\nMijoz ${photos} ta rasm yukladi — 1–2 sahnada visual.type = photo ishlat.` : "\n\nMijoz rasm yuklamadi — photo ishlatma.") : ""}\n\n<mijoz_tasviri>\n${prompt}\n</mijoz_tasviri>` + (items ? `\n\n<taomlar_royxati>\n${items}\n</taomlar_royxati>` : "") + extra.map(([t, v]) => `\n\n<${t}>\n${v}\n</${t}>`).join("");
     const r = await client.beta.messages.create({
       model: aiModel(),
       max_tokens: 8000,
       betas: ["server-side-fallback-2026-07-01"],     // model rad etsa — boshqa modelda avtomatik qayta urinish
       fallbacks: "default",
-      output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMAS[kind] } },
+      output_config: { effort: kind === "markaz" ? "medium" : "low", format: { type: "json_schema", schema: SCHEMAS[kind] } },
       system: SYSTEM,
       messages: [{ role: "user", content: user }]
     });
@@ -331,7 +372,7 @@ function createStudio({ store, claude, budgetUsd, plans, services, notifyOwner =
     const block = (r.content || []).find(b => b.type === "text");
     let d; try { d = JSON.parse(block.text); } catch { return null; }
     if (!d.ok) return { refused: cut(d.reason, 200) || "Bunday sayt yasay olmaymiz." };
-    const data = clean(kind, d);
+    const data = clean(kind, d, extra.map(x => x[1]).join("\n") + "\n" + prompt);
     return data ? { data } : null;
   }
 
@@ -371,7 +412,7 @@ function createStudio({ store, claude, budgetUsd, plans, services, notifyOwner =
         const source = sourceFor(uid, kind);              // so'rov davomida boshqa so'rov sarflagan bo'lishi mumkin
         if (!source) return res.status(402).json({ error: "Imkoniyatlar tugadi.", limit: true });
         spend(uid, kind, source);
-        const c = contacts(req.body || {}), site = kind === "vizitka" || kind === "menyu";
+        const c = contacts(req.body || {}), site = kind === "vizitka" || kind === "menyu" || kind === "markaz";
         const st = status(uid);
         const wantVoice = kind === "video" && req.body.voice !== false && req.body.voice !== "0";
         const voice = wantVoice ? await voiceFor(out.data) : undefined;
