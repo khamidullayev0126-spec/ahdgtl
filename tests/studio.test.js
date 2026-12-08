@@ -292,6 +292,46 @@ test("markaz shablon: 3 maket, Telegram ham telefon ham bo'lmasa «Yozilish» tu
   assert.match(ru, /Записаться/); assert.match(ru, /lang="ru"/);
 });
 
+// ---------- Sartaroshxona sayti ----------
+const salon = (over = {}) => ({ lang: "uz", name: "Usta", tagline: "Sartaroshxona", emoji: "💈", palette: "charcoal", style: "bold", about: "", hours: "",
+  services: [{ icon: "✂️", title: 'Soch "Fade" <1>', duration: "", price: "", text: "" }], masters: [], highlights: [], steps: [], faq: [], ...over });
+
+test("sartarosh: anketadan sayt — narx faqat mijoz yozgani, ustalar, ish vaqti, «Yozilish» xizmat nomi bilan", async () => {
+  const u = await login(base, 9320, { first_name: "Aziz" });
+  assert.deepEqual((await get("/api/studio", u)).body.kinds.sartarosh, { used: 0, free: 3, left: 3 });
+  const r = await post("/api/studio/sartarosh", u, { prompt: "Chilonzordagi erkaklar sartaroshxonasi", name: "Usta Barber",
+    services: "Soch olish — 60 000 so'm — 40 daqiqa\nSoqol — 20 daqiqa", masters: "Aziz — barber", hours: "har kuni 10:00–21:00", telegram: "@usta_barber" });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.left, 2);
+  const [hair, beard] = r.body.data.services;
+  assert.equal(hair.price, "60 000 so'm"); assert.equal(hair.duration, "40 daqiqa");
+  assert.equal(beard.price, "", "mijoz yozmagan narx (AI o'ylab topgan) olib tashlanadi");
+  assert.equal(beard.duration, "20 daqiqa");
+  assert.equal(r.body.data.masters[0].name, "Aziz");
+  const html = r.body.html;
+  assert.doesNotMatch(html, /<script/i);
+  assert.match(html, /Usta &lt;Barber&gt;/);
+  assert.match(html, /https:\/\/t\.me\/usta_barber\?text=/);
+  assert.match(html, /%C2%ABSoch%20olish%C2%BB%20xizmatiga%20yozilmoqchiman/);
+  assert.match(html, /Ustalar/); assert.match(html, /Ish vaqti/); assert.match(html, /id="xizmatlar"/);
+  assert.doesNotMatch(html, /Ustozlar|Dars vaqti|Kurslar/);
+  assert.equal((await get("/api/studio", u)).body.kinds.markaz.left, 3, "boshqa tur limiti o'zgarmaydi");
+});
+
+test("sartarosh: clean va shablon — xizmatsiz rad, narx manbadan, 3 maket, tirnoq buzmaydi", () => {
+  assert.equal(clean("sartarosh", salon({ services: [] }), ""), null);
+  const x = clean("sartarosh", salon({ services: [{ icon: "✂️", title: "Fade", duration: "45 daqiqa", price: "80 000 so'm", text: "" }] }), "Fade — 80 000 so'm").services[0];
+  assert.equal(x.price, "80 000 so'm"); assert.equal(x.duration, "", "manbada «45» yo'q");
+  const bodies = Object.keys(LAYOUTS).map(l => buildSite("sartarosh", salon(), { telegram: "usta" }, { layout: l }));
+  bodies.forEach((h, i) => assert.match(h, new RegExp(`class="ly-${Object.keys(LAYOUTS)[i]}"`)));
+  assert.match(bodies[0], /&quot;Fade&quot; &lt;1&gt;/);
+  assert.doesNotMatch(bodies[0], /Ustalar/, "ustasiz bo'lim chiqmaydi");
+  const none = buildSite("sartarosh", salon(), {});
+  assert.doesNotMatch(none, /t\.me\/[a-z]|href="tel:/);
+  const ru = buildSite("sartarosh", salon({ lang: "ru", masters: [{ name: "Азиз", subject: "Барбер", note: "" }] }), { telegram: "usta" });
+  assert.match(ru, /lang="ru"/); assert.match(ru, /Азиз/);
+});
+
 test("model sozlanmagan bo'lsa studiya o'chiq (kalit bo'lsa ham)", () => {
   const { createStudio } = require("../studio");
   const save = { k: process.env.ANTHROPIC_API_KEY, m: process.env.AI_MODEL, t: process.env.AHD_TEST, p: process.env.STUDIO_PAUSED };

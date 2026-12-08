@@ -441,7 +441,7 @@ const screens = {
     if (st.result) return studioResult(st.result);
     const can = studioCan(kind);
     const thumbs = m.images.map((u, i) => `<span class="th"><img src="${u}" alt=""><button type="button" data-rm="img" data-i="${i}" aria-label="O'chirish">×</button></span>`).join("");
-    const site = kind === "vizitka" || kind === "menyu" || kind === "markaz", maxImg = kind === "post" ? 1 : STUDIO_MAX.images, vid = kind === "video";
+    const site = kind === "vizitka" || kind === "menyu" || kind === "markaz" || kind === "sartarosh", maxImg = kind === "post" ? 1 : STUDIO_MAX.images, vid = kind === "video";
     return `<section class="st-hero"><div class="aurora" aria-hidden="true"></div>
         <span class="kicker">AI studiya · beta</span>
         <p class="h1">Bitta gap yozing —<br><span class="grad">AI qolganini qiladi</span> ✨</p>
@@ -462,6 +462,10 @@ const screens = {
         <div class="field"><label for="s-courses">Kurslar <span class="opt">(har qatorda bittadan: nomi — kim uchun — narxi — davomiyligi)</span></label><textarea id="s-courses" name="courses" rows="4" maxlength="2000" placeholder="Ingliz tili — 7–12 yosh — 350 000 so'm/oy — 3 oy&#10;Matematika — 5–9-sinf — 300 000 so'm/oy&#10;IELTS — 15 yoshdan">${esc(f.courses || "")}</textarea><span class="small">Narxni yozmasangiz, saytda narx chiqmaydi — AI narx o'ylab topmaydi.</span></div>
         <div class="field"><label for="s-teachers">Ustozlar <span class="opt">(ixtiyoriy, har qatorda: ism — fan)</span></label><textarea id="s-teachers" name="teachers" rows="3" maxlength="1500" placeholder="Dilnoza — ingliz tili, IELTS 7.5&#10;Jasur — matematika">${esc(f.teachers || "")}</textarea></div>
         <input name="schedule" maxlength="200" placeholder="🕒 Dars vaqti: Du–Ju 14:00–19:00" value="${esc(f.schedule || "")}" class="inp" aria-label="Dars vaqti">` : ""}
+        ${kind === "sartarosh" ? `<input name="name" maxlength="60" placeholder="💈 Nomi (masalan: Usta Barber)" value="${esc(f.name || "")}" class="inp" aria-label="Sartaroshxona nomi">
+        <div class="field"><label for="s-services">Xizmatlar <span class="opt">(har qatorda bittadan: nomi — narxi — necha daqiqa)</span></label><textarea id="s-services" name="services" rows="4" maxlength="2500" placeholder="Soch olish — 60 000 so'm — 40 daqiqa&#10;Soqol — 30 000 so'm&#10;Bolalar soch olishi — 40 000 so'm">${esc(f.services || "")}</textarea><span class="small">Narxni yozmasangiz, saytda narx chiqmaydi — AI narx o'ylab topmaydi.</span></div>
+        <div class="field"><label for="s-masters">Ustalar <span class="opt">(ixtiyoriy, har qatorda: ism — nima qiladi)</span></label><textarea id="s-masters" name="masters" rows="3" maxlength="1500" placeholder="Aziz — barber, 8 yillik tajriba&#10;Sardor — bolalar soch olishi">${esc(f.masters || "")}</textarea></div>
+        <input name="hours" maxlength="200" placeholder="🕒 Ish vaqti: har kuni 10:00–21:00" value="${esc(f.hours || "")}" class="inp" aria-label="Ish vaqti">` : ""}
         <div class="field"><label>2. ${kind === "post" ? "Fon rasmi va logo" : kind === "slayd" || vid ? "Rasmlar va logo" : "Rasm, video va fayllar"} <span class="opt">(ixtiyoriy)</span></label>
           <div class="up-grid">
             <label class="up"><input type="file" accept="image/*" ${maxImg > 1 ? "multiple" : ""} data-up="images" hidden><em>📷</em><b>${kind === "post" ? "Rasm" : "Rasmlar"}</b><span>${m.images.length}/${maxImg}</span></label>
@@ -475,6 +479,7 @@ const screens = {
         ${kind === "post" ? "" : `<div class="field"><label for="s-phone">3. Aloqa ${kind === "slayd" ? '<span class="opt">(oxirgi slaydda)</span>' : vid ? '<span class="opt">(oxirgi kadrda)</span>' : ""}</label><input id="s-phone" name="phone" inputmode="tel" maxlength="24" placeholder="📞 +998 90 123 45 67" value="${esc(f.phone || "")}"></div>
         <input name="telegram" maxlength="40" placeholder="✈️ Telegram: @username" value="${esc(f.telegram || "")}" class="inp" aria-label="Telegram">
         ${kind === "markaz" ? '<span class="small" style="margin-top:-8px">Telegram yozsangiz, «Yozilish» tugmasi ota-onaga tayyor xabar bilan ochiladi. Bo\'lmasa — telefon raqamingizga qo\'ng\'iroq qilinadi.</span>' : ""}
+        ${kind === "sartarosh" ? '<span class="small" style="margin-top:-8px">Telegram yozsangiz, «Yozilish» tugmasi mijozga tayyor xabar bilan ochiladi: qaysi xizmat va qachon bo\'sh vaqt bor. Bo\'lmasa — telefon raqamingizga qo\'ng\'iroq qilinadi.</span>' : ""}
         <input name="instagram" maxlength="60" placeholder="📸 Instagram: @sahifa" value="${esc(f.instagram || "")}" class="inp" aria-label="Instagram">
         ${site ? `<input name="address" maxlength="140" placeholder="📍 Manzil: Toshkent, Chilonzor" value="${esc(f.address || "")}" class="inp" aria-label="Manzil">` : ""}`}
         ${vid ? `<label class="tgl"><input type="checkbox" data-voice ${st.voice === false ? "" : "checked"}> 🎙 Diktor ovozi (AI o'qib beradi)</label>
@@ -513,6 +518,9 @@ const STUDIO_KINDS = {
   markaz: { e: "🎓", l: "O'quv markazi sayti", d: "Kurslar, ustozlar, dars vaqti va «Yozilish» tugmasi — 3 xil maket", wide: true, isNew: true, q: "Markazingiz haqida 1–2 gap", go: "Saytni yasash", busy: "AI markazingiz saytini yasayapti", done: "Sayt tayyor. Pastdagi tugmalar bilan 3 xil maketdan birini tanlang va faylni yuklab oling. Internetga joylash uchun domen kerak bo'ladi.",
     steps: ["📖 Anketani o'qiyapman", "📚 Kurslarni tartiblayapman", "✍️ Ota-onalar uchun matn yozyapman", "🎨 Maketlarni tayyorlayapman", "🚀 Saytni yig'yapman"],
     ex: [["🇬🇧 Til markazi", "Yunusoboddagi til markazi: maktab o'quvchilari uchun ingliz va rus tili"], ["➗ Matematika", "Matematika va fizika kurslari, olimpiadaga tayyorlov, 5–11-sinflar"], ["💻 IT maktab", "Bolalar uchun dasturlash: Scratch, Python, web sayt yasash"], ["🎓 Abituriyent", "Oliygohga tayyorlov: matematika, ona tili, tarix"]] },
+  sartarosh: { e: "💈", l: "Sartaroshxona sayti", d: "Xizmatlar, narxlar, ustalar, ish vaqti va «Yozilish» tugmasi — 3 xil maket", wide: true, isNew: true, q: "Sartaroshxonangiz haqida 1–2 gap", go: "Saytni yasash", busy: "AI sartaroshxonangiz saytini yasayapti", done: "Sayt tayyor. Pastdagi tugmalar bilan 3 xil maketdan birini tanlang va faylni yuklab oling. Internetga joylash uchun domen kerak bo'ladi.",
+    steps: ["📖 Anketani o'qiyapman", "✂️ Xizmatlarni tartiblayapman", "✍️ Mijozlar uchun matn yozyapman", "🎨 Maketlarni tayyorlayapman", "🚀 Saytni yig'yapman"],
+    ex: [["💈 Erkaklar", "Chilonzordagi erkaklar sartaroshxonasi: soch olish, soqol, bolalar uchun"], ["💇‍♀️ Go'zallik saloni", "Yunusoboddagi ayollar saloni: soch turmagi, bo'yash, manikyur"], ["🧒 Bolalar", "Bolalar sartaroshxonasi: multfilm, o'yinchoqlar, qo'rqmasdan soch olish"], ["🪒 Barbershop", "Zamonaviy barbershop: fade, soqol dizayni, qahva bepul"]] },
   vizitka: { e: "💳", l: "Vizitka sayt", d: "Xizmatlar, rasmlar, aloqa", q: "Biznesingiz haqida 1–2 gap", go: "Saytni yasash", busy: "AI saytingizni yasayapti", done: "Saytingiz tayyor. Faylni yuklab oling — telefon va kompyuterda ochiladi. Internetga joylash uchun domen kerak bo'ladi.",
     steps: ["📖 Biznesingizni o'qiyapman", "✍️ Matnlarni yozyapman", "🎨 Rang va uslub tanlayapman", "🖼 Rasmlaringizni joylayapman", "🚀 Saytni yig'yapman"],
     ex: [["🎂 Tort do'koni", "Samarqandda uyda tort pishiraman: tug'ilgan kun va to'y tortlari, buyurtma asosida"], ["💇 Sartaroshxona", "Chilonzordagi erkaklar sartaroshxonasi: soch olish, soqol, bolalar uchun"], ["🔧 Usta", "Uy ta'miri: santexnika, elektrika, kafel — Toshkent bo'yicha chaqiruv"], ["📚 O'quv markaz", "Ingliz tili va matematika kurslari, maktab o'quvchilari uchun"]] },
@@ -546,7 +554,7 @@ function studioPacks(can) {
   const contact = state.studio.buyContact != null ? state.studio.buyContact : (u.username ? "@" + u.username : (u.email || ""));
   return `<section class="card" style="gap:12px">
     ${can ? "" : `<b style="font-size:17px">Bepul imkoniyatlar tugadi</b>`}
-    <p class="small" style="margin:0">1 kredit = 1 ta video, post, slayd, vizitka, menyu yoki o'quv markazi sayti. Kreditlarning muddati yo'q.</p>
+    <p class="small" style="margin:0">1 kredit = 1 ta video, post, slayd, vizitka, menyu, o'quv markazi yoki sartaroshxona sayti. Kreditlarning muddati yo'q.</p>
     <div class="packs">${packs.map((p, n) => `<button class="pack${n === 1 ? " hot" : ""}" type="button" data-buy="${esc(p.id)}"><em>💎</em><b>${p.credits} kredit</b><span>${fmt(p.price)} so'm</span><small>${fmt(Math.round(p.price / p.credits))} so'm / dona</small></button>`).join("")}</div>
     <input class="inp" id="buy-contact" maxlength="60" placeholder="Telefon yoki Telegram" value="${esc(contact)}" aria-label="Telefon yoki Telegram">
     ${state.studio.buyErr ? `<p class="err" role="alert">${esc(state.studio.buyErr)}</p>` : ""}
@@ -634,7 +642,7 @@ function studioResult(r) {
   if (r.kind === "slayd") return `${head}<div class="deck-mock"><iframe title="Taqdimot" sandbox="allow-scripts allow-modals" srcdoc="${esc(r.full)}"></iframe></div>
       <button class="btn" type="button" data-act="studio-dl" style="width:100%">📥 Taqdimotni yuklab olish</button>${tail}`;
   const text = encodeURIComponent(`Assalomu alaykum! AHdigital AI studiyasida «${r.data.name}» saytini yasadim. Domen olib, internetga joylamoqchiman.`);
-  const T = window.StudioTemplate, lays = r.kind === "markaz" && T && T.LAYOUTS ? Object.keys(T.LAYOUTS) : [];
+  const T = window.StudioTemplate, lays = (r.kind === "markaz" || r.kind === "sartarosh") && T && T.LAYOUTS ? Object.keys(T.LAYOUTS) : [];
   const names = (T && T.LC && (T.LC[r.data.lang] || T.LC.uz).layouts) || {};
   const pick = lays.length ? `<div class="chips" role="group" aria-label="Maket">${lays.map(l => `<button class="chip" type="button" data-layout="${l}" aria-pressed="${r.layout === l}">${r.layout === l ? "✓ " : ""}${esc(names[l] || l)}</button>`).join("")}</div><p class="small" style="text-align:center;margin:0">Maketni almashtirish bepul — imkoniyat sarflanmaydi.</p>` : "";
   return `${head}${pick}<div class="phone-mock"><div class="notch"></div><iframe class="studio-frame" title="Sayt ko'rinishi" sandbox="allow-popups allow-popups-to-escape-sandbox" srcdoc="${esc(r.full)}"></iframe></div>

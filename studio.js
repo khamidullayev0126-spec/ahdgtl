@@ -28,7 +28,7 @@ const PAUSED = () => process.env.STUDIO_PAUSED !== "0";
 const PAUSED_MSG = "AI studiya vaqtincha ishlamayapti — texnik ishlar olib borilmoqda. Tez orada yaxshilab qayta ochamiz.";
 const KEY = "studio-limit";                  // store: { [userId]: { vizitka: n, menyu: n, post: n, slayd: n, credits: n, plan: { "YYYY-MM": n }, orders: [id] } }
 const VISUALS = ["stat", "vs", "checklist", "chat", "progress", "steps", "emoji", "card", "photo"];
-const COST = { vizitka: 1, menyu: 1, markaz: 1, post: 1, slayd: 1, video: 1 };
+const COST = { vizitka: 1, menyu: 1, markaz: 1, sartarosh: 1, post: 1, slayd: 1, video: 1 };
 const PLAN_LIMIT = { pro: 50, max: 200 };     // oyiga, hamma turlar birga
 // AI yordamchilar (chat.js, bot.js) uchun qisqa ma'lumot — narxlar services.js dan olinadi
 function studioInfo(services = []) {
@@ -101,6 +101,16 @@ const SCHEMAS = {
       faq: { type: "array", items: { type: "object", additionalProperties: false, properties: { q: { type: "string" }, a: { type: "string" } }, required: ["q", "a"] } } },
     required: [...Object.keys(common), "about", "schedule", "courses", "teachers", "highlights", "steps", "faq"]
   },
+  sartarosh: {
+    type: "object", additionalProperties: false,
+    properties: { ...common, about: { type: "string" }, hours: { type: "string" },
+      services: { type: "array", items: { type: "object", additionalProperties: false, properties: {
+        icon: { type: "string" }, title: { type: "string" }, duration: { type: "string" }, price: { type: "string" }, text: { type: "string" } }, required: ["icon", "title", "duration", "price", "text"] } },
+      masters: { type: "array", items: { type: "object", additionalProperties: false, properties: { name: { type: "string" }, subject: { type: "string" }, note: { type: "string" } }, required: ["name", "subject", "note"] } },
+      highlights: { type: "array", items: ICON_ITEM }, steps: { type: "array", items: ICON_ITEM },
+      faq: { type: "array", items: { type: "object", additionalProperties: false, properties: { q: { type: "string" }, a: { type: "string" } }, required: ["q", "a"] } } },
+    required: [...Object.keys(common), "about", "hours", "services", "masters", "highlights", "steps", "faq"]
+  },
   slayd: {
     type: "object", additionalProperties: false,
     properties: { ...common, slides: { type: "array", items: { type: "object", additionalProperties: false, properties: {
@@ -115,6 +125,7 @@ const TASK = {
   slayd: "Taqdimot slaydlari: name — taqdimot sarlavhasi, tagline — kichik sarlavha; slides — 5–8 ta slayd, har birida title (3–7 so'z), 2–4 ta qisqa band (har biri 3–10 so'z) va bitta emoji; closing — oxirgi slayd uchun 1 gap (rahmat yoki aloqa). Faktlarni o'ylab topma: raqam, foiz va manba faqat mijoz aytgan bo'lsa.",
   vizitka: "Vizitka sayt: 3–6 ta xizmat (services). Narx yozma.",
   markaz: "O'quv markazi sayti (ota-onalar va o'quvchilar uchun). courses — FAQAT <kurslar> ro'yxatidagi kurslar, shu tartibda; ro'yxat bo'lmasa — tasvirdan 2–4 ta kurs. Har kursda: title — kurs nomi; age — kim uchun (yosh yoki sinf), duration — davomiyligi, price — narxi: uchalasi ham FAQAT mijoz yozgan bo'lsa, mijoz yozganidek, aks holda \"\"; text — 1 gap: kursda nima o'rganiladi; points — 2–3 ta qisqa band (2–5 so'z), faqat kurs nomidan aniq bo'lgan narsa (masalan «Gapirish va tinglash»), raqam, sertifikat va natija va'dasi yozma; icon — fanga mos BITTA emoji. teachers — FAQAT <ustozlar> ro'yxatidagilar, ism mijoz yozganidek; subject — fani; note — mijoz yozgan qisqa ma'lumot yoki \"\"; ro'yxat bo'lmasa — bo'sh ro'yxat. schedule — <dars_vaqti> matnini chiroyli qilib qayta yoz (yangi narsa qo'shma) yoki \"\". about — 1–2 gap. highlights — 3 ta afzallik (mijoz aytgan yoki o'quv markazi turidan aniq: masalan «Kichik guruhlar» — faqat mijoz aytgan bo'lsa; aks holda umumiy: «Tajribali ustozlar» kabi va'da yozma, o'rniga «Har bir o'quvchiga e'tibor» kabi sifat). steps — «Qanday boshlanadi» 3 qadam: 1) yozilish yoki qo'ng'iroq, 2) vaqt va guruhni kelishish, 3) darsni boshlash; bepul sinov darsi yoki chegirmani faqat mijoz aytgan bo'lsa qo'sh. faq — 3–5 ta savol-javob, javob FAQAT mijoz bergan ma'lumotdan; javobini bilmagan savolni yozma. Hamma matn iliq, ota-onaga tushunarli.",
+  sartarosh: "Sartaroshxona yoki go'zallik saloni sayti. services — FAQAT <xizmatlar> ro'yxatidagi xizmatlar, shu tartibda; ro'yxat bo'lmasa — tasvirdan 3–5 ta odatiy xizmat. Har xizmatda: title — nomi; price — narxi, duration — qancha vaqt olishi: ikkalasi ham FAQAT mijoz yozgan bo'lsa, mijoz yozganidek, aks holda \"\"; text — 1 qisqa gap (masalan «Klassik yoki zamonaviy soch turmagi»), va'da va raqam yozma; icon — mos BITTA emoji. masters — FAQAT <ustalar> ro'yxatidagilar, ism mijoz yozganidek; subject — nima qiladi (masalan «Barber», «Stilist»); note — mijoz yozgan qisqa ma'lumot yoki \"\"; ro'yxat bo'lmasa — bo'sh ro'yxat. hours — <ish_vaqti> matnini chiroyli qilib qayta yoz (yangi narsa qo'shma) yoki \"\". about — 1–2 gap. highlights — 3 ta afzallik: mijoz aytgan narsa yoki sifat (masalan «Toza va steril asboblar» — faqat mijoz aytgan bo'lsa; aks holda «Shoshilmasdan, e'tibor bilan» kabi umumiy sifat), raqam va mukofot yozma. steps — «Qanday yoziladi» 3 qadam: 1) xizmatni tanlab yozish yoki qo'ng'iroq, 2) qulay vaqtni kelishish, 3) kelish; chegirma yoki aksiyani faqat mijoz aytgan bo'lsa qo'sh. faq — 3–4 ta savol-javob, javob FAQAT mijoz bergan ma'lumotdan; javobini bilmagan savolni yozma.",
   menyu: "Menyu sayt: mijoz ro'yxatidagi taomlarni bo'limlarga (categories) ajrat. Faqat ro'yxatdagi taomlar va narxlar; narxni mijoz yozganidek qoldir (masalan «25 000 so'm»). Ro'yxat bo'lmasa — tasvirga qarab 2–3 bo'limda 6–10 ta odatiy taom, narxsiz. desc — ixtiyoriy, 3–8 so'z."
 };
 
@@ -184,6 +195,17 @@ function clean(kind, d, src = "") {
     out.faq = (Array.isArray(d.faq) ? d.faq : []).slice(0, 6).map(x => ({ q: cut(x.q, 120), a: cut(x.a, 300) })).filter(x => x.q && x.a);
     return out.courses.length ? out : null;
   }
+  if (kind === "sartarosh") {
+    out.about = cut(d.about, 400);
+    out.hours = cut(d.hours, 200);
+    out.services = (Array.isArray(d.services) ? d.services : []).slice(0, 20).map(x => ({ icon: emo(x.icon, "✂️"), title: cut(x.title, 70),
+      duration: cut(fromClient(x.duration, src), 40), price: cut(fromClient(x.price, src), 40), text: cut(x.text, 160) })).filter(x => x.title);
+    out.masters = (Array.isArray(d.masters) ? d.masters : []).slice(0, 12).map(x => ({ name: cut(x.name, 50), subject: cut(x.subject, 60), note: cut(x.note, 120) })).filter(x => x.name);
+    out.highlights = icons(d.highlights).slice(0, 4);
+    out.steps = icons(d.steps).slice(0, 4);
+    out.faq = (Array.isArray(d.faq) ? d.faq : []).slice(0, 6).map(x => ({ q: cut(x.q, 120), a: cut(x.a, 300) })).filter(x => x.q && x.a);
+    return out.services.length ? out : null;
+  }
   if (kind === "slayd") {
     out.slides = (Array.isArray(d.slides) ? d.slides : []).slice(0, 10).map(x => ({ emoji: emo(x.emoji, "✦"), title: cut(x.title, 80), bullets: strs(x.bullets, 5, 140) })).filter(x => x.title);
     out.closing = cut(d.closing, 160);
@@ -221,6 +243,10 @@ function fakeClaude() {
       teachers: [{ name: "Dilnoza", subject: "Ingliz tili", note: "" }], highlights: [{ icon: "👀", title: "Har bir o'quvchiga e'tibor", text: "Ota-onaga har oy hisobot." }],
       steps: [{ icon: "✍️", title: "Yoziling", text: "Telegram'da yozing." }, { icon: "🗓", title: "Vaqtni kelishamiz", text: "Guruh tanlanadi." }, { icon: "🎒", title: "Darsni boshlaymiz", text: "Birinchi dars." }],
       faq: [{ q: "Darslar qachon?", a: "Dushanba–Juma, 14:00–19:00." }] }) }] };
+    if (/Sartaroshxona yoki go'zallik saloni sayti/.test(text)) return { model: "fake", stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: "text", text: JSON.stringify({ ok: true, reason: "", lang: "uz", name: "Usta <Barber>", tagline: "Chilonzordagi erkaklar sartaroshxonasi", emoji: "💈", palette: "charcoal", style: "bold",
+      about: "Soch olish va soqol.", hours: "Har kuni 10:00–21:00",
+      services: [{ icon: "✂️", title: "Soch olish", duration: "40 daqiqa", price: "60 000 so'm", text: "Klassik yoki zamonaviy." }, { icon: "🪒", title: "Soqol", duration: "20 daqiqa", price: "777 000 so'm", text: "Ustara bilan." }],
+      masters: [{ name: "Aziz", subject: "Barber", note: "" }], highlights: [], steps: [{ icon: "✍️", title: "Yoziling", text: "" }], faq: [] }) }] };
     const menyu = /Menyu sayt/.test(text);
     const data = { ok: true, reason: "", lang: "uz", name: "Shirin <b>Tort</b>", tagline: "Uyda pishirilgan mazali tortlar", emoji: "🎂", palette: "plum", style: "playful",
       about: "Har bir tortni buyurtma asosida pishiramiz.", services: [{ icon: "🎂", title: "Tug'ilgan kun tortlari", text: "Ismingiz yozilgan tort." }],
@@ -353,7 +379,9 @@ function createStudio({ store, claude, budgetUsd, plans, services, notifyOwner =
   async function generate(kind, body) {
     const prompt = cut(body.prompt, 400);
     const items = kind === "menyu" ? String(body.items || "").split("\n").map(l => cut(l, 120)).filter(Boolean).slice(0, 60).join("\n") : "";
-    const extra = kind === "markaz" ? [["kurslar", cut(String(body.courses || "").split("\n").map(l => cut(l, 160)).filter(Boolean).slice(0, 12).join("\n"), 2000)],
+    const lines = (v, n, len) => String(v || "").split("\n").map(l => cut(l, len)).filter(Boolean).slice(0, n).join("\n");
+    const extra = kind === "sartarosh" ? [["xizmatlar", lines(body.services, 20, 160)], ["ustalar", lines(body.masters, 12, 120)], ["ish_vaqti", cut(body.hours, 200)], ["nomi", cut(body.name, 60)]].filter(x => x[1])
+      : kind === "markaz" ? [["kurslar", cut(String(body.courses || "").split("\n").map(l => cut(l, 160)).filter(Boolean).slice(0, 12).join("\n"), 2000)],
       ["ustozlar", String(body.teachers || "").split("\n").map(l => cut(l, 120)).filter(Boolean).slice(0, 12).join("\n")], ["dars_vaqti", cut(body.schedule, 200)], ["markaz_nomi", cut(body.name, 60)]].filter(x => x[1]) : [];
     const photos = kind === "video" ? Math.max(0, Math.min(6, Math.round(Number(body.photos) || 0))) : 0;
     const user = `${TASK[kind]}${kind === "video" ? (photos ? `\n\nMijoz ${photos} ta rasm yukladi — 1–2 sahnada visual.type = photo ishlat.` : "\n\nMijoz rasm yuklamadi — photo ishlatma.") : ""}\n\n<mijoz_tasviri>\n${prompt}\n</mijoz_tasviri>` + (items ? `\n\n<taomlar_royxati>\n${items}\n</taomlar_royxati>` : "") + extra.map(([t, v]) => `\n\n<${t}>\n${v}\n</${t}>`).join("");
@@ -362,7 +390,7 @@ function createStudio({ store, claude, budgetUsd, plans, services, notifyOwner =
       max_tokens: 8000,
       betas: ["server-side-fallback-2026-07-01"],     // model rad etsa — boshqa modelda avtomatik qayta urinish
       fallbacks: "default",
-      output_config: { effort: kind === "markaz" ? "medium" : "low", format: { type: "json_schema", schema: SCHEMAS[kind] } },
+      output_config: { effort: kind === "markaz" || kind === "sartarosh" ? "medium" : "low", format: { type: "json_schema", schema: SCHEMAS[kind] } },
       system: SYSTEM,
       messages: [{ role: "user", content: user }]
     });
@@ -412,7 +440,7 @@ function createStudio({ store, claude, budgetUsd, plans, services, notifyOwner =
         const source = sourceFor(uid, kind);              // so'rov davomida boshqa so'rov sarflagan bo'lishi mumkin
         if (!source) return res.status(402).json({ error: "Imkoniyatlar tugadi.", limit: true });
         spend(uid, kind, source);
-        const c = contacts(req.body || {}), site = kind === "vizitka" || kind === "menyu" || kind === "markaz";
+        const c = contacts(req.body || {}), site = kind === "vizitka" || kind === "menyu" || kind === "markaz" || kind === "sartarosh";
         const st = status(uid);
         const wantVoice = kind === "video" && req.body.voice !== false && req.body.voice !== "0";
         const voice = wantVoice ? await voiceFor(out.data) : undefined;

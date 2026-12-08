@@ -184,7 +184,7 @@ footer .made a{color:${p.accent};font-weight:700}.btn.domain{margin-top:14px;min
 
   // kind: "vizitka" | "menyu"; d — Claude javobi (tozalangan); c — mijoz kiritgan aloqa; m — media (brauzerda)
   function buildSite(kind, d, c = {}, opts = {}) {
-    if (kind === "markaz") return buildCenter(d, c, opts);
+    if (kind === "markaz" || kind === "sartarosh") return buildCenter(d, c, { ...opts, kind });
     const badge = opts.badge !== false, m = opts.media || {};
     const lang = L[d.lang] ? d.lang : "uz";
     const t = L[lang], p = PALETTES[d.palette] || PALETTES.terracotta, st = STYLES[d.style] || STYLES.bold;
@@ -231,13 +231,25 @@ ${stickyBar(c, t)}
   const LC = {
     uz: { courses: "Kurslar", coursesH: "Farzandingizga mos kursni tanlang", teachers: "Ustozlar", why: "Nega bizni tanlashadi", schedule: "Dars vaqti", steps: "Qanday boshlanadi", faq: "Ko'p beriladigan savollar",
       enroll: "Yozilish", pick: "Kursni tanlash", age: "Kim uchun", dur: "Davomiyligi", price: "Narxi", nCourses: n => `${n} ta kurs`, nTeachers: n => `${n} ta ustoz`,
-      msg: c => `Assalomu alaykum! «${c}» kursiga yozilmoqchiman.`, msgAny: "Assalomu alaykum! Kurslaringiz haqida bilmoqchiman.", layouts: { yorqin: "Yorqin", jiddiy: "Jiddiy", zamonaviy: "Zamonaviy" } },
+      msg: c => `Assalomu alaykum! «${c}» kursiga yozilmoqchiman.`, msgAny: "Assalomu alaykum! Kurslaringiz haqida bilmoqchiman.", id: "kurslar", icList: "📚", icPeople: "👩‍🏫", fill: ["✏️", "🎒", "💡", "📐", "🧠"], layouts: { yorqin: "Yorqin", jiddiy: "Jiddiy", zamonaviy: "Zamonaviy" } },
     ru: { courses: "Курсы", coursesH: "Выберите курс для ребёнка", teachers: "Преподаватели", why: "Почему выбирают нас", schedule: "Время занятий", steps: "Как начать", faq: "Частые вопросы",
       enroll: "Записаться", pick: "Выбрать курс", age: "Для кого", dur: "Длительность", price: "Цена", nCourses: n => `Курсов: ${n}`, nTeachers: n => `Преподавателей: ${n}`,
-      msg: c => `Здравствуйте! Хочу записаться на курс «${c}».`, msgAny: "Здравствуйте! Хочу узнать о ваших курсах.", layouts: { yorqin: "Яркий", jiddiy: "Строгий", zamonaviy: "Современный" } },
+      msg: c => `Здравствуйте! Хочу записаться на курс «${c}».`, msgAny: "Здравствуйте! Хочу узнать о ваших курсах.", id: "kurslar", icList: "📚", icPeople: "👩‍🏫", fill: ["✏️", "🎒", "💡", "📐", "🧠"], layouts: { yorqin: "Яркий", jiddiy: "Строгий", zamonaviy: "Современный" } },
     en: { courses: "Courses", coursesH: "Choose the right course", teachers: "Teachers", why: "Why families choose us", schedule: "Class hours", steps: "How to start", faq: "FAQ",
       enroll: "Enroll", pick: "Choose a course", age: "For", dur: "Duration", price: "Price", nCourses: n => `${n} courses`, nTeachers: n => `${n} teachers`,
-      msg: c => `Hello! I'd like to enroll in the "${c}" course.`, msgAny: "Hello! I'd like to know more about your courses.", layouts: { yorqin: "Bright", jiddiy: "Classic", zamonaviy: "Modern" } }
+      msg: c => `Hello! I'd like to enroll in the "${c}" course.`, msgAny: "Hello! I'd like to know more about your courses.", id: "kurslar", icList: "📚", icPeople: "👩‍🏫", fill: ["✏️", "🎒", "💡", "📐", "🧠"], layouts: { yorqin: "Bright", jiddiy: "Classic", zamonaviy: "Modern" } }
+  };
+  // Sartaroshxona / go'zallik saloni: o'sha maketlar, boshqa so'zlar
+  const LS = {
+    uz: { ...LC.uz, courses: "Xizmatlar", coursesH: "Xizmatlar va narxlar", teachers: "Ustalar", why: "Nega bizga kelishadi", schedule: "Ish vaqti", steps: "Qanday yoziladi",
+      pick: "Xizmatni tanlash", nCourses: n => `${n} ta xizmat`, nTeachers: n => `${n} ta usta`,
+      msg: c => `Assalomu alaykum! «${c}» xizmatiga yozilmoqchiman. Qachon bo'sh vaqt bor?`, msgAny: "Assalomu alaykum! Yozilmoqchiman. Qachon bo'sh vaqt bor?", id: "xizmatlar", icList: "✂️", icPeople: "💈", fill: ["💈", "🪒", "💇", "🧴", "✨"] },
+    ru: { ...LC.ru, courses: "Услуги", coursesH: "Услуги и цены", teachers: "Мастера", why: "Почему выбирают нас", schedule: "Время работы", steps: "Как записаться",
+      pick: "Выбрать услугу", nCourses: n => `Услуг: ${n}`, nTeachers: n => `Мастеров: ${n}`,
+      msg: c => `Здравствуйте! Хочу записаться на «${c}». Когда есть свободное время?`, msgAny: "Здравствуйте! Хочу записаться. Когда есть свободное время?", id: "xizmatlar", icList: "✂️", icPeople: "💈", fill: ["💈", "🪒", "💇", "🧴", "✨"] },
+    en: { ...LC.en, courses: "Services", coursesH: "Services & prices", teachers: "Our team", why: "Why clients choose us", schedule: "Opening hours", steps: "How to book", enroll: "Book",
+      pick: "Choose a service", nCourses: n => `${n} services`, nTeachers: n => `${n} masters`,
+      msg: c => `Hello! I'd like to book "${c}". When are you free?`, msgAny: "Hello! I'd like to book an appointment. When are you free?", id: "xizmatlar", icList: "✂️", icPeople: "💈", fill: ["💈", "🪒", "💇", "🧴", "✨"] }
   };
   // «Yozilish»: Telegram bo'lsa — xabar tayyor holda ochiladi; bo'lmasa — qo'ng'iroq; ikkalasi ham bo'lmasa — tugma chiqmaydi
   function enrollHref(c, msg) {
@@ -355,19 +367,19 @@ ${tints.map((t, i) => `.collage i:nth-child(${i + 1}),.courses .course:nth-child
   function buildCenter(d, c = {}, opts = {}) {
     const badge = opts.badge !== false, m = opts.media || {};
     const lay = LAYOUTS[opts.layout] ? opts.layout : "yorqin", ly = LAYOUTS[lay];
-    const lang = LC[d.lang] ? d.lang : "uz", t = L[lang], k = LC[lang];
+    const lang = LC[d.lang] ? d.lang : "uz", t = L[lang], k = (opts.kind === "sartarosh" ? LS : LC)[lang];
     let p = PALETTES[d.palette] && d.palette !== "charcoal" ? PALETTES[d.palette] : PALETTES.navy;
     if (lay === "jiddiy") p = { ...p, bg: "#fbfaf7", card: "#ffffff" };
     if (lay === "zamonaviy") p = { ...p, bg: p.dark, card: "rgba(255,255,255,.05)", ink: "#f6f3ee", muted: "#bdb7ae", soft: "rgba(255,255,255,.12)", accent: p.accent2, accent2: p.accent };
-    const courses = d.courses || [], teachers = d.teachers || [];
+    const courses = d.courses || d.services || [], teachers = d.teachers || d.masters || [], sched = d.schedule || d.hours || "";
     const anyHref = enrollHref(c, k.msgAny);
     const photo = (m.images || []).find(okImg);
     const brandIc = okImg(m.logo) ? `<img src="${m.logo}" alt="">` : `<i aria-hidden="true">${esc(d.emoji || "📚")}</i>`;
 
     const factsList = [
-      courses.length ? ["📚", k.nCourses(courses.length)] : null,
-      d.schedule ? ["🕒", d.schedule] : null,
-      teachers.length ? ["👩‍🏫", k.nTeachers(teachers.length)] : null,
+      courses.length ? [k.icList, k.nCourses(courses.length)] : null,
+      sched ? ["🕒", sched] : null,
+      teachers.length ? [k.icPeople, k.nTeachers(teachers.length)] : null,
       c.address ? ["📍", c.address] : null
     ].filter(Boolean);
     const icons = courses.map(x => x.icon).filter(Boolean).slice(0, 6);
@@ -375,17 +387,17 @@ ${tints.map((t, i) => `.collage i:nth-child(${i + 1}),.courses .course:nth-child
     if (photo) visual = `<div class="hero-photo"><img src="${photo}" alt=""></div>`;
     else if (lay === "jiddiy") visual = factsList.length ? `<ul class="facts">${factsList.map(([i, x]) => `<li><span aria-hidden="true">${esc(i)}</span>${esc(x)}</li>`).join("")}</ul>` : "";
     else if (lay === "zamonaviy") visual = `<div class="orbit" aria-hidden="true"><b>${esc(d.emoji || "📚")}</b>${icons.map((x, i) => { const a = (i / Math.max(icons.length, 1)) * 2 * Math.PI - Math.PI / 2; return `<i style="left:${(50 + Math.cos(a) * 44).toFixed(1)}%;top:${(50 + Math.sin(a) * 44).toFixed(1)}%;translate:-50% -50%;animation-delay:${(i * .7).toFixed(1)}s">${esc(x)}</i>`; }).join("")}</div>`;
-    else visual = `<div class="collage" aria-hidden="true">${[...new Set([...icons, d.emoji || "📚", "✏️", "🎒", "💡", "📐", "🧠"])].slice(0, 6).map((x, i) => `<i style="animation-delay:${(i * .08).toFixed(2)}s">${esc(x)}</i>`).join("")}</div>`;
+    else visual = `<div class="collage" aria-hidden="true">${[...new Set([...icons, d.emoji || k.icList, ...k.fill])].slice(0, 6).map((x, i) => `<i style="animation-delay:${(i * .08).toFixed(2)}s">${esc(x)}</i>`).join("")}</div>`;
 
     const btns = [
-      courses.length ? `<a class="btn" href="#kurslar">${esc(k.pick)}</a>` : "",
+      courses.length ? `<a class="btn" href="#${k.id}">${esc(k.pick)}</a>` : "",
       c.telegram ? `<a class="btn ghost" href="https://t.me/${esc(c.telegram)}" target="_blank" rel="noopener">✈️ Telegram</a>` : c.phone ? `<a class="btn ghost" href="tel:${esc(tel(c.phone))}">📞 ${esc(t.call)}</a>` : ""
     ].join("");
     let body = `<nav class="top"><a class="brand" href="#">${brandIc}<span>${esc(d.name)}</span></a>${anyHref ? `<a class="btn" href="${anyHref}"${ext(anyHref)}>${esc(k.enroll)}</a>` : ""}</nav>
 <header class="hero split${photo ? " has-photo" : ""}"><div class="blob b1"></div><div class="blob b2"></div>
   <div class="hero-in"><div class="hero-copy"><span class="eyebrow">${esc(d.emoji || "📚")} ${esc(d.tagline)}</span><h1>${esc(d.name)}</h1>${d.about ? `<p class="lead">${esc(d.about)}</p>` : ""}${btns ? `<div class="cta">${btns}</div>` : ""}</div>${visual}</div></header>`;
 
-    if (courses.length) body += `<section id="kurslar"><span class="kicker">${esc(k.courses)}</span><h2>${esc(k.coursesH)}</h2><div class="courses${courses.length === 4 ? " n4" : ""}">${courses.map((x, i) => {
+    if (courses.length) body += `<section id="${k.id}"><span class="kicker">${esc(k.courses)}</span><h2>${esc(k.coursesH)}</h2><div class="courses${courses.length === 4 ? " n4" : ""}">${courses.map((x, i) => {
       const href = enrollHref(c, k.msg(x.title));
       const chips = [x.age ? `<span title="${esc(k.age)}">👤 ${esc(x.age)}</span>` : "", x.duration ? `<span title="${esc(k.dur)}">⏱ ${esc(x.duration)}</span>` : ""].join("");
       const foot = (x.price ? `<b class="c-price"><small>${esc(k.price)}</small>${esc(x.price)}</b>` : "<span></span>") + (href ? `<a class="btn sm" href="${href}"${ext(href)}>${esc(k.enroll)}</a>` : "");
@@ -393,7 +405,7 @@ ${tints.map((t, i) => `.collage i:nth-child(${i + 1}),.courses .course:nth-child
     }).join("")}</div></section>`;
     if ((d.highlights || []).length) body += `<section class="why"><h2>${esc(k.why)}</h2><div class="grid">${cards(d.highlights, "hl")}</div></section>`;
     if (teachers.length) body += `<section id="ustozlar"><span class="kicker">${esc(k.teachers)}</span><h2>${esc(k.teachers)}</h2><div class="teachers">${teachers.map(x => `<div class="t-card rise"><span class="av" aria-hidden="true">${esc(first(x.name))}</span><div style="min-width:0"><b>${esc(x.name)}</b>${x.subject ? `<small>${esc(x.subject)}</small>` : ""}${x.note ? `<p>${esc(x.note)}</p>` : ""}</div></div>`).join("")}</div></section>`;
-    if ((d.steps || []).length || d.schedule) body += `<section><h2>${esc(k.steps)}</h2><div class="how">${(d.steps || []).length ? `<ol class="steps">${d.steps.map(x => `<li><div><b>${esc(x.icon)} ${esc(x.title)}</b>${x.text ? `<p>${esc(x.text)}</p>` : ""}</div></li>`).join("")}</ol>` : "<div></div>"}${d.schedule ? `<div class="sched"><span>🕒 ${esc(k.schedule)}</span><p>${esc(d.schedule)}</p></div>` : ""}</div></section>`;
+    if ((d.steps || []).length || sched) body += `<section><h2>${esc(k.steps)}</h2><div class="how">${(d.steps || []).length ? `<ol class="steps">${d.steps.map(x => `<li><div><b>${esc(x.icon)} ${esc(x.title)}</b>${x.text ? `<p>${esc(x.text)}</p>` : ""}</div></li>`).join("")}</ol>` : "<div></div>"}${sched ? `<div class="sched"><span>🕒 ${esc(k.schedule)}</span><p>${esc(sched)}</p></div>` : ""}</div></section>`;
     body += gallery(m, t) + videoBlock(m, t) + fileBlock(m, t);
     if ((d.faq || []).length) body += `<section><h2>${esc(k.faq)}</h2><div class="faq">${d.faq.map(x => `<details><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join("")}</div></section>`;
     if (anyHref) body += `<section class="end rise"><h2>${esc(d.name)}</h2><p>${esc(d.tagline)}</p><a class="btn" href="${anyHref}"${ext(anyHref)}>${esc(k.enroll)}</a></section>`;
@@ -591,7 +603,7 @@ go(0);})();
 
   // Ichki yordamchilar — studio-video.js ishlatadi
   const _h = { okImg, loadImg, loadFont, rr, wrap, fitText };
-  const api = { buildSite, buildSlides, drawPost, PALETTES, STYLES, LAYOUTS, LC, esc, _h };
+  const api = { buildSite, buildSlides, drawPost, PALETTES, STYLES, LAYOUTS, LC, LS, esc, _h };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.StudioTemplate = api;
 })(typeof window !== "undefined" ? window : globalThis);
