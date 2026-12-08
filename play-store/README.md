@@ -28,12 +28,12 @@ Bu papka internetda ko'rinmaydi (server.js → HIDDEN). Faqat Play Console'ga yu
 
 **Qisqa tavsif** (80 belgigacha):
 ```
-Sayt, video, slayd va postlar AI bilan. Narx, buyurtma va aloqa — bir joyda
+Sayt va video AI bilan. Narx, buyurtma va aloqa — bir joyda
 ```
 
 **To'liq tavsif:**
 ```
-AHdigital — kichik biznes uchun saytlar, videolar, slaydlar va ijtimoiy tarmoq postlari. Hammasi Claude (AI) yordamida tez va hamyonbop tayyorlanadi.
+AHdigital — kichik biznes uchun saytlar va videolar. Hammasi Claude (AI) yordamida tez va hamyonbop tayyorlanadi.
 
 Ilovada nimalar bor:
 • Xizmatlar va aniq narxlar — muddati va natijasi bilan
@@ -48,7 +48,6 @@ Xizmatlar:
 • Vizitka va menyu sayt — 2–3 ish kunida
 • Katta sayt: buyurtma formasi, admin panel va backend bilan
 • Claude Video — reklama va reels videolar
-• Slayd va postlar — brendingiz ranglarida
 • Pro va Max obunalar — bir oy yoki bir yil davomida kontent
 
 Har bir ishga 2 marta bepul tuzatish kiradi. Bir martalik buyurtmalarda 50% oldindan, qolgan 50% ish tayyor bo'lganda to'lanadi.

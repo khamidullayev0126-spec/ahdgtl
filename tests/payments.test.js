@@ -146,7 +146,7 @@ test("kabinetda to'lov holati ko'rinadi", async () => {
 
 test("admin pulni qo'lda (naqd) olganini belgilaydi, xato bo'lsa bekor qiladi", async () => {
   const owner = await login(base, OWNER_ID);
-  const r = await fetch(base + "/api/orders", { method: "POST", headers: { ...JSON_H, cookie: customer }, body: JSON.stringify({ name: "Olga", contact: "@olga", serviceId: "slayd", lang: "ru" }) });
+  const r = await fetch(base + "/api/orders", { method: "POST", headers: { ...JSON_H, cookie: customer }, body: JSON.stringify({ name: "Olga", contact: "@olga", serviceId: "vizitka", lang: "ru" }) });
   const { id } = await r.json();
   const mark = (body, cookie = owner) => fetch(`${base}/api/orders/${id}/paid`, { method: "POST", headers: { ...JSON_H, cookie }, body: JSON.stringify(body) });
 
@@ -155,12 +155,12 @@ test("admin pulni qo'lda (naqd) olganini belgilaydi, xato bo'lsa bekor qiladi", 
   assert.equal((await mark({ part: 3, method: "naqd" })).status, 400);
 
   const ok = await (await mark({ part: 1, method: "naqd", notify: true })).json();
-  assert.equal(ok.paid[1].amount, 65000);
+  assert.equal(ok.paid[1].amount, 32500);
   assert.equal(ok.paid[1].manual, true);
   assert.equal(ok.status, "tasdiqlandi");
   assert.equal(ok.notified.ok, true);
   const msg = srv.telegram().filter(x => x.method === "sendMessage" && String(x.body.chat_id) === "7001").pop();
-  assert.match(msg.body.text, /Оплата получена: 65 000 сум \(наличными\)/);
+  assert.match(msg.body.text, /Оплата получена: 32 500 сум \(наличными\)/);
   assert.equal((await mark({ part: 1, method: "karta" })).status, 409, "ikki marta belgilab bo'lmaydi");
 
   const del = await fetch(`${base}/api/orders/${id}/paid/1`, { method: "DELETE", headers: { cookie: owner } });

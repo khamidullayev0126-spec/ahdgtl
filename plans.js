@@ -2,8 +2,8 @@
 // tugashdan 3 kun oldin eslatma va oylik hisobot.
 //
 // Qoidalar (shartlar.html, C va D bo'limlar bilan bir xil bo'lsin):
-//  Pro — oyiga 15 tagacha video/slayd/post, vizitka va menyu saytlar, oyiga 1 ta katta sayt
-//  Max — video/slayd/post cheksiz, vizitka va menyu saytlar, obuna davomida (12 oy) 2 tagacha katta sayt
+//  Pro — oyiga 15 tagacha video, vizitka va menyu saytlar, oyiga 1 ta katta sayt
+//  Max — video cheksiz, vizitka va menyu saytlar, obuna davomida (12 oy) 2 tagacha katta sayt
 //  Ikkalasida ham bir vaqtda 2 tagacha faol buyurtma — qolganlari navbatda turadi.
 const { monthKey, addPeriod, monthName, shiftMonth, MONTHS, ACTIVE_STATUSES } = require("./team");
 
@@ -11,7 +11,7 @@ const RULES = {
   pro: { items: 15, big: 1, bigPer: "month" },
   max: { items: null, big: 2, bigPer: "term" }   // null — cheksiz
 };
-const ITEM_SERVICES = ["video", "slayd"];
+const ITEM_SERVICES = ["video", "slayd"];   // slayd endi sotilmaydi — eski buyurtmalar hisobda qolsin
 const SITE_SERVICES = ["vizitka"];
 const BIG_SERVICES = ["katta-sayt"];
 const PLAN_SERVICES = [...ITEM_SERVICES, ...SITE_SERVICES, ...BIG_SERVICES];
@@ -21,7 +21,7 @@ const DAY = 864e5;
 
 const fmt = n => Number(n).toLocaleString("ru-RU").replace(/[\s,]/g, " ");
 const W = {
-  uz: { t: "oyi hisoboti", plan: "obuna", done: "Bajarildi", work: "Jarayonda", wait: "Navbatda", items: "Video, slayd va post", sites: "Vizitka/menyu sayt", big: "Katta sayt", none: "Bu oy obuna hisobidan buyurtma bo'lmadi.", val: "Shu ishlarning oddiy narxi", sum: "so'm", until: "Obuna amal qiladi", more: "Batafsil kabinetda", inf: "cheksiz" },
+  uz: { t: "oyi hisoboti", plan: "obuna", done: "Bajarildi", work: "Jarayonda", wait: "Navbatda", items: "Video", sites: "Vizitka/menyu sayt", big: "Katta sayt", none: "Bu oy obuna hisobidan buyurtma bo'lmadi.", val: "Shu ishlarning oddiy narxi", sum: "so'm", until: "Obuna amal qiladi", more: "Batafsil kabinetda", inf: "cheksiz" },
   ru: { t: "— отчёт за месяц", plan: "подписка", done: "Выполнено", work: "В работе", wait: "В очереди", items: "Видео, слайды и посты", sites: "Сайт-визитка/меню", big: "Большой сайт", none: "В этом месяце заказов по подписке не было.", val: "Обычная цена этих работ", sum: "сум", until: "Подписка действует до", more: "Подробнее в кабинете", inf: "без лимита" },
   en: { t: "monthly report", plan: "plan", done: "Done", work: "In progress", wait: "Queued", items: "Videos, slides and posts", sites: "Business card/menu sites", big: "Full websites", none: "No orders on the plan this month.", val: "Regular price of this work", sum: "UZS", until: "Plan active until", more: "Details in your dashboard", inf: "unlimited" }
 };
@@ -85,7 +85,7 @@ function createPlans({ store, services, readOrders, publicUrl = () => "" }) {
     if (!PLAN_SERVICES.includes(service.id)) return { error: "Bu xizmat obunaga kirmaydi.", status: 400 };
     const u = usage(sub);
     if (ITEM_SERVICES.includes(service.id) && u.items.limit !== null && u.items.used >= u.items.limit)
-      return { error: `Bu oy ${u.items.limit} ta video, slayd va post limiti tugadi. Keyingi oy 1-sanada yangilanadi.`, status: 409 };
+      return { error: `Bu oy ${u.items.limit} ta video limiti tugadi. Keyingi oy 1-sanada yangilanadi.`, status: 409 };
     if (BIG_SERVICES.includes(service.id) && u.big.used >= u.big.limit)
       return { error: u.big.per === "month" ? "Bu oylik katta sayt limiti tugadi (oyiga 1 ta)." : `Obuna davomidagi katta sayt limiti tugadi (${u.big.limit} ta).`, status: 409 };
     return { sub, price: 0 };

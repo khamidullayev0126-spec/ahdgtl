@@ -5,12 +5,12 @@
 //  2. Obuna to'langanda yoki admin "tasdiqlandi" qilganda jamoa avtomatik ochiladi.
 //  3. Ega kabinetdagi taklif havolasini xodimlarga yuboradi → xodim kirib, jamoaga qo'shiladi.
 //  4. A'zolar buyurtma formasida "Jamoa obunasi hisobidan" belgisini qo'yadi:
-//     video/slayd — umumiy hovuzdan bepul, vizitka/menyu sayt — limit ichida bepul, katta sayt — 30% chegirma.
+//     video — umumiy hovuzdan bepul, vizitka/menyu sayt — limit ichida bepul, katta sayt — 30% chegirma.
 //  5. Hajm har oy 1-sanada (Toshkent vaqti) yangilanadi, ishlatilmagani keyingi oyga o'tmaydi.
 const crypto = require("crypto");
 
 const ACTIVE_STATUSES = ["tasdiqlandi", "jarayonda", "bajarildi"];
-const ITEM_SERVICES = ["video", "slayd"];        // umumiy hovuzdan: video, slayd va postlar
+const ITEM_SERVICES = ["video", "slayd"];        // umumiy hovuzdan: video (slayd endi sotilmaydi — eski buyurtmalar hisobda qolsin)
 const SITE_SERVICES = ["vizitka"];               // vizitka yoki menyu sayt
 const DISCOUNT_SERVICES = { "katta-sayt": 0.3 }; // chegirma bilan
 const TEAM_SERVICES = [...ITEM_SERVICES, ...SITE_SERVICES, ...Object.keys(DISCOUNT_SERVICES)];
@@ -96,7 +96,7 @@ function createTeams({ store, services, readOrders, publicUrl = () => "" }) {
     if (!TEAM_SERVICES.includes(service.id)) return { error: "Bu xizmat jamoa obunasiga kirmaydi.", status: 400 };
     const u = usage(team);
     if (ITEM_SERVICES.includes(service.id) && u.items.used >= u.items.limit)
-      return { error: `Bu oy jamoaning ${u.items.limit} ta video, slayd va post limiti tugadi. Keyingi oy 1-sanada yangilanadi.`, status: 409 };
+      return { error: `Bu oy jamoaning ${u.items.limit} ta video limiti tugadi. Keyingi oy 1-sanada yangilanadi.`, status: 409 };
     if (SITE_SERVICES.includes(service.id) && u.sites.used >= u.sites.limit)
       return { error: `Bu oy jamoaning vizitka/menyu sayt limiti (${u.sites.limit} ta) tugadi.`, status: 409 };
     const off = DISCOUNT_SERVICES[service.id];
@@ -138,7 +138,7 @@ function createTeams({ store, services, readOrders, publicUrl = () => "" }) {
 
   const fmt = n => Number(n).toLocaleString("ru-RU").replace(/[\s,]/g, " ");
   const REPORT_WORDS = {
-    uz: { t: "oyi hisoboti", team: "Jamoa", ppl: "kishi", done: "Bajarildi", work: "Jarayonda", wait: "Navbatda", items: "Video, slayd va post", sites: "Vizitka/menyu sayt", big: "Katta sayt (30% chegirma)", who: "Kim nechta buyurtma berdi", val: "Shu ishlarning oddiy narxi", saved: "Obuna hisobidan tejaldi", sum: "so'm", none: "Bu oy jamoa buyurtma bermadi.", until: "Obuna amal qiladi", more: "Batafsil kabinetda" },
+    uz: { t: "oyi hisoboti", team: "Jamoa", ppl: "kishi", done: "Bajarildi", work: "Jarayonda", wait: "Navbatda", items: "Video", sites: "Vizitka/menyu sayt", big: "Katta sayt (30% chegirma)", who: "Kim nechta buyurtma berdi", val: "Shu ishlarning oddiy narxi", saved: "Obuna hisobidan tejaldi", sum: "so'm", none: "Bu oy jamoa buyurtma bermadi.", until: "Obuna amal qiladi", more: "Batafsil kabinetda" },
     ru: { t: "— отчёт за месяц", team: "Команда", ppl: "чел.", done: "Выполнено", work: "В работе", wait: "В очереди", items: "Видео, слайды и посты", sites: "Сайт-визитка/меню", big: "Большой сайт (скидка 30%)", who: "Кто сколько заказал", val: "Обычная цена этих работ", saved: "Сэкономлено по подписке", sum: "сум", none: "В этом месяце команда ничего не заказывала.", until: "Подписка действует до", more: "Подробнее в кабинете" },
     en: { t: "monthly report", team: "Team", ppl: "members", done: "Done", work: "In progress", wait: "Queued", items: "Videos, slides and posts", sites: "Business card/menu sites", big: "Full websites (30% off)", who: "Orders by member", val: "Regular price of this work", saved: "Saved with the plan", sum: "UZS", none: "The team placed no orders this month.", until: "Plan active until", more: "Details in your dashboard" }
   };

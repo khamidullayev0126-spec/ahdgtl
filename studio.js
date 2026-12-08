@@ -1,4 +1,4 @@
-// AHdigital AI studiya — mijoz bitta gap yozadi, sayt o'zi tayyorlaydi: vizitka sayt, menyu sayt, Instagram post, slaydlar, Reels video (diktor ovozi bilan).
+// AHdigital AI studiya — mijoz bitta gap yozadi, sayt o'zi tayyorlaydi: vizitka, kafe/menyu, o'quv markazi va sartaroshxona saytlari, Reels video (diktor ovozi bilan).
 // Qarorlar: docs/ai-studiya-reja.md
 //
 // Qanday ishlaydi:
@@ -11,7 +11,7 @@
 //      (10 / 30 / 100 kredit — Click/Payme, services.js → group "credit"). Har bir tur — 1 kredit.
 //
 // API:  GET  /api/studio          → { enabled, kinds: { vizitka: { used, free, left }, ... }, credits, plan, packs }
-//       POST /api/studio/:kind    → { data, contacts, html?, filename, left, credits, source, voice? }   (kind: vizitka | menyu | post | slayd | video)
+//       POST /api/studio/:kind    → { data, contacts, html?, filename, left, credits, source, voice? }   (kind: vizitka | menyu | markaz | sartarosh | video)
 //   6) Video: Claude ssenariy + diktor matnini yozadi, server ElevenLabs'dan ovoz oladi (with-timestamps — har gap qachon
 //      boshlanishi), video esa mijoz telefonida chiziladi va ovoz bilan yoziladi. Oylik belgi chegarasi: STUDIO_TTS_CHARS
 //      (standart 50 000). Chegara oshsa yoki ElevenLabs ishlamasa — video ovozsiz chiqadi.
@@ -26,18 +26,18 @@ const FREE = 3;
 // Qayta ochish: Render'da STUDIO_PAUSED=0 qo'ying yoki shu qatorni o'zgartiring.
 const PAUSED = () => process.env.STUDIO_PAUSED !== "0";
 const PAUSED_MSG = "AI studiya vaqtincha ishlamayapti — texnik ishlar olib borilmoqda. Tez orada yaxshilab qayta ochamiz.";
-const KEY = "studio-limit";                  // store: { [userId]: { vizitka: n, menyu: n, post: n, slayd: n, credits: n, plan: { "YYYY-MM": n }, orders: [id] } }
+const KEY = "studio-limit";                  // store: { [userId]: { vizitka: n, menyu: n, markaz: n, …, credits: n, plan: { "YYYY-MM": n }, orders: [id] } }
 const VISUALS = ["stat", "vs", "checklist", "chat", "progress", "steps", "emoji", "card", "photo"];
-const COST = { vizitka: 1, menyu: 1, markaz: 1, sartarosh: 1, post: 1, slayd: 1, video: 1 };
+const COST = { vizitka: 1, menyu: 1, markaz: 1, sartarosh: 1, video: 1 };   // Instagram post va slaydlar 2026-12-08 da olib tashlandi
 const PLAN_LIMIT = { pro: 50, max: 200 };     // oyiga, hamma turlar birga
 // AI yordamchilar (chat.js, bot.js) uchun qisqa ma'lumot — narxlar services.js dan olinadi
 function studioInfo(services = []) {
   const packs = services.filter(s => s.group === "credit").map(s => `${s.credits} kredit — ${s.price.toLocaleString("ru-RU")} so'm`).join(", ");
-  return `AI studiya (ilovada: ah-digital.uz/app.html#studiya): bitta gap yozilsa, AI o'zi vizitka sayt, kafe/menyu sayti, o'quv markazi sayti, sartaroshxona sayti, Instagram post, taqdimot slaydlari yoki qisqa Reels video (diktor ovozi, subtitr, fon musiqasi va animatsiya bilan) yasaydi. Saytga kirish kerak. Har turdan 3 tadan bepul, keyin Pro obunasida oyiga ${PLAN_LIMIT.pro} ta, Max obunasida oyiga ${PLAN_LIMIT.max} ta yoki kreditlar (1 kredit = 1 ta natija${packs ? "; paketlar: " + packs : ""}). Natija fayl bo'lib beriladi; saytni internetga joylash (domen) — Abdulhamid orqali alohida. Kredit uchun to'lov avtomatik qaytarilmaydi; kerak bo'lmasa, ilovadagi «Men» sahifasi pastida «Kreditlarni bekor qilish» tugmasi bor — so'rov Abdulhamidga boradi.`;
+  return `AI studiya (ilovada: ah-digital.uz/app.html#studiya): bitta gap yozilsa, AI o'zi vizitka sayt, kafe/menyu sayti, o'quv markazi sayti, sartaroshxona sayti yoki qisqa Reels video (diktor ovozi, subtitr, fon musiqasi va animatsiya bilan) yasaydi. Saytga kirish kerak. Har turdan 3 tadan bepul, keyin Pro obunasida oyiga ${PLAN_LIMIT.pro} ta, Max obunasida oyiga ${PLAN_LIMIT.max} ta yoki kreditlar (1 kredit = 1 ta natija${packs ? "; paketlar: " + packs : ""}). Natija fayl bo'lib beriladi; saytni internetga joylash (domen) — Abdulhamid orqali alohida. Kredit uchun to'lov avtomatik qaytarilmaydi; kerak bo'lmasa, ilovadagi «Men» sahifasi pastida «Kreditlarni bekor qilish» tugmasi bor — so'rov Abdulhamidga boradi.`;
 }
 const LANGS = ["uz", "ru", "en"];
 
-const SYSTEM = `Sen AHdigital AI studiyasining matn yozuvchisisan. Mijoz o'z biznesini yoki mavzusini bitta-ikkita gap bilan tasvirlaydi — sen kichik biznes uchun sayt, Instagram post yoki taqdimot slaydlari MAZMUNINI JSON shaklida qaytarasan. Dizaynni studiya o'zi qiladi, sen faqat matn, uslub va rang nomini berasan.
+const SYSTEM = `Sen AHdigital AI studiyasining matn yozuvchisisan. Mijoz o'z biznesini yoki mavzusini bitta-ikkita gap bilan tasvirlaydi — sen kichik biznes uchun sayt yoki qisqa video MAZMUNINI JSON shaklida qaytarasan. Dizaynni studiya o'zi qiladi, sen faqat matn, uslub va rang nomini berasan.
 
 Qoidalar:
 - Til: mijoz qaysi tilda yozgan bo'lsa (o'zbek, rus yoki ingliz), hamma matn shu tilda; "lang" maydoniga uz/ru/en. O'zbekcha — lotin yozuvida.
@@ -76,12 +76,6 @@ const SCHEMAS = {
       faq: { type: "array", items: { type: "object", additionalProperties: false, properties: { q: { type: "string" }, a: { type: "string" } }, required: ["q", "a"] } } },
     required: [...Object.keys(common), "about", "hours", "delivery", "categories", "highlights", "steps", "faq"]
   },
-  post: {
-    type: "object", additionalProperties: false,
-    properties: { ...common, headline: { type: "string" }, sub: { type: "string" }, bullets: { type: "array", items: { type: "string" } },
-      cta: { type: "string" }, caption: { type: "string" }, hashtags: { type: "array", items: { type: "string" } } },
-    required: [...Object.keys(common), "headline", "sub", "bullets", "cta", "caption", "hashtags"]
-  },
   video: {
     type: "object", additionalProperties: false,
     properties: { ...common, introSay: { type: "string" }, scenes: { type: "array", items: { type: "object", additionalProperties: false, properties: {
@@ -112,19 +106,10 @@ const SCHEMAS = {
       highlights: { type: "array", items: ICON_ITEM }, steps: { type: "array", items: ICON_ITEM },
       faq: { type: "array", items: { type: "object", additionalProperties: false, properties: { q: { type: "string" }, a: { type: "string" } }, required: ["q", "a"] } } },
     required: [...Object.keys(common), "about", "hours", "services", "masters", "highlights", "steps", "faq"]
-  },
-  slayd: {
-    type: "object", additionalProperties: false,
-    properties: { ...common, slides: { type: "array", items: { type: "object", additionalProperties: false, properties: {
-      emoji: { type: "string" }, title: { type: "string" }, bullets: { type: "array", items: { type: "string" } } }, required: ["emoji", "title", "bullets"] } },
-      closing: { type: "string" } },
-    required: [...Object.keys(common), "slides", "closing"]
   }
 };
 const TASK = {
   video: "Qisqa vertikal Reels video (15–30 soniya, diktor ovozi bilan). Diktor matni: introSay — 1-sahnada aytiladigan gap (5–12 so'z), har sahnada say (6–16 so'z: ekrandagi title'ni so'zma-so'z takrorlamay, tabiiy og'zaki tilda tushuntiradi), outroSay — oxirida harakatga chaqiruv (4–10 so'z). Diktor matnida telefon raqam, havola, @username va raqamlar yozilmaydi: raqamni so'z bilan yoz (20% → yigirma foiz). Hamma diktor matni birga 75 so'zdan oshmasin. Har sahnada: label — yuqoridagi yorliq (1–3 so'z: «Muammo», «Yechim», «Narx», «Qanday ishlaydi»); visual — sahna ma'nosini ko'rsatadigan BITTA element, sahnalarda turli xil bo'lsin: stat (big — katta raqam yoki qisqa ibora masalan «20%», «1 kun», «24/7»; small — izoh; a — burchakdagi kichik muhr, ixtiyoriy), vs (a — chapdagi «oldin/muammo», b — o'ngdagi «keyin/yechim», 1–4 so'zdan; small — izoh), checklist (items — 2–4 ta qisqa band, boshida emoji bo'lishi mumkin), chat (items — 2 ta xabar: mijoz savoli va javob, har biri 3–10 so'z), progress (a — nima, pct — foiz 1–100, faqat ma'noli bo'lsa), steps (items — 3 ta qadam, har biri 1–3 so'z), emoji (big — bitta emoji, pct — soni 3–12, small — izoh), card (big — 2–6 so'zli asosiy gap, small — izoh), photo (mijoz rasmi, small — izoh; faqat rasm yuklangan bo'lsa). Ishlatilmagan maydonlar bo'sh: bo'sh satr, bo'sh ro'yxat yoki 0. Raqam va foizni o'ylab topma — stat/progress'dagi son mijoz aytgan bo'lsin, aks holda card, checklist, vs yoki steps tanla. Ekrandagi matn: name — biznes yoki brend nomi, tagline — 1-sahnadagi kichik yozuv (3–8 so'z); scenes — 4–5 ta sahna, har birida title (2–6 so'z, katta harf bilan o'qiladigan zarbdor gap), text (4–12 so'z izoh, bo'sh bo'lishi mumkin) va bitta emoji. Birinchi sahna — diqqatni tortuvchi savol yoki muammo, oxirgisi — taklif. cta — oxirgi kadrdagi harakatga chaqiruv 2–4 so'z; caption — Reels ostidagi matn 2–4 qator; hashtags — 3–6 ta, # belgisisiz.",
-  post: "Instagram post (1080×1350 rasm + matn): headline — rasm ustidagi asosiy gap, 3–7 so'z, diqqatni tortsin; sub — 6–14 so'z; bullets — 0–3 ta juda qisqa band (har biri 2–5 so'z); cta — harakatga chaqiruv 2–4 so'z; caption — post ostidagi matn 2–5 qator, emoji bilan; hashtags — 3–6 ta, # belgisisiz. name — biznes yoki brend nomi.",
-  slayd: "Taqdimot slaydlari: name — taqdimot sarlavhasi, tagline — kichik sarlavha; slides — 5–8 ta slayd, har birida title (3–7 so'z), 2–4 ta qisqa band (har biri 3–10 so'z) va bitta emoji; closing — oxirgi slayd uchun 1 gap (rahmat yoki aloqa). Faktlarni o'ylab topma: raqam, foiz va manba faqat mijoz aytgan bo'lsa.",
   vizitka: "Vizitka sayt: 3–6 ta xizmat (services). Narx yozma.",
   markaz: "O'quv markazi sayti (ota-onalar va o'quvchilar uchun). courses — FAQAT <kurslar> ro'yxatidagi kurslar, shu tartibda; ro'yxat bo'lmasa — tasvirdan 2–4 ta kurs. Har kursda: title — kurs nomi; age — kim uchun (yosh yoki sinf), duration — davomiyligi, price — narxi: uchalasi ham FAQAT mijoz yozgan bo'lsa, mijoz yozganidek, aks holda \"\"; text — 1 gap: kursda nima o'rganiladi; points — 2–3 ta qisqa band (2–5 so'z), faqat kurs nomidan aniq bo'lgan narsa (masalan «Gapirish va tinglash»), raqam, sertifikat va natija va'dasi yozma; icon — fanga mos BITTA emoji. teachers — FAQAT <ustozlar> ro'yxatidagilar, ism mijoz yozganidek; subject — fani; note — mijoz yozgan qisqa ma'lumot yoki \"\"; ro'yxat bo'lmasa — bo'sh ro'yxat. schedule — <dars_vaqti> matnini chiroyli qilib qayta yoz (yangi narsa qo'shma) yoki \"\". about — 1–2 gap. highlights — 3 ta afzallik (mijoz aytgan yoki o'quv markazi turidan aniq: masalan «Kichik guruhlar» — faqat mijoz aytgan bo'lsa; aks holda umumiy: «Tajribali ustozlar» kabi va'da yozma, o'rniga «Har bir o'quvchiga e'tibor» kabi sifat). steps — «Qanday boshlanadi» 3 qadam: 1) yozilish yoki qo'ng'iroq, 2) vaqt va guruhni kelishish, 3) darsni boshlash; bepul sinov darsi yoki chegirmani faqat mijoz aytgan bo'lsa qo'sh. faq — 3–5 ta savol-javob, javob FAQAT mijoz bergan ma'lumotdan; javobini bilmagan savolni yozma. Hamma matn iliq, ota-onaga tushunarli.",
   sartarosh: "Sartaroshxona yoki go'zallik saloni sayti. services — FAQAT <xizmatlar> ro'yxatidagi xizmatlar, shu tartibda; ro'yxat bo'lmasa — tasvirdan 3–5 ta odatiy xizmat. Har xizmatda: title — nomi; price — narxi, duration — qancha vaqt olishi: ikkalasi ham FAQAT mijoz yozgan bo'lsa, mijoz yozganidek, aks holda \"\"; text — 1 qisqa gap (masalan «Klassik yoki zamonaviy soch turmagi»), va'da va raqam yozma; icon — mos BITTA emoji. masters — FAQAT <ustalar> ro'yxatidagilar, ism mijoz yozganidek; subject — nima qiladi (masalan «Barber», «Stilist»); note — mijoz yozgan qisqa ma'lumot yoki \"\"; ro'yxat bo'lmasa — bo'sh ro'yxat. hours — <ish_vaqti> matnini chiroyli qilib qayta yoz (yangi narsa qo'shma) yoki \"\". about — 1–2 gap. highlights — 3 ta afzallik: mijoz aytgan narsa yoki sifat (masalan «Toza va steril asboblar» — faqat mijoz aytgan bo'lsa; aks holda «Shoshilmasdan, e'tibor bilan» kabi umumiy sifat), raqam va mukofot yozma. steps — «Qanday yoziladi» 3 qadam: 1) xizmatni tanlab yozish yoki qo'ng'iroq, 2) qulay vaqtni kelishish, 3) kelish; chegirma yoki aksiyani faqat mijoz aytgan bo'lsa qo'sh. faq — 3–4 ta savol-javob, javob FAQAT mijoz bergan ma'lumotdan; javobini bilmagan savolni yozma.",
@@ -188,11 +173,6 @@ function clean(kind, d, src = "") {
   const icons = list => (Array.isArray(list) ? list : []).slice(0, 8).map(s => ({ icon: emo(s.icon, "✦"), title: cut(s.title, 60), text: cut(s.text, 200) })).filter(s => s.title);
   if (!out.name) return null;
   const strs = (list, n, len) => (Array.isArray(list) ? list : []).slice(0, n).map(x => cut(x, len)).filter(Boolean);
-  if (kind === "post") {
-    Object.assign(out, { headline: cut(d.headline, 80), sub: cut(d.sub, 140), bullets: strs(d.bullets, 3, 50), cta: cut(d.cta, 40),
-      caption: String(d.caption || "").slice(0, 1200).trim(), hashtags: strs(d.hashtags, 8, 40).map(h => h.replace(/^#+/, "").replace(/\s+/g, "")) });
-    return out.headline ? out : null;
-  }
   if (kind === "video") {
     const vis = v => { v = v && typeof v === "object" ? v : {}; return { type: VISUALS.includes(v.type) ? v.type : "card", big: cut(v.big, 40), small: cut(v.small, 80), items: strs(v.items, 4, 60), a: cut(v.a, 40), b: cut(v.b, 40), pct: Math.max(0, Math.min(100, Math.round(Number(v.pct) || 0))) }; };
     out.scenes = (Array.isArray(d.scenes) ? d.scenes : []).slice(0, 6).map(x => ({ emoji: emo(x.emoji, "✨"), label: cut(x.label, 30), title: cut(x.title, 60), text: cut(x.text, 110), say: cut(x.say, 160), visual: vis(x.visual) })).filter(x => x.title);
@@ -222,11 +202,6 @@ function clean(kind, d, src = "") {
     out.faq = (Array.isArray(d.faq) ? d.faq : []).slice(0, 6).map(x => ({ q: cut(x.q, 120), a: cut(x.a, 300) })).filter(x => x.q && x.a);
     return out.services.length ? out : null;
   }
-  if (kind === "slayd") {
-    out.slides = (Array.isArray(d.slides) ? d.slides : []).slice(0, 10).map(x => ({ emoji: emo(x.emoji, "✦"), title: cut(x.title, 80), bullets: strs(x.bullets, 5, 140) })).filter(x => x.title);
-    out.closing = cut(d.closing, 160);
-    return out.slides.length ? out : null;
-  }
   if (kind === "vizitka") {
     out.about = cut(d.about, 400);
     out.services = icons(d.services);
@@ -255,9 +230,7 @@ function fakeClaude() {
   return { beta: { messages: { create: async ({ messages }) => {
     const text = messages[0].content;
     if (/kazino/i.test(text)) return { model: "fake", stop_reason: "end_turn", usage: {}, content: [{ type: "text", text: JSON.stringify({ ok: false, reason: "Bunday sayt yasay olmaymiz.", lang: "uz", name: "", tagline: "", emoji: "", palette: "olive", about: "", services: [], categories: [] }) }] };
-    if (/Instagram post/.test(text)) return { model: "fake", stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: "text", text: JSON.stringify({ ok: true, reason: "", lang: "uz", name: "Shirin Tort", tagline: "", emoji: "🎂", palette: "plum", style: "playful", headline: "Bayramingizga shirin tort", sub: "Ismingiz yozilgan tort — buyurtma bilan", bullets: ["Tabiiy mahsulot", "Yetkazib berish"], cta: "Hozir yozing", caption: "🎂 Tort kerakmi?\nYozing!", hashtags: ["#tort", "samarqand"] }) }] };
     if (/Reels video/.test(text)) return { model: "fake", stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: "text", text: JSON.stringify({ ok: true, reason: "", lang: "uz", name: "Shirin Tort", tagline: "Samarqanddagi uy tortlari", emoji: "🎂", palette: "plum", style: "playful", introSay: "Shirin Tort sizni kutmoqda.", scenes: [{ emoji: "🎉", label: "Muammo", title: "Bayram yaqinmi?", text: "Tort hali tanlanmaganmi?", say: "Bayram yaqin, lekin tort hali yo'qmi?", visual: { type: "chat", big: "", small: "", items: ["Ertaga tug'ilgan kun, tort bormi?", "Bor! Ismingiz bilan yozamiz 🎂"], a: "", b: "", pct: 0 } }, { emoji: "🎂", label: "Yechim", title: "Ismingiz bilan tort", text: "Buyurtma 1 kun oldin", say: "Ismingiz yozilgan tortni bir kun oldin buyurtma qiling.", visual: { type: "stat", big: "1 kun", small: "oldin buyurtma bering", a: "Tabiiy", b: "", pct: 0 } }, { emoji: "🚗", label: "Yetkazish", title: "Uyingizgacha", text: "", say: "Uyingizgacha o'zimiz olib boramiz.", visual: { type: "steps", big: "", small: "", items: ["Yozasiz", "Pishiramiz", "Olib boramiz"], a: "", b: "", pct: 0 } }], cta: "Hozir yozing", outroSay: "Hoziroq yozing!", caption: "🎂 Tort kerakmi?", hashtags: ["#tort"] }) }] };
-    if (/Taqdimot slaydlari/.test(text)) return { model: "fake", stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: "text", text: JSON.stringify({ ok: true, reason: "", lang: "uz", name: "Firibgarlikdan himoya", tagline: "Oila uchun 5 qoida", emoji: "🛡", palette: "navy", style: "bold", slides: [{ emoji: "🔐", title: "SMS kodni aytmang", bullets: ["Bank hech qachon so'ramaydi"] }, { emoji: "🔗", title: "Havolani tekshiring", bullets: ["Harfma-harf o'qing"] }], closing: "Rahmat!" }) }] };
     if (/O'quv markazi sayti/.test(text)) return { model: "fake", stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: "text", text: JSON.stringify({ ok: true, reason: "", lang: /<kurslar>[\s\S]*Английский/.test(text) ? "ru" : "uz", name: "Bilim <Plus>", tagline: "Farzandingiz uchun ishonchli bilim maskani", emoji: "📚", palette: "navy", style: "bold",
       about: "Yunusoboddagi o'quv markazimizda maktab o'quvchilari uchun kurslar bor.", schedule: "Dushanba–Juma, 14:00–19:00",
       courses: [{ icon: "🇬🇧", title: "Ingliz tili \"Start\"", age: "7–12 yosh", duration: "3 oy", price: "350 000 so'm", text: "Gapirish va tinglash.", points: ["Gapirish", "Grammatika"] },
@@ -473,7 +446,7 @@ function createStudio({ store, claude, budgetUsd, plans, services, notifyOwner =
         const st = status(uid);
         const wantVoice = kind === "video" && req.body.voice !== false && req.body.voice !== "0";
         const voice = wantVoice ? await voiceFor(out.data) : undefined;
-        res.json({ voice, data: out.data, contacts: c, html: site ? buildSite(kind, out.data, c) : undefined, filename: `${slug(out.data.name)}.${site || kind === "slayd" ? "html" : kind === "video" ? "mp4" : "png"}`,
+        res.json({ voice, data: out.data, contacts: c, html: site ? buildSite(kind, out.data, c) : undefined, filename: `${slug(out.data.name)}.${site ? "html" : kind === "video" ? "mp4" : "png"}`,
           left: st.kinds[kind].left, credits: st.credits, plan: st.plan, source });
       } catch (e) {
         console.error("AI studiya:", e instanceof Anthropic.APIError ? `${e.status} ${e.message}` : e.message);

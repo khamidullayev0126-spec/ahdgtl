@@ -114,6 +114,6 @@ test("oylik hisobot Telegram'ga: 1-sanada bir marta", async () => {
   assert.equal(await plans.sendMonthly(async (o, t) => sent.push(t), Date.parse("2026-11-01T06:00:00Z")), 1);
   assert.equal(await plans.sendMonthly(async (o, t) => sent.push(t), Date.parse("2026-11-01T08:00:00Z")), 0);
   assert.match(sent[0].uz, /2026 oktyabr oyi hisoboti/);
-  assert.match(sent[0].uz, /Video, slayd va post: 1 \/ 15/);
+  assert.match(sent[0].uz, /Video: 1 \/ 15/);
   assert.match(sent[0].uz, /oddiy narxi: 95 000 so'm/);
 });

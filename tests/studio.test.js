@@ -3,7 +3,7 @@
 const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const { startServer, login, OWNER_ID } = require("./helpers");
-const { buildSite, buildSlides } = require("../studio-template");
+const { buildSite } = require("../studio-template");
 const { contacts, slug, navbatId, navbatFor } = require("../studio");
 
 let srv, base, me;
@@ -83,26 +83,23 @@ test("studio fayllari brauzerga berilmaydi", async () => {
 const order = (cookie, body) => post("/api/orders", cookie, { name: "Test", contact: "@test_user", lang: "uz", ...body });
 const many = async (cookie, kind, n) => { let r; for (let i = 0; i < n; i++) { r = await post("/api/studio/" + kind, cookie, { prompt: "Samarqanddagi uy tortlari haqida" }); await new Promise(res => setTimeout(res, 5)); } return r; };
 
-test("post va slayd: mazmun qaytadi, fayl nomi to'g'ri, turlar alohida hisoblanadi", async () => {
+test("Instagram post va slaydlar olib tashlangan: API 404, ro'yxatda yo'q, paketlar joyida", async () => {
   const u = await login(base, 9302, { first_name: "Kamola" });
-  const p = await post("/api/studio/post", u, { prompt: "Yangi shokoladli tort chiqdi" });
-  assert.equal(p.status, 200, JSON.stringify(p.body));
-  assert.equal(p.body.data.headline, "Bayramingizga shirin tort");
-  assert.deepEqual(p.body.data.hashtags, ["tort", "samarqand"], "# belgisi olib tashlanadi");
-  assert.match(p.body.filename, /\.png$/); assert.equal(p.body.html, undefined); assert.equal(p.body.source, "free");
-  const s = await post("/api/studio/slayd", u, { prompt: "Firibgarlardan himoya haqida taqdimot", phone: "+998 90 000 00 00" });
-  assert.equal(s.status, 200, JSON.stringify(s.body));
-  assert.equal(s.body.data.slides.length, 2); assert.match(s.body.filename, /\.html$/);
+  for (const k of ["post", "slayd"]) assert.equal((await post("/api/studio/" + k, u, { prompt: "Yangi shokoladli tort chiqdi" })).status, 404);
   const st = (await get("/api/studio", u)).body;
-  assert.equal(st.kinds.post.left, 2); assert.equal(st.kinds.slayd.left, 2); assert.equal(st.kinds.vizitka.left, 3);
-  assert.equal(st.credits, 0); assert.equal(st.plan, null);
+  assert.deepEqual(Object.keys(st.kinds).sort(), ["markaz", "menyu", "sartarosh", "video", "vizitka"]);
+  assert.equal(st.kinds.vizitka.left, 3); assert.equal(st.credits, 0); assert.equal(st.plan, null);
   assert.deepEqual(st.packs.map(x => [x.id, x.credits, x.price]), [["kredit-10", 10, 20000], ["kredit-30", 30, 50000], ["kredit-100", 100, 180000]]);
+  const svc = await (await fetch(base + "/api/services")).json();
+  assert.ok(!(Array.isArray(svc) ? svc : svc.services || []).some(x => x.id === "slayd"), "«Slayd va Postlar» xizmati saytda yo'q");
+  assert.ok((Array.isArray(svc) ? svc : svc.services || []).some(x => x.id === "talaba-slayd"), "Talaba slaydi qoladi");
+  assert.equal((await post("/api/orders", u, { name: "Test", contact: "@test_user", serviceId: "slayd" })).status, 400);
 });
 
 test("kreditlar: faqat kirgan oladi, to'langach qo'shiladi (bir marta), bepul tugagach ishlatiladi", async () => {
   assert.equal((await order(null, { serviceId: "kredit-10" })).status, 401);
   const u = await login(base, 9303, { first_name: "Bobur" });
-  assert.equal((await many(u, "post", 4)).status, 402, "3 ta bepuldan keyin — kredit kerak");
+  assert.equal((await many(u, "vizitka", 4)).status, 402, "3 ta bepuldan keyin — kredit kerak");
   const o = await order(u, { serviceId: "kredit-10" });
   assert.equal(o.status, 201, JSON.stringify(o.body));
   assert.equal((await get("/api/studio", u)).body.credits, 0, "to'lanmaguncha kredit yo'q");
@@ -112,9 +109,10 @@ test("kreditlar: faqat kirgan oladi, to'langach qo'shiladi (bir marta), bepul tu
   assert.equal((await post(`/api/orders/${o.body.id}/paid`, admin, { part: 1, method: "naqd" })).status, 409);
   const list = (await get("/api/orders", admin)).body;
   assert.equal((Array.isArray(list) ? list : list.orders).find(x => x.id === o.body.id).status, "bajarildi", "kredit berilgach buyurtma yopiladi");
-  const r = await post("/api/studio/post", u, { prompt: "Yangi shokoladli tort chiqdi" });
+  const r = await post("/api/studio/vizitka", u, { prompt: "Samarqanddagi uy tortlari" });
   assert.equal(r.status, 200); assert.equal(r.body.source, "credit"); assert.equal(r.body.credits, 9);
-  const v = await post("/api/studio/vizitka", u, { prompt: "Samarqanddagi uy tortlari" });
+  await new Promise(res => setTimeout(res, 20));
+  const v = await post("/api/studio/video", u, { prompt: "Samarqanddagi uy tortlari", voice: false });
   assert.equal(v.body.source, "free", "boshqa turda bepul imkoniyat avval ishlatiladi"); assert.equal(v.body.credits, 9);
 });
 
@@ -125,20 +123,16 @@ test("Pro obunachisi: bepul tugagach obuna hisobidan (oyiga 50 ta), kredit sarfl
   assert.equal((await post(`/api/orders/${o.body.id}/paid`, admin, { part: 1, method: "naqd" })).status, 200);
   const st = (await get("/api/studio", u)).body;
   assert.deepEqual(st.plan, { kind: "pro", used: 0, limit: 50 });
-  const r = await many(u, "slayd", 4);
+  const r = await many(u, "vizitka", 4);
   assert.equal(r.status, 200); assert.equal(r.body.source, "plan"); assert.deepEqual(r.body.plan, { kind: "pro", used: 1, limit: 50 });
 });
 
-test("kredit qo'shish idempotent; slayd shabloni xavfsiz", () => {
+test("kredit qo'shish idempotent", () => {
   const { createStudio } = require("../studio");
   const mem = {}; const store = { get: (k, d) => (k in mem ? mem[k] : d), set: (k, v) => { mem[k] = v; } };
   const s = createStudio({ store, claude: {} });
   assert.equal(s.addCredits("7", 30, "o1"), true); assert.equal(s.addCredits("7", 30, "o1"), false); assert.equal(s.addCredits("7", 0, "o2"), false);
   assert.equal(s.status("7").credits, 30);
-  const html = buildSlides({ lang: "en", name: "<img src=x onerror=1>", tagline: "t", emoji: "🛡", palette: "navy", style: "bold", slides: [{ emoji: "1", title: "</script><script>alert(1)</script>", bullets: ["a"] }], closing: "Bye" },
-    { phone: "+998" }, { media: { images: ["javascript:x", "data:image/png;base64,AAAA"], logo: "https://evil.example/l.png" } });
-  assert.doesNotMatch(html, /<img src=x|<\/script><script>alert|javascript:|evil\.example/);
-  assert.match(html, /lang="en"/); assert.match(html, /data:image\/png/); assert.match(html, /Made in the AHdigital AI studio/);
 });
 
 // ---------- 4-bosqich: video; kreditlarni bekor qilish ----------
@@ -150,7 +144,7 @@ test("video: ssenariy qaytadi (sahnalar, CTA, heshteglar), fayl .mp4, limit aloh
   assert.deepEqual(r.body.data.hashtags, ["tort"]); assert.match(r.body.filename, /\.mp4$/); assert.equal(r.body.html, undefined);
   assert.equal(r.body.contacts.phone, "+998 90 111 22 33");
   const st = (await get("/api/studio", u)).body;
-  assert.equal(st.kinds.video.left, 2); assert.equal(st.kinds.post.left, 3);
+  assert.equal(st.kinds.video.left, 2); assert.equal(st.kinds.vizitka.left, 3);
 });
 
 test("kreditlarni bekor qilish: faqat kirgan, kreditlar o'chadi, egasiga xabar boradi", async () => {

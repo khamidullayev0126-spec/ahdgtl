@@ -474,99 +474,7 @@ ${stickyBar(c, t)}
 `;
   }
 
-  // ================= Slaydlar: bitta HTML fayl, ← → / surish bilan, chop etsa — har slayd alohida sahifa =================
-  const SL = {
-    uz: { next: "Keyingi", prev: "Oldingi", made: "AHdigital AI studiyasida yasalgan", contact: "Bog'lanish", hint: "← → tugmalari yoki suring · P — PDF" },
-    ru: { next: "Далее", prev: "Назад", made: "Создано в AI-студии AHdigital", contact: "Контакты", hint: "← → или свайп · P — PDF" },
-    en: { next: "Next", prev: "Back", made: "Made in the AHdigital AI studio", contact: "Contact", hint: "← → or swipe · P — PDF" }
-  };
-  function buildSlides(d, c = {}, opts = {}) {
-    const badge = opts.badge !== false, m = opts.media || {};
-    const lang = SL[d.lang] ? d.lang : "uz", t = SL[lang];
-    const p = PALETTES[d.palette] || PALETTES.navy, st = STYLES[d.style] || STYLES.bold;
-    const imgs = (m.images || []).filter(okImg);
-    const logo = okImg(m.logo) ? `<img class="lg" src="${m.logo}" alt="">` : "";
-    const list = d.slides || [];
-    const cover = `<section class="s cover"${imgs[0] ? ` style="--bg:url('${imgs[0]}')"` : ""}><div class="blob b1"></div><div class="blob b2"></div>
-  <div class="in">${logo || `<div class="em">${esc(d.emoji || "✦")}</div>`}<h1>${esc(d.name)}</h1>${d.tagline ? `<p class="tg">${esc(d.tagline)}</p>` : ""}</div></section>`;
-    const body = list.map((x, i) => {
-      const img = imgs.length > 1 ? imgs[1 + (i % (imgs.length - 1))] : "";
-      return `<section class="s${img ? " split" : ""}${i % 2 ? " alt" : ""}"><div class="in"><span class="no">${String(i + 1).padStart(2, "0")}</span>
-  <div class="em sm">${esc(x.emoji)}</div><h2>${esc(x.title)}</h2><ul>${(x.bullets || []).map(b => `<li>${esc(b)}</li>`).join("")}</ul></div>${img ? `<div class="ph"><img src="${img}" alt=""></div>` : ""}</section>`;
-    }).join("\n");
-    const ct = [c.phone && `📞 ${esc(c.phone)}`, c.telegram && `✈️ @${esc(c.telegram)}`, c.instagram && `📸 @${esc(c.instagram)}`, c.address && `📍 ${esc(c.address)}`].filter(Boolean);
-    const end = `<section class="s cover end"><div class="blob b1"></div><div class="blob b2"></div><div class="in"><div class="em">🙌</div><h1>${esc(d.closing || "Rahmat!")}</h1>${ct.length ? `<p class="ct">${ct.join("<br>")}</p>` : ""}${badge ? `<p class="made">${esc(t.made)} · ah-digital.uz</p>` : ""}</div></section>`;
-    const font = encodeURIComponent(st.font) + ":wght@" + st.w;
-    const r = st.radius;
-    return `<!doctype html>
-<html lang="${esc(lang)}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(d.name)}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=${font}&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:${p.bg};--card:${p.card};--ink:${p.ink};--muted:${p.muted};--ac:${p.accent};--ac2:${p.accent2};--soft:${p.soft};--dark:${p.dark}}
-html,body{height:100%;background:var(--dark);font-family:Inter,system-ui,sans-serif;color:var(--ink);overflow:hidden}
-.deck{height:100%;display:flex;transition:transform .55s cubic-bezier(.7,0,.2,1)}
-.s{flex:0 0 100%;height:100%;position:relative;overflow:hidden;background:var(--bg);display:grid;place-items:center;padding:6vmin 7vmin}
-.s.alt{background:var(--card)}
-.s .in{position:relative;z-index:2;max-width:1000px;width:100%}
-h1,h2{font-family:'${st.font}',Inter,sans-serif;font-weight:${st.w};line-height:1.08;letter-spacing:-.02em}
-h1{font-size:clamp(34px,7.5vmin,86px)} h2{font-size:clamp(26px,5.6vmin,60px);margin:10px 0 3vmin}
-.tg{margin-top:2.4vmin;font-size:clamp(16px,2.8vmin,28px);opacity:.85}
-.em{font-size:clamp(46px,10vmin,110px);line-height:1;margin-bottom:3vmin} .em.sm{font-size:clamp(34px,6vmin,64px);margin:0}
-.lg{width:clamp(70px,14vmin,150px);height:clamp(70px,14vmin,150px);object-fit:contain;border-radius:${r}px;background:#fff;padding:8px;margin-bottom:3vmin}
-.no{font-family:'${st.font}',sans-serif;font-weight:${st.w};color:var(--ac);font-size:clamp(14px,2.2vmin,22px);letter-spacing:.12em}
-ul{list-style:none;display:grid;gap:1.6vmin} li{font-size:clamp(16px,2.9vmin,30px);line-height:1.35;padding:1.6vmin 2.4vmin 1.6vmin 5.2vmin;background:var(--soft);border-radius:${r}px;position:relative}
-li::before{content:"";position:absolute;left:2.2vmin;top:50%;width:1.3vmin;height:1.3vmin;margin-top:-.65vmin;border-radius:50%;background:var(--ac)}
-.cover{background:linear-gradient(135deg,var(--dark),var(--ac));color:#fff;text-align:center}
-.cover:not(.end)[style]{background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.85)),var(--bg) center/cover}.cover h1,.cover .tg{text-shadow:0 4px 24px rgba(0,0,0,.45)}
-.cover .in{display:grid;justify-items:center}
-.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;z-index:1}
-.b1{width:55vmin;height:55vmin;background:var(--ac2);top:-15vmin;right:-12vmin;animation:fl 9s ease-in-out infinite alternate}
-.b2{width:45vmin;height:45vmin;background:var(--ac);bottom:-15vmin;left:-10vmin;animation:fl 11s ease-in-out infinite alternate-reverse}
-@keyframes fl{to{transform:translate(4vmin,5vmin) scale(1.12)}}
-.split{grid-template-columns:1.15fr .85fr;gap:5vmin} .ph{position:relative;z-index:2;height:70vh;border-radius:${r + 6}px;overflow:hidden;box-shadow:0 30px 60px -25px rgba(0,0,0,.45)}
-.ph img{width:100%;height:100%;object-fit:cover;display:block}
-.ct{margin-top:3vmin;font-size:clamp(16px,2.8vmin,26px);line-height:1.7}
-.made{margin-top:4vmin;font-size:13px;opacity:.7}
-.s .in>*{opacity:0;transform:translateY(22px);transition:.6s cubic-bezier(.2,.7,.2,1)}
-.s.on .in>*{opacity:1;transform:none} .s.on .in>*:nth-child(2){transition-delay:.08s} .s.on .in>*:nth-child(3){transition-delay:.16s} .s.on .in>*:nth-child(4){transition-delay:.24s}
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;gap:12px;padding:12px 16px}
-.nav button{border:0;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.9);color:#111;font-size:20px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.2)}
-.bar{flex:1;height:5px;border-radius:9px;background:rgba(127,127,127,.3);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--ac2);transition:width .5s}
-.hint{position:fixed;top:12px;right:16px;z-index:5;font-size:12px;color:var(--muted);opacity:.8}
-@media (max-width:760px){.split{grid-template-columns:1fr;align-content:center}.ph{height:30vh;order:-1}.hint{display:none}}
-@media print{@page{size:1600px 900px;margin:0}html,body{overflow:visible;height:auto;background:#fff}.deck{display:block;transform:none!important}.s{height:900px;width:1600px;page-break-after:always;break-after:page}.s .in>*{opacity:1;transform:none}.nav,.hint{display:none}.blob{animation:none}}
-@media (prefers-reduced-motion:reduce){.deck,.s .in>*{transition:none}.blob{animation:none}}
-</style>
-</head>
-<body>
-<main class="deck" id="deck">
-${cover}
-${body}
-${end}
-</main>
-<p class="hint">${esc(t.hint)}</p>
-<nav class="nav"><button type="button" id="prev" aria-label="${esc(t.prev)}">←</button><div class="bar"><i id="bar"></i></div><button type="button" id="next" aria-label="${esc(t.next)}">→</button></nav>
-<script>
-(function(){var d=document.getElementById("deck"),s=d.children,n=s.length,i=0,x=null;
-function go(k){i=Math.max(0,Math.min(n-1,k));d.style.transform="translateX("+(-100*i)+"%)";for(var j=0;j<n;j++)s[j].classList.toggle("on",j===i);document.getElementById("bar").style.width=(100*(i+1)/n)+"%";}
-document.getElementById("next").onclick=function(){go(i+1)};document.getElementById("prev").onclick=function(){go(i-1)};
-addEventListener("keydown",function(e){if(e.key==="ArrowRight"||e.key===" "||e.key==="PageDown")go(i+1);if(e.key==="ArrowLeft"||e.key==="PageUp")go(i-1);if(e.key==="p"||e.key==="P")print();});
-addEventListener("touchstart",function(e){x=e.touches[0].clientX},{passive:true});
-addEventListener("touchend",function(e){if(x==null)return;var dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>40)go(i+(dx<0?1:-1));x=null});
-go(0);})();
-</script>
-</body>
-</html>
-`;
-  }
-
-  // ================= Instagram post: 1080×1350 rasm (faqat brauzerda — canvas) =================
+  // ================= Canvas yordamchilari (studio-video.js ishlatadi) =================
   function wrap(ctx, text, maxW) {
     const words = String(text || "").split(/\s+/).filter(Boolean), lines = [];
     let line = "";
@@ -590,59 +498,9 @@ go(0);})();
       await Promise.race([Promise.all([document.fonts.load(`${st.w} 80px "${st.font}"`), document.fonts.load(`700 40px Inter`), document.fonts.load(`800 40px Inter`)]), new Promise(r => setTimeout(r, 2500))]);
     } catch (e) {}
   }
-  async function drawPost(d, opts = {}) {
-    const m = opts.media || {}, W = 1080, H = 1350, P = 84;
-    const p = PALETTES[d.palette] || PALETTES.plum, st = STYLES[d.style] || STYLES.bold;
-    await loadFont(st);
-    const F = `"${st.font}", Inter, system-ui, sans-serif`, I = `Inter, system-ui, sans-serif`;
-    const c = Object.assign(document.createElement("canvas"), { width: W, height: H }), ctx = c.getContext("2d");
-    const photo = (m.images || []).filter(okImg)[0];
-    if (photo) {
-      const im = await loadImg(photo), k = Math.max(W / im.width, H / im.height);
-      ctx.drawImage(im, (W - im.width * k) / 2, (H - im.height * k) / 2, im.width * k, im.height * k);
-      const g = ctx.createLinearGradient(0, H * .25, 0, H); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(.55, "rgba(0,0,0,.55)"); g.addColorStop(1, "rgba(0,0,0,.88)");
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    } else {
-      const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, p.dark); g.addColorStop(1, p.accent); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      ctx.save(); ctx.filter = "blur(90px)"; ctx.globalAlpha = .6;
-      ctx.fillStyle = p.accent2; ctx.beginPath(); ctx.arc(W * .85, H * .12, 330, 0, 7); ctx.fill();
-      ctx.fillStyle = p.accent; ctx.beginPath(); ctx.arc(W * .1, H * .62, 280, 0, 7); ctx.fill(); ctx.restore();
-      ctx.font = `260px ${I}`; ctx.textAlign = "right"; ctx.textBaseline = "alphabetic"; ctx.globalAlpha = .95;
-      ctx.fillText(d.emoji || "✨", W - P + 10, 470); ctx.globalAlpha = 1; ctx.textAlign = "left";
-    }
-    // Yuqori: logo + nom
-    let x = P;
-    if (okImg(m.logo)) { const lg = await loadImg(m.logo); ctx.save(); rr(ctx, P, P, 96, 96, 24); ctx.fillStyle = "#fff"; ctx.fill(); ctx.clip(); const k = Math.min(80 / lg.width, 80 / lg.height); ctx.drawImage(lg, P + (96 - lg.width * k) / 2, P + (96 - lg.height * k) / 2, lg.width * k, lg.height * k); ctx.restore(); x = P + 120; }
-    ctx.fillStyle = "#fff"; ctx.font = `700 38px ${I}`; ctx.textBaseline = "middle"; ctx.fillText(String(d.name || "").slice(0, 34), x, P + 48);
-    // Pastdan yuqoriga: CTA, bandlar, sub, sarlavha
-    ctx.textBaseline = "alphabetic";
-    let y = H - P;
-    if (d.cta) {
-      ctx.font = `800 40px ${I}`; const tw = ctx.measureText(d.cta).width, bw = tw + 96, bh = 92;
-      rr(ctx, P, y - bh, bw, bh, 46); ctx.fillStyle = p.accent2; ctx.fill();
-      ctx.fillStyle = p.dark; ctx.textBaseline = "middle"; ctx.fillText(d.cta, P + 48, y - bh / 2 + 2); ctx.textBaseline = "alphabetic"; y -= bh + 44;
-    }
-    if ((d.bullets || []).length) {
-      ctx.font = `700 32px ${I}`; let bx = P; const rows = [[]];
-      for (const b of d.bullets) { const w = ctx.measureText(b).width + 64; if (bx + w > W - P) { rows.push([]); bx = P; } rows[rows.length - 1].push([b, bx, w]); bx += w + 14; }
-      for (const row of rows.reverse()) { for (const [b, bx2, w] of row) { rr(ctx, bx2, y - 66, w, 66, 33); ctx.fillStyle = "rgba(255,255,255,.18)"; ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = "#fff"; ctx.textBaseline = "middle"; ctx.fillText(b, bx2 + 32, y - 33 + 1); } y -= 80; }
-      ctx.textBaseline = "alphabetic"; y -= 22;
-    }
-    if (d.sub) {
-      const s = fitText(ctx, d.sub, I, 500, W - 2 * P, 3, 40, 30); ctx.fillStyle = "rgba(255,255,255,.88)";
-      for (const l of s.lines.reverse()) { ctx.fillText(l, P, y); y -= s.px * 1.3; } y -= 26;
-    }
-    const h = fitText(ctx, d.headline, F, st.w, W - 2 * P, 4, 112, 64); ctx.fillStyle = "#fff";
-    for (const l of h.lines.reverse()) { ctx.fillText(l, P, y); y -= h.px * 1.08; }
-    // Accent chiziq
-    ctx.fillStyle = p.accent2; rr(ctx, P, y - 10, 120, 12, 6); ctx.fill();
-    if (opts.badge !== false) { ctx.font = `600 22px ${I}`; ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.textAlign = "right"; ctx.fillText("AHdigital AI", W - P, H - 34); ctx.textAlign = "left"; }
-    return c.toDataURL("image/png");
-  }
-
   // Ichki yordamchilar — studio-video.js ishlatadi
   const _h = { okImg, loadImg, loadFont, rr, wrap, fitText };
-  const api = { buildSite, buildSlides, drawPost, PALETTES, STYLES, LAYOUTS, LC, LS, LK, esc, _h };
+  const api = { buildSite, PALETTES, STYLES, LAYOUTS, LC, LS, LK, esc, _h };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.StudioTemplate = api;
 })(typeof window !== "undefined" ? window : globalThis);

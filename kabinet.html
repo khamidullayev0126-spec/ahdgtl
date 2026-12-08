@@ -370,7 +370,7 @@ async function loadTeam() {
   $("team-expired").hidden = t.active;
   $("team-order").hidden = !t.active;
   $("team-renew").hidden = !t.owner || (t.active && new Date(t.expiresAt) - Date.now() > 7 * 864e5);
-  meter($("m-items"), "Video, slayd va post", t.usage.items);
+  meter($("m-items"), "Video", t.usage.items);
   meter($("m-sites"), "Vizitka yoki menyu sayt", t.usage.sites);
   $("team-count").textContent = `(${t.members.length} / ${t.seats})`;
   $("members").replaceChildren(...t.members.map(m => {
@@ -415,7 +415,7 @@ async function loadReport(month) {
   const cell = (n, label) => el("div", {}, el("b", { textContent: n }), el("span", { textContent: T(label) }));
   $("report-stats").replaceChildren(
     cell(r.total, "Jami buyurtma"), cell(r.done, "Bajarildi"), cell(r.inWork, "Jarayonda"), cell(r.waiting, "Navbatda"),
-    cell(`${r.items.used} / ${r.items.limit}`, "Video, slayd va post"), cell(`${r.sites.used} / ${r.sites.limit}`, "Vizitka yoki menyu sayt"));
+    cell(`${r.items.used} / ${r.items.limit}`, "Video"), cell(`${r.sites.used} / ${r.sites.limit}`, "Vizitka yoki menyu sayt"));
   $("report-who").textContent = r.byMember.length ? T("Kim nechta buyurtma berdi") + ": " + r.byMember.map(m => `${m.name} — ${m.n}`).join(", ") : T("Bu oy jamoa buyurtma bermadi.");
   $("report-saved").textContent = r.total ? `${T("Shu ishlarning oddiy narxi")}: ${fmt(r.value)} ${T("so'm")} · ${T("tejaldi")}: ${fmt(r.saved)} ${T("so'm")}` : "";
 }
@@ -438,7 +438,7 @@ async function showJoin() {
     const L = document.documentElement.lang;
     $("join-text").textContent = L === "ru" ? `${i.ownerName} приглашает вас в команду AHdigital (${i.members} / ${i.seats} чел.). Присоединившись, вы сможете заказывать видео, слайды, посты и сайты за счёт команды.`
       : L === "en" ? `${i.ownerName} invited you to their AHdigital team (${i.members} / ${i.seats} members). Once you join, you can order videos, slides, posts and websites on the team plan.`
-      : `${i.ownerName} sizni AHdigital jamoasiga taklif qildi (${i.members} / ${i.seats} kishi). Qo'shilsangiz, jamoa hisobidan video, slayd, post va sayt buyurtma qila olasiz.`;
+      : `${i.ownerName} sizni AHdigital jamoasiga taklif qildi (${i.members} / ${i.seats} kishi). Qo'shilsangiz, jamoa hisobidan video va sayt buyurtma qila olasiz.`;
   } catch (e) { $("join-text").textContent = e.message; $("join-btn").hidden = true; }
 }
 $("join-btn").addEventListener("click", async () => {
@@ -497,7 +497,7 @@ async function loadPlan() {
   $("plan-renew").hidden = !(soon || !p.active || p.daysLeft <= 7);
   $("plan-renew").href = `index.html?xizmat=${p.kind}#buyurtma`;
   const it = p.usage.items;
-  meter($("p-items"), T("Video, slayd va post"), it.limit === null ? { used: it.used, limit: 0, inf: true } : it);
+  meter($("p-items"), T("Video"), it.limit === null ? { used: it.used, limit: 0, inf: true } : it);
   if (it.limit === null) $("p-items").querySelector("b").textContent = `${it.used} · ${PT.inf}`;
   meter($("p-big"), p.usage.big.per === "month" ? PT.bigM : PT.bigT, p.usage.big);
   $("p-note").textContent = PT.note(p.usage.open.used, p.usage.open.limit);

@@ -180,9 +180,6 @@
     .tgl { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; } .tgl input { width: 22px; height: 22px; accent-color: var(--accent); }
     .cancel-box { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 6px; text-align: center; }
     .cancel-box button { background: none; border: 0; color: #9b2c1f; font: inherit; font-weight: 700; font-size: 14px; text-decoration: underline; cursor: pointer; padding: 8px; }
-    .post-img { width: min(100%, 400px); margin: 0 auto; display: block; border-radius: 22px; box-shadow: 0 24px 50px rgba(0,0,0,.25); }
-    .deck-mock { border-radius: 18px; overflow: hidden; background: #111; box-shadow: 0 24px 50px rgba(0,0,0,.25); aspect-ratio: 16 / 10; }
-    .deck-mock iframe { width: 100%; height: 100%; border: 0; display: block; }
     .caption-box { white-space: pre-wrap; font-size: 14px; line-height: 1.5; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
     .calc-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
     .calc-row:first-of-type { border-top: 0; }
@@ -225,10 +222,10 @@
   </style>
   <script src="/news.js?v=6"></script>
   <script src="/src.js?v=1"></script>
-  <script src="/studio-template.js?v=9"></script>
+  <script src="/studio-template.js?v=10"></script>
   <script src="/vendor/mp4-muxer.js?v=1" defer></script>
   <script src="/studio-video.js?v=3" defer></script>
-  <script src="/i18n-app.js?v=5"></script>
+  <script src="/i18n-app.js?v=6"></script>
   <script src="/i18n.js"></script>
 </head>
 <body>
@@ -284,7 +281,7 @@ const COURSE = {
   C: { age: "26–70 yosh", note: "Kattalar uchun: ish, kundalik hayot va xavfsizlik — telefondan boshlab.", lessons: ["AI nima va undan qo'rqish kerakmi?", "Telefonda AI bilan ishlashni boshlash", "Yaxshi so'rov yozish san'ati", "Xat, ariza va rasmiy matnlar"] }
 };
 const FAQ = [
-  ["Buyurtma necha kunda tayyor bo'ladi?", "Kichik ishlar — vizitka, video, slayd — odatda 1–3 ish kunida. Katta sayt 7–14 ish kunida."],
+  ["Buyurtma necha kunda tayyor bo'ladi?", "Kichik ishlar — video, vizitka yoki menyu sayt — odatda 1–3 ish kunida. Katta sayt 7–14 ish kunida."],
   ["To'lov qanday qilinadi?", "Bir martalik buyurtmada 50% oldindan, qolgan 50% ish tayyor bo'lganda. Kabinetdagi «To'lash» tugmasi orqali Click yoki Payme bilan to'laysiz. Batafsil — xizmat shartlarida."],
   ["Natija yoqmasa-chi?", "Har bir ishga 2 marta bepul tuzatish kiritiladi."]
 ];
@@ -302,11 +299,11 @@ const screens = {
         ${u && u.photo ? `<img class="ava" src="${esc(u.photo)}" alt="">` : `<span class="ava" aria-hidden="true">${first ? first[0] : "A"}</span>`}
         <div><p class="small">Xush kelibsiz${first ? "," : ""}</p><p class="h1" style="font-size:26px">${first || "AHdigital"}</p></div>
       </div>
-      <p class="lead">Saytlar, Reels videolar, slayd va postlar — Claude yordamida tez, chiroyli va arzon.</p>
-      <div class="stats"><div class="stat"><b>8</b><span>xil xizmat</span></div><div class="stat"><b>30 000</b><span>so'mdan</span></div><div class="stat"><b>1 kun</b><span>kichik ishlar</span></div></div>
+      <p class="lead">Saytlar va Reels videolar — Claude yordamida tez, chiroyli va arzon.</p>
+      <div class="stats"><div class="stat"><b>7</b><span>xil xizmat</span></div><div class="stat"><b>30 000</b><span>so'mdan</span></div><div class="stat"><b>1 kun</b><span>kichik ishlar</span></div></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" style="flex:1" href="#buyurtma">Buyurtma berish</a><a class="btn ghost" style="flex:1" href="#chat">AI'dan so'rash</a></div>
       <h2>Bepul vositalar</h2>
-      <a class="tool" href="#studiya"><span class="tool-ic" style="background:#8e3b78">✨</span><span><b>AI studiya</b><span class="s">Sayt, Reels video, post, slayd · har turdan 3 ta bepul</span></span><span aria-hidden="true">›</span></a>
+      <a class="tool" href="#studiya"><span class="tool-ic" style="background:#8e3b78">✨</span><span><b>AI studiya</b><span class="s">Saytlar va Reels video · har turdan 3 ta bepul</span></span><span aria-hidden="true">›</span></a>
       <a class="tool" href="#tekshir"><span class="tool-ic" style="background:#1f6f4a">🛡</span><span><b>Firibgarlikni tekshirish</b><span class="s">Shubhali SMS, havola yoki APK fayl</span></span><span aria-hidden="true">›</span></a>
       <a class="tool" href="#qr"><span class="tool-ic" style="background:#26283a">🔳</span><span><b>QR kod yasash</b><span class="s">Menyu, Wi-Fi, Instagram uchun</span></span><span aria-hidden="true">›</span></a>
       ${window.FOYDALI ? `<span class="kicker">💡 Kun maslahati</span>${window.FOYDALI.tipCard(window.FOYDALI.TIPS[window.FOYDALI.dayIndex()])}<a class="btn ghost sm" href="#maslahat">Barcha maslahatlar</a>` : ""}
@@ -435,7 +432,7 @@ const screens = {
         <p class="lead">AI studiyani yaxshilayapmiz. Tez orada yangilangan holda qayta ochamiz.</p>
       </section>
       ${info.credits > 0 || info.plan ? '<p class="small" style="text-align:center">Kreditlaringiz va obunangiz saqlanadi — studiya ochilganda ishlatasiz.</p>' : ""}
-      <p class="small" style="text-align:center">Hozircha sayt, video yoki slaydni bizga buyurtma qiling — ularni o'zimiz tayyorlaymiz.</p>
+      <p class="small" style="text-align:center">Hozircha sayt yoki videoni bizga buyurtma qiling — ularni o'zimiz tayyorlaymiz.</p>
       <a class="btn" href="#buyurtma" style="width:100%">Buyurtma berish</a>
       ${info.credits > 0 ? creditCancelBlock() : ""}`;
     const K = STUDIO_KINDS[st.kind], kind = st.kind;
@@ -458,7 +455,7 @@ const screens = {
       ${!info.enabled ? '<p class="err">AI studiya hozir ishlamayapti. Keyinroq urinib ko\'ring.</p>' : ""}`;
     const can = studioCan(kind);
     const thumbs = m.images.map((u, i) => `<span class="th"><img src="${u}" alt=""><button type="button" data-rm="img" data-i="${i}" aria-label="O'chirish">×</button></span>`).join("");
-    const site = kind === "vizitka" || kind === "menyu" || kind === "markaz" || kind === "sartarosh", maxImg = kind === "post" ? 1 : STUDIO_MAX.images, vid = kind === "video";
+    const site = kind === "vizitka" || kind === "menyu" || kind === "markaz" || kind === "sartarosh", maxImg = STUDIO_MAX.images, vid = kind === "video";
     return `<section class="st-sheet">
       <div class="st-sheet-h"><em aria-hidden="true">${K.e}</em><div><b>${K.l}</b><span>${K.d}</span></div><small>${studioBadge(kind)}</small></div>
       ${!info.enabled ? '<p class="err">AI studiya hozir ishlamayapti. Keyinroq urinib ko\'ring.</p>' : ""}
@@ -481,17 +478,17 @@ const screens = {
         <input name="hours" maxlength="200" placeholder="🕒 Ish vaqti: har kuni 10:00–21:00" value="${esc(f.hours || "")}" class="inp" aria-label="Ish vaqti">
         <div class="field"><label for="s-navbat">🎫 Onlayn navbat <span class="opt">(ixtiyoriy)</span></label><input id="s-navbat" name="navbat" maxlength="300" placeholder="Navbat havolasi: t.me/…?start=nv_…" value="${esc(f.navbat || "")}" class="inp" autocomplete="off">
           <span class="small">AHdigital Navbat tizimingiz bo'lsa — botdagi yoki QR plakatdagi havolani qo'ying. Saytda «Navbat olish» tugmasi va hozirgi raqam chiqadi. Navbat tizimi yo'qmi? <a href="#buyurtma" style="color:var(--accent-ink);font-weight:700">Ulab beramiz →</a></span></div>` : ""}
-        <div class="field"><label>2. ${kind === "post" ? "Fon rasmi va logo" : kind === "slayd" || vid ? "Rasmlar va logo" : "Rasm, video va fayllar"} <span class="opt">(ixtiyoriy)</span></label>
+        <div class="field"><label>2. ${vid ? "Rasmlar va logo" : "Rasm, video va fayllar"} <span class="opt">(ixtiyoriy)</span></label>
           <div class="up-grid">
-            <label class="up"><input type="file" accept="image/*" ${maxImg > 1 ? "multiple" : ""} data-up="images" hidden><em>📷</em><b>${kind === "post" ? "Rasm" : "Rasmlar"}</b><span>${m.images.length}/${maxImg}</span></label>
+            <label class="up"><input type="file" accept="image/*" ${maxImg > 1 ? "multiple" : ""} data-up="images" hidden><em>📷</em><b>Rasmlar</b><span>${m.images.length}/${maxImg}</span></label>
             <label class="up"><input type="file" accept="image/*" data-up="logo" hidden>${m.logo ? `<img src="${m.logo}" alt="">` : "<em>🏷</em>"}<b>Logo</b><span>${m.logo ? "✓" : "1 ta"}</span></label>
             ${site ? `<label class="up"><input type="file" accept="video/mp4,video/webm,video/quicktime" data-up="video" hidden><em>🎬</em><b>Video</b><span>${m.video ? "✓ " + esc(m.videoName || "") : STUDIO_MAX.videoMb + " MB gacha"}</span></label>
             <label class="up"><input type="file" accept="application/pdf" data-up="file" hidden><em>📄</em><b>PDF fayl</b><span>${m.file ? "✓ " + esc(m.fileName) : "narxlar, katalog"}</span></label>` : ""}
           </div>
           ${thumbs ? `<div class="thumbs">${thumbs}</div>` : ""}
           ${m.logo || (site && (m.video || m.file)) ? `<div class="chips">${m.logo ? '<button class="chip" type="button" data-rm="logo">Logo ×</button>' : ""}${site && m.video ? '<button class="chip" type="button" data-rm="video">Video ×</button>' : ""}${site && m.file ? '<button class="chip" type="button" data-rm="file">PDF ×</button>' : ""}</div>` : ""}
-          <span class="small">${kind === "post" ? "Rasm bo'lmasa — AI rangli fon va emoji bilan chizadi. " : kind === "slayd" ? "Rasmlar slaydlarga navbat bilan qo'yiladi. " : vid ? "Rasmlar sahnalarga fon bo'ladi; rasm bo'lmasa — rangli animatsiya. " : ""}Rasmlar telefoningizda kichraytiriladi va faqat sizning faylingizga joylanadi — serverga yuborilmaydi.</span></div>
-        ${kind === "post" ? "" : `<div class="field"><label for="s-phone">3. Aloqa ${kind === "slayd" ? '<span class="opt">(oxirgi slaydda)</span>' : vid ? '<span class="opt">(oxirgi kadrda)</span>' : ""}</label><input id="s-phone" name="phone" inputmode="tel" maxlength="24" placeholder="📞 +998 90 123 45 67" value="${esc(f.phone || "")}"></div>
+          <span class="small">${vid ? "Rasmlar sahnalarga fon bo'ladi; rasm bo'lmasa — rangli animatsiya. " : ""}Rasmlar telefoningizda kichraytiriladi va faqat sizning faylingizga joylanadi — serverga yuborilmaydi.</span></div>
+        ${`<div class="field"><label for="s-phone">3. Aloqa ${vid ? '<span class="opt">(oxirgi kadrda)</span>' : ""}</label><input id="s-phone" name="phone" inputmode="tel" maxlength="24" placeholder="📞 +998 90 123 45 67" value="${esc(f.phone || "")}"></div>
         <input name="telegram" maxlength="40" placeholder="✈️ Telegram: @username" value="${esc(f.telegram || "")}" class="inp" aria-label="Telegram">
         ${kind === "markaz" ? '<span class="small" style="margin-top:-8px">Telegram yozsangiz, «Yozilish» tugmasi ota-onaga tayyor xabar bilan ochiladi. Bo\'lmasa — telefon raqamingizga qo\'ng\'iroq qilinadi.</span>' : ""}
         ${kind === "menyu" ? '<span class="small" style="margin-top:-8px">Telegram yozsangiz, har taom yonidagi «Buyurtma» tugmasi mijozga tayyor xabar bilan ochiladi: «Osh buyurtma qilmoqchiman». Bo\'lmasa — telefon raqamingizga qo\'ng\'iroq qilinadi.</span>' : ""}
@@ -547,12 +544,6 @@ const STUDIO_KINDS = {
   vizitka: { e: "💳", l: "Vizitka sayt", d: "Xizmatlar, rasmlar, aloqa — har qanday biznes uchun", wide: true, q: "Biznesingiz haqida 1–2 gap", go: "Saytni yasash", busy: "AI saytingizni yasayapti", done: "Saytingiz tayyor. Faylni yuklab oling — telefon va kompyuterda ochiladi. Internetga joylash uchun domen kerak bo'ladi.",
     steps: ["📖 Biznesingizni o'qiyapman", "✍️ Matnlarni yozyapman", "🎨 Rang va uslub tanlayapman", "🖼 Rasmlaringizni joylayapman", "🚀 Saytni yig'yapman"],
     ex: [["🎂 Tort do'koni", "Samarqandda uyda tort pishiraman: tug'ilgan kun va to'y tortlari, buyurtma asosida"], ["💇 Sartaroshxona", "Chilonzordagi erkaklar sartaroshxonasi: soch olish, soqol, bolalar uchun"], ["🔧 Usta", "Uy ta'miri: santexnika, elektrika, kafel — Toshkent bo'yicha chaqiruv"], ["📚 O'quv markaz", "Ingliz tili va matematika kurslari, maktab o'quvchilari uchun"]] },
-  post: { e: "🖼", l: "Instagram post", d: "Rasm + matn + heshteg", q: "Post nima haqida?", go: "Postni yasash", busy: "AI postingizni chizyapti", done: "Post tayyor: rasmni yuklab oling, matnni nusxalab Instagram'ga joylang.",
-    steps: ["📖 Mavzuni o'qiyapman", "💡 Sarlavha o'ylayapman", "✍️ Post matnini yozyapman", "🎨 Rasmni chizyapman", "#️⃣ Heshteglar qo'shyapman"],
-    ex: [["🎂 Yangi tort", "Tort do'konimizda yangi shokoladli tort chiqdi, buyurtma 1 kun oldin"], ["🔥 Chegirma", "Sartaroshxonamizda dushanba kunlari bolalar uchun 20% chegirma"], ["📚 Qabul", "O'quv markazimizda yangi ingliz tili guruhiga qabul boshlandi"], ["🎉 Bayram", "Mijozlarimizni Yangi yil bilan tabriklaymiz"]] },
-  slayd: { e: "📊", l: "Slaydlar", d: "Taqdimot 5–8 slayd", q: "Taqdimot mavzusi", go: "Slaydlarni yasash", busy: "AI taqdimotingizni yasayapti", done: "Taqdimot tayyor. Faylni yuklab oling: ← → bilan varaqlanadi, P tugmasi bilan PDF qilib saqlanadi.",
-    steps: ["📖 Mavzuni o'qiyapman", "🧭 Reja tuzyapman", "✍️ Slaydlarni yozyapman", "🎨 Dizayn tanlayapman", "🚀 Taqdimotni yig'yapman"],
-    ex: [["🛡 Xavfsizlik", "Maktab o'quvchilari uchun internetda firibgarlardan himoyalanish"], ["🏪 Biznes", "Kichik do'konimizni investorlarga tanishtirish: nima sotamiz va nega bizdan olishadi"], ["🌍 Ekologiya", "Plastik chiqindilar va ularni kamaytirish yo'llari — sinf uchun"], ["🤖 AI", "Sun'iy intellekt nima va undan darsda qanday foydalanish mumkin"]] }
 };
 const planLeft = info => info.plan ? Math.max(0, info.plan.limit - info.plan.used) : 0;
 function studioCan(kind) { const i = state.studio.info, k = i.kinds[kind] || { left: 0 }; return k.left > 0 || planLeft(i) > 0 || (i.credits || 0) >= 1; }
@@ -574,7 +565,7 @@ function studioPacks(can) {
   const contact = state.studio.buyContact != null ? state.studio.buyContact : (u.username ? "@" + u.username : (u.email || ""));
   return `<section class="card" style="gap:12px">
     ${can ? "" : `<b style="font-size:17px">Bepul imkoniyatlar tugadi</b>`}
-    <p class="small" style="margin:0">1 kredit = 1 ta video, post, slayd, vizitka, kafe menyusi, o'quv markazi yoki sartaroshxona sayti. Kreditlarning muddati yo'q.</p>
+    <p class="small" style="margin:0">1 kredit = 1 ta video, vizitka, kafe menyusi, o'quv markazi yoki sartaroshxona sayti. Kreditlarning muddati yo'q.</p>
     <div class="packs">${packs.map((p, n) => `<button class="pack${n === 1 ? " hot" : ""}" type="button" data-buy="${esc(p.id)}"><em>💎</em><b>${p.credits} kredit</b><span>${fmt(p.price)} so'm</span><small>${fmt(Math.round(p.price / p.credits))} so'm / dona</small></button>`).join("")}</div>
     <input class="inp" id="buy-contact" maxlength="60" placeholder="Telefon yoki Telegram" value="${esc(contact)}" aria-label="Telefon yoki Telegram">
     ${state.studio.buyErr ? `<p class="err" role="alert">${esc(state.studio.buyErr)}</p>` : ""}
@@ -649,13 +640,6 @@ function studioResult(r) {
       <p class="lead" style="font-size:14px">${K.done}</p></section>`;
   const left = r.source === "credit" ? `Hisobingizda ${r.credits} kredit qoldi.` : r.source === "plan" && r.plan ? `Obuna: bu oy ${r.plan.used}/${r.plan.limit}.` : `Bu turdan ${r.left} ta bepul imkoniyat qoldi.`;
   const tail = `<p class="small" style="text-align:center">${left}</p><button class="btn ghost" type="button" data-act="studio-new">✨ Yana yasash</button>`;
-  if (r.kind === "post") {
-    const cap = r.data.caption + (r.data.hashtags.length ? "\n\n" + r.data.hashtags.map(h => "#" + h).join(" ") : "");
-    return `${head}${r.png ? `<img class="post-img" src="${r.png}" alt="${esc(r.data.headline)}">` : ""}
-      <button class="btn" type="button" data-act="studio-dl" style="width:100%">📥 Rasmni yuklab olish</button>
-      <div class="field"><label>Post matni</label><div class="caption-box" id="st-cap">${esc(cap)}</div></div>
-      <button class="btn ghost" type="button" data-act="studio-copy" style="width:100%">📋 Matnni nusxalash</button>${tail}`;
-  }
   if (r.kind === "video") {
     const cap = r.data.caption + (r.voiced ? "\n\n" + ({ ru: "🎙 Голос диктора — AI", en: "🎙 AI voice-over" }[r.data.lang] || "🎙 Diktor ovozi — AI") : "") + (r.data.hashtags.length ? "\n\n" + r.data.hashtags.map(h => "#" + h).join(" ") : "");
     if (!r.videoUrl) return `${head}<p class="err" role="alert">${esc(r.videoErr || "Video yozilmadi.")}</p>
@@ -664,11 +648,9 @@ function studioResult(r) {
       <button class="btn" type="button" data-act="studio-dl" style="width:100%">📥 Videoni yuklab olish (${r.ext.toUpperCase()})</button>
       ${r.voice && r.voice.error ? `<p class="small" style="text-align:center">🔇 ${esc(r.voice.error)}</p>` : r.voice && r.voice.audio && !r.voiced ? '<p class="small" style="text-align:center">🔇 Diktor ovozini qo\'shib bo\'lmadi. «Videoni qayta yozish» bilan yana urinib ko\'ring.</p><button class="btn ghost" type="button" data-act="studio-rerender" style="width:100%">🎬 Videoni qayta yozish</button>' : ""}
       ${r.ext === "webm" ? '<p class="small" style="text-align:center">Bu brauzer videoni WebM formatda yozdi. Instagram uchun MP4 kerak bo\'lsa, Chrome yoki Safari\'ning yangi versiyasida qayta yasang.</p>' : ""}
-      <div class="field"><label>Post matni</label><div class="caption-box" id="st-cap">${esc(cap)}</div></div>
+      <div class="field"><label>Video ostiga matn</label><div class="caption-box" id="st-cap">${esc(cap)}</div></div>
       <button class="btn ghost" type="button" data-act="studio-copy" style="width:100%">📋 Matnni nusxalash</button>${tail}`;
   }
-  if (r.kind === "slayd") return `${head}<div class="deck-mock"><iframe title="Taqdimot" sandbox="allow-scripts allow-modals" srcdoc="${esc(r.full)}"></iframe></div>
-      <button class="btn" type="button" data-act="studio-dl" style="width:100%">📥 Taqdimotni yuklab olish</button>${tail}`;
   const text = encodeURIComponent(`Assalomu alaykum! AHdigital AI studiyasida «${r.data.name}» saytini yasadim. Domen olib, internetga joylamoqchiman.`);
   const T = window.StudioTemplate, lays = ["markaz", "sartarosh", "menyu"].includes(r.kind) && T && T.LAYOUTS ? Object.keys(T.LAYOUTS) : [];
   const names = (T && T.LC && (T.LC[r.data.lang] || T.LC.uz).layouts) || {};
@@ -707,9 +689,9 @@ async function studioUpload(kind, files) {
   const m = state.studio.media; state.studio.err = "";
   try {
     if (kind === "images") {
-      const max = state.studio.kind === "post" ? 1 : STUDIO_MAX.images;
+      const max = STUDIO_MAX.images;
       if (max === 1) m.images = [];
-      for (const f of [...files].slice(0, max - m.images.length)) m.images.push(await shrinkImage(f, state.studio.kind === "post" ? 1350 : 1280));
+      for (const f of [...files].slice(0, max - m.images.length)) m.images.push(await shrinkImage(f, 1280));
     }
     if (kind === "logo" && files[0]) m.logo = await shrinkImage(files[0], 400, "image/png");
     if (kind === "video" && files[0]) {
@@ -728,6 +710,7 @@ async function loadStudio() {
   try {
     const r = await fetch("/api/studio");
     if (r.status === 401) { await signIn("/app.html#studiya"); return; }
+    if (!r.ok) throw new Error("studio " + r.status);
     state.studio.info = await r.json();
   } catch { state.studio.info = { enabled: false, credits: 0, plan: null, packs: [], kinds: Object.fromEntries(Object.keys(STUDIO_KINDS).map(k => [k, { left: 0, free: 3 }])) }; }
   if (!state.me) fetch("/api/me").then(r => r.ok ? r.json() : null).then(d => { if (d) state.me = d.user; }).catch(() => {});
@@ -748,8 +731,6 @@ async function sendStudio(form) {
     const m = st.media, T = window.StudioTemplate, media = { images: m.images, logo: m.logo, video: m.video, file: m.file, fileName: m.fileName };
     data.kind = st.kind;
     if (st.kind === "video") { data.sound = st.sound !== false; data.music = st.music !== false; await studioRecord(data); }
-    else if (st.kind === "post") data.png = T ? await T.drawPost(data.data, { media }) : "";
-    else if (st.kind === "slayd") data.full = T ? T.buildSlides(data.data, data.contacts, { media }) : "";
     else { data.media = media; data.layout = "yorqin"; data.full = T ? T.buildSite(st.kind, data.data, data.contacts, { media, layout: data.layout }) : data.html; }
     st.result = data;
     Object.assign(st.info, { credits: data.credits, plan: data.plan }); st.info.kinds[st.kind].left = data.left; st.packs = false;
@@ -767,14 +748,14 @@ function newsCard() {
 }
 
 // Narx kalkulyatori: faqat bir martalik xizmatlar (obunalar alohida kartada). Saytdagi kalkulyator bilan bir xil hisob.
-const CALC_IDS = ["video", "vizitka", "slayd", "katta-sayt"];
+const CALC_IDS = ["video", "vizitka", "katta-sayt"];
 function calcItems() { return CALC_IDS.map(id => state.services.find(s => s.id === id)).filter(Boolean); }
 function calcTotal() { return calcItems().reduce((a, s) => a + s.price * (state.calc[s.id] || 0), 0); }
 function calcCard() {
   const items = calcItems();
   if (!items.length) return "";
   const total = calcTotal(), pro = state.services.find(s => s.id === "pro");
-  const media = (state.calc.video || 0) + (state.calc.slayd || 0);
+  const media = state.calc.video || 0;
   const hint = pro && total > pro.price && media <= 15 ? `💡 Bu xizmatlar Pro obunaga kiradi — 1 oy ${fmt(pro.price)} so'm.` : "";
   return `<section class="card" id="calc">
     <h2>Hisoblab ko'ring</h2>
@@ -818,7 +799,7 @@ document.addEventListener("click", async e => {
   if (!t) return;
   if (t.dataset.example) { state.studio.form.prompt = t.dataset.example; render(); return; }
   if (t.dataset.rm) { const m = state.studio.media; if (t.dataset.rm === "img") m.images.splice(Number(t.dataset.i), 1); else { m[t.dataset.rm] = ""; if (t.dataset.rm === "file") m.fileName = ""; if (t.dataset.rm === "video") m.videoName = ""; } render(); return; }
-  if (t.dataset.studioKind) { const st = state.studio; if (st.kind !== t.dataset.studioKind) st.form.prompt = ""; if (t.dataset.studioKind === "post") st.media.images = st.media.images.slice(0, 1); st.kind = t.dataset.studioKind; st.err = "";
+  if (t.dataset.studioKind) { const st = state.studio; if (st.kind !== t.dataset.studioKind) st.form.prompt = ""; st.kind = t.dataset.studioKind; st.err = "";
     location.hash = "anketa"; return; }
   if (t.dataset.buy) { buyCredits(t.dataset.buy); return; }
   if (t.dataset.layout && state.studio.result) { const r = state.studio.result; r.layout = t.dataset.layout; r.full = window.StudioTemplate.buildSite(r.kind, r.data, r.contacts, { media: r.media, layout: r.layout }); render(); return; }
@@ -830,7 +811,7 @@ document.addEventListener("click", async e => {
   if (t.dataset.act === "studio-new") { if (state.studio.result && state.studio.result.videoUrl) URL.revokeObjectURL(state.studio.result.videoUrl); state.studio.result = null; render(); scrollTo(0, 0); return; }
   if (t.dataset.act === "studio-dl" && state.studio.result) {
     const r = state.studio.result;
-    if (r.kind === "post" || r.kind === "video") { const a = Object.assign(document.createElement("a"), { href: r.kind === "post" ? r.png : r.videoUrl, download: r.filename }); document.body.append(a); a.click(); a.remove(); return; }
+    if (r.kind === "video") { const a = Object.assign(document.createElement("a"), { href: r.videoUrl, download: r.filename }); document.body.append(a); a.click(); a.remove(); return; }
     const url = URL.createObjectURL(new Blob([r.full || r.html], { type: "text/html" }));
     const a = Object.assign(document.createElement("a"), { href: url, download: r.filename });
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000); return;
@@ -979,7 +960,7 @@ if ("serviceWorker" in navigator) addEventListener("load", () => navigator.servi
 </script>
 <script src="/vendor/qrcode-generator.js"></script>
 <script src="/app-maslahatlar.js?v=2"></script>
-<script src="/app-foydali.js?v=8"></script>
+<script src="/app-foydali.js?v=9"></script>
 <script>
   // Telegram bot ichida ochilganda (Mini App): to'liq ekranga yoyiladi va Telegram'ga "tayyor" deydi
   if (inTelegram()) {
