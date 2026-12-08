@@ -292,6 +292,40 @@ test("markaz shablon: 3 maket, Telegram ham telefon ham bo'lmasa «Yozilish» tu
   assert.match(ru, /Записаться/); assert.match(ru, /lang="ru"/);
 });
 
+// ---------- Kafe / menyu sayti ----------
+const cafe = (over = {}) => ({ lang: "uz", name: "Lazzat", tagline: "Milliy taomlar", emoji: "🍲", palette: "terracotta", style: "bold", about: "", hours: "", delivery: "",
+  categories: [{ icon: "🍲", title: "Milliy taomlar", items: [{ name: 'Osh "Choyxona" <1>', desc: "", price: "" }] }], highlights: [], steps: [], faq: [], ...over });
+
+test("menyu (kafe): narx faqat ro'yxatdan, «Buyurtma» taom nomi bilan, ish vaqti va yetkazib berish, 3 maket", async () => {
+  const u = await login(base, 9330, { first_name: "Lola" });
+  const r = await post("/api/studio/menyu", u, { prompt: "Shirinliklar do'koni, uy tortlari", name: "Shirin", items: "Napoleon — 120 000 so'm\nMedovik",
+    hours: "har kuni 9 dan 22 gacha", delivery: "Toshkent bo'ylab", telegram: "@shirin_tort" });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  const [nap, med] = r.body.data.categories[0].items;
+  assert.equal(nap.price, "120 000 so'm");
+  assert.equal(med.price, "", "mijoz yozmagan narx (AI o'ylab topgan) olib tashlanadi");
+  assert.equal(r.body.data.hours, "Har kuni 09:00–22:00"); assert.equal(r.body.data.delivery, "Toshkent bo'ylab yetkazib beramiz");
+  const html = r.body.html;
+  assert.doesNotMatch(html, /<script/i);
+  assert.match(html, /id="menyu"/); assert.match(html, /Menyu va narxlar/);
+  assert.match(html, /https:\/\/t\.me\/shirin_tort\?text=Assalomu%20alaykum!%20%C2%ABNapoleon%C2%BB%20buyurtma%20qilmoqchiman/);
+  assert.match(html, /Ish vaqti/); assert.match(html, /Yetkazib berish/);
+  assert.doesNotMatch(html, /Ustozlar|Kurslar|Dars vaqti/);
+});
+
+test("menyu shablon: tirnoq buzmaydi, aloqa bo'lmasa «Buyurtma» yo'q, bo'limlar menyusi, rus tili", () => {
+  assert.equal(clean("menyu", cafe({ categories: [] }), ""), null);
+  const bodies = Object.keys(LAYOUTS).map(l => buildSite("menyu", cafe(), { telegram: "lazzat" }, { layout: l }));
+  bodies.forEach((h, i) => assert.match(h, new RegExp(`class="ly-${Object.keys(LAYOUTS)[i]}"`)));
+  assert.match(bodies[0], /&quot;Choyxona&quot; &lt;1&gt;/);
+  assert.doesNotMatch(bodies[0], /class="tabs"/, "bitta bo'limda tablar kerak emas");
+  const two = buildSite("menyu", cafe({ categories: [cafe().categories[0], { icon: "☕", title: "Ichimliklar", items: [{ name: "Choy", desc: "", price: "5 000 so'm" }] }] }), {});
+  assert.match(two, /class="tabs"/); assert.match(two, /href="#cat-1"/);
+  assert.doesNotMatch(two, /class="d-buy"/); assert.doesNotMatch(two, /t\.me\/[a-z]|href="tel:/);
+  const ru = buildSite("menyu", cafe({ lang: "ru", delivery: "По городу" }), { telegram: "lazzat" });
+  assert.match(ru, /lang="ru"/); assert.match(ru, /Заказать/); assert.match(ru, /Доставка/);
+});
+
 // ---------- Sartaroshxona sayti ----------
 const salon = (over = {}) => ({ lang: "uz", name: "Usta", tagline: "Sartaroshxona", emoji: "💈", palette: "charcoal", style: "bold", about: "", hours: "",
   services: [{ icon: "✂️", title: 'Soch "Fade" <1>', duration: "", price: "", text: "" }], masters: [], highlights: [], steps: [], faq: [], ...over });

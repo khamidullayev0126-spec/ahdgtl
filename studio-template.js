@@ -89,13 +89,6 @@
     return b.length ? `<nav class="bar">${b.join("")}</nav>` : "";
   }
 
-  function menuBlock(d, t) {
-    const cats = d.categories || [];
-    const nav = cats.length > 1 ? `<div class="tabs">${cats.map((c, i) => `<a href="#cat-${i}">${esc(c.title)}</a>`).join("")}</div>` : "";
-    return `<section id="menyu"><h2>${esc(t.menu)}</h2>${nav}${cats.map((cat, ci) => `<div class="cat rise" id="cat-${ci}"><h3>${esc(cat.title)}</h3><div class="items">${(cat.items || []).map(i =>
-      `<div class="item"><div><b>${esc(i.name)}</b>${i.desc ? `<small>${esc(i.desc)}</small>` : ""}</div>${i.price ? `<span class="price">${esc(i.price)}</span>` : ""}</div>`).join("")}</div></div>`).join("")}</section>`;
-  }
-
   function footer(name, t, badge) {
     if (!badge) return `<footer><p>© ${new Date().getFullYear()} ${esc(name)}</p></footer>`;
     const text = encodeURIComponent(`Assalomu alaykum! AHdigital AI studiyasida «${name}» saytini yasadim. Domen olib, internetga joylamoqchiman.`);
@@ -182,21 +175,17 @@ footer .made a{color:${p.accent};font-weight:700}.btn.domain{margin-top:14px;min
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`;
   }
 
-  // kind: "vizitka" | "menyu"; d — Claude javobi (tozalangan); c — mijoz kiritgan aloqa; m — media (brauzerda)
+  // kind: "vizitka" (menyu, markaz, sartarosh — buildCenter); d — Claude javobi (tozalangan); c — mijoz kiritgan aloqa; m — media (brauzerda)
   function buildSite(kind, d, c = {}, opts = {}) {
-    if (kind === "markaz" || kind === "sartarosh") return buildCenter(d, c, { ...opts, kind });
+    if (kind === "markaz" || kind === "sartarosh" || kind === "menyu") return buildCenter(d, c, { ...opts, kind });
     const badge = opts.badge !== false, m = opts.media || {};
     const lang = L[d.lang] ? d.lang : "uz";
     const t = L[lang], p = PALETTES[d.palette] || PALETTES.terracotta, st = STYLES[d.style] || STYLES.bold;
     let body = heroBlock(d, c, t, st, m);
-    if (kind === "menyu") {
-      body += menuBlock(d, t) + gallery(m, t) + videoBlock(m, t) + fileBlock(m, t);
-    } else {
-      body += aboutBlock(d, t, m);
-      if ((d.services || []).length) body += `<section id="xizmatlar"><span class="kicker">${esc(t.services)}</span><h2>${esc(d.servicesTitle || t.services)}</h2><div class="grid">${cards(d.services, "svc")}</div></section>`;
-      if ((d.highlights || []).length) body += `<section class="why"><h2>${esc(t.why)}</h2><div class="grid">${cards(d.highlights, "hl")}</div></section>`;
-      body += gallery(m, t) + videoBlock(m, t) + fileBlock(m, t);
-    }
+    body += aboutBlock(d, t, m);
+    if ((d.services || []).length) body += `<section id="xizmatlar"><span class="kicker">${esc(t.services)}</span><h2>${esc(d.servicesTitle || t.services)}</h2><div class="grid">${cards(d.services, "svc")}</div></section>`;
+    if ((d.highlights || []).length) body += `<section class="why"><h2>${esc(t.why)}</h2><div class="grid">${cards(d.highlights, "hl")}</div></section>`;
+    body += gallery(m, t) + videoBlock(m, t) + fileBlock(m, t);
     body += contactBlock(c, t);
     const font = encodeURIComponent(st.font) + ":wght@" + st.w;
     return `<!doctype html>
@@ -250,6 +239,18 @@ ${stickyBar(c, t)}
     en: { ...LC.en, courses: "Services", coursesH: "Services & prices", teachers: "Our team", why: "Why clients choose us", schedule: "Opening hours", steps: "How to book", enroll: "Book",
       pick: "Choose a service", nCourses: n => `${n} services`, nTeachers: n => `${n} masters`,
       msg: c => `Hello! I'd like to book "${c}". When are you free?`, msgAny: "Hello! I'd like to book an appointment. When are you free?", id: "xizmatlar", icList: "✂️", icPeople: "💈", fill: ["💈", "🪒", "💇", "🧴", "✨"] }
+  };
+  // Kafe / restoran menyusi: o'sha maketlar, har taom yonida «Buyurtma»
+  const LK = {
+    uz: { ...LC.uz, courses: "Menyu", coursesH: "Menyu va narxlar", why: "Nega bizni tanlashadi", schedule: "Ish vaqti", steps: "Qanday buyurtma beriladi", enroll: "Buyurtma",
+      pick: "Menyuni ko'rish", nCourses: n => `${n} ta taom`, delivery: "Yetkazib berish",
+      msg: c => `Assalomu alaykum! «${c}» buyurtma qilmoqchiman.`, msgAny: "Assalomu alaykum! Buyurtma bermoqchiman.", id: "menyu", icList: "🍽", icPeople: "👨‍🍳", fill: ["🍲", "🥗", "🍢", "☕", "🍰", "🥟", "🍞"] },
+    ru: { ...LC.ru, courses: "Меню", coursesH: "Меню и цены", why: "Почему выбирают нас", schedule: "Время работы", steps: "Как заказать", enroll: "Заказать",
+      pick: "Смотреть меню", nCourses: n => `Блюд: ${n}`, delivery: "Доставка",
+      msg: c => `Здравствуйте! Хочу заказать «${c}».`, msgAny: "Здравствуйте! Хочу сделать заказ.", id: "menyu", icList: "🍽", icPeople: "👨‍🍳", fill: ["🍲", "🥗", "🍢", "☕", "🍰", "🥟", "🍞"] },
+    en: { ...LC.en, courses: "Menu", coursesH: "Menu & prices", why: "Why guests love us", schedule: "Opening hours", steps: "How to order", enroll: "Order",
+      pick: "See the menu", nCourses: n => `${n} dishes`, delivery: "Delivery",
+      msg: c => `Hello! I'd like to order "${c}".`, msgAny: "Hello! I'd like to place an order.", id: "menyu", icList: "🍽", icPeople: "👨‍🍳", fill: ["🍲", "🥗", "🍢", "☕", "🍰", "🥟", "🍞"] }
   };
   // «Yozilish»: Telegram bo'lsa — xabar tayyor holda ochiladi; bo'lmasa — qo'ng'iroq; ikkalasi ham bo'lmasa — tugma chiqmaydi
   function enrollHref(c, msg) {
@@ -311,9 +312,22 @@ body{font-family:"${ly.body}",system-ui,-apple-system,"Segoe UI",Roboto,sans-ser
 .end{text-align:center;background:linear-gradient(135deg,${p.accent},${p.accent2});color:#fff;border-radius:${r + 6}px;padding:44px 24px;width:calc(100% - 40px);max-width:1000px}
 .end h2{color:#fff;margin-bottom:10px}.end p{margin:0 auto 22px;max-width:520px;opacity:.92}
 .end .btn{background:#fff;color:${p.accent};border-color:#fff}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;align-items:start}
+.menu .cat{margin:0;border:1px solid ${p.soft};border-radius:${r}px;box-shadow:0 12px 34px rgba(0,0,0,.05);min-width:0}
+.cat h3{display:flex;align-items:center;gap:10px;color:${p.ink};font-size:22px;margin-bottom:4px}
+.cat h3 span{width:42px;height:42px;border-radius:${Math.min(r, 14)}px;background:${p.soft};display:grid;place-items:center;font-size:22px;flex:none}
+.dishes{list-style:none;margin:0;padding:0}
+.dishes li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-top:1px dashed ${p.soft}}
+.dishes li:first-child{border-top:0}
+.d-txt b{display:block;font-size:17px;overflow-wrap:anywhere}.d-txt small{display:block;color:${p.muted};font-size:14px;margin-top:2px}
+.d-end{display:flex;align-items:center;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.d-buy{text-decoration:none;font-weight:800;font-size:14px;min-height:36px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;border:1.5px solid ${p.accent};color:${p.accent}}
+.d-buy:hover{background:${p.accent};color:#fff}
+.tabs a{font-size:15px}
+.sched .s2{display:block;margin-top:18px}
 @media (min-width:760px){.courses.n4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .c-row{padding:14px;gap:12px}.c-row .ic{width:44px;height:44px;font-size:22px;border-radius:12px}
-@media (max-width:759px){.hero-in,.how{grid-template-columns:1fr!important}.top .btn{display:none}.course{padding:20px}.collage{max-width:300px;gap:10px}.orbit{max-width:260px}.orbit i{width:48px;height:48px;font-size:22px;border-radius:14px}.hero{padding-bottom:40px}}`;
+@media (max-width:759px){.d-end{flex-direction:column;align-items:flex-end;gap:6px}.menu .cat{padding:18px}.hero-in,.how{grid-template-columns:1fr!important}.top .btn{display:none}.course{padding:20px}.collage{max-width:300px;gap:10px}.orbit{max-width:260px}.orbit i{width:48px;height:48px;font-size:22px;border-radius:14px}.hero{padding-bottom:40px}}`;
     if (lay === "jiddiy") return common + `
 body{background:#fbfaf7}
 .top{border-bottom:1px solid ${p.soft};max-width:none;padding-left:max(20px,calc(50% - 530px));padding-right:max(20px,calc(50% - 530px))}
@@ -367,35 +381,38 @@ ${tints.map((t, i) => `.collage i:nth-child(${i + 1}),.courses .course:nth-child
   function buildCenter(d, c = {}, opts = {}) {
     const badge = opts.badge !== false, m = opts.media || {};
     const lay = LAYOUTS[opts.layout] ? opts.layout : "yorqin", ly = LAYOUTS[lay];
-    const lang = LC[d.lang] ? d.lang : "uz", t = L[lang], k = (opts.kind === "sartarosh" ? LS : LC)[lang];
+    const lang = LC[d.lang] ? d.lang : "uz", t = L[lang], k = (opts.kind === "sartarosh" ? LS : opts.kind === "menyu" ? LK : LC)[lang];
     let p = PALETTES[d.palette] && d.palette !== "charcoal" ? PALETTES[d.palette] : PALETTES.navy;
     if (lay === "jiddiy") p = { ...p, bg: "#fbfaf7", card: "#ffffff" };
     if (lay === "zamonaviy") p = { ...p, bg: p.dark, card: "rgba(255,255,255,.05)", ink: "#f6f3ee", muted: "#bdb7ae", soft: "rgba(255,255,255,.12)", accent: p.accent2, accent2: p.accent };
     const courses = d.courses || d.services || [], teachers = d.teachers || d.masters || [], sched = d.schedule || d.hours || "";
+    const cats = (d.categories || []).filter(x => (x.items || []).length), nDish = cats.reduce((n, x) => n + x.items.length, 0);
     const anyHref = enrollHref(c, k.msgAny);
     const photo = (m.images || []).find(okImg);
-    const brandIc = okImg(m.logo) ? `<img src="${m.logo}" alt="">` : `<i aria-hidden="true">${esc(d.emoji || "📚")}</i>`;
+    const brandIc = okImg(m.logo) ? `<img src="${m.logo}" alt="">` : `<i aria-hidden="true">${esc(d.emoji || k.icList)}</i>`;
 
     const factsList = [
       courses.length ? [k.icList, k.nCourses(courses.length)] : null,
+      nDish ? [k.icList, k.nCourses(nDish)] : null,
       sched ? ["🕒", sched] : null,
+      d.delivery ? ["🛵", d.delivery] : null,
       teachers.length ? [k.icPeople, k.nTeachers(teachers.length)] : null,
       c.address ? ["📍", c.address] : null
     ].filter(Boolean);
-    const icons = courses.map(x => x.icon).filter(Boolean).slice(0, 6);
+    const icons = [...courses, ...cats].map(x => x.icon).filter(Boolean).slice(0, 6);
     let visual;
     if (photo) visual = `<div class="hero-photo"><img src="${photo}" alt=""></div>`;
     else if (lay === "jiddiy") visual = factsList.length ? `<ul class="facts">${factsList.map(([i, x]) => `<li><span aria-hidden="true">${esc(i)}</span>${esc(x)}</li>`).join("")}</ul>` : "";
-    else if (lay === "zamonaviy") visual = `<div class="orbit" aria-hidden="true"><b>${esc(d.emoji || "📚")}</b>${icons.map((x, i) => { const a = (i / Math.max(icons.length, 1)) * 2 * Math.PI - Math.PI / 2; return `<i style="left:${(50 + Math.cos(a) * 44).toFixed(1)}%;top:${(50 + Math.sin(a) * 44).toFixed(1)}%;translate:-50% -50%;animation-delay:${(i * .7).toFixed(1)}s">${esc(x)}</i>`; }).join("")}</div>`;
+    else if (lay === "zamonaviy") visual = `<div class="orbit" aria-hidden="true"><b>${esc(d.emoji || k.icList)}</b>${icons.map((x, i) => { const a = (i / Math.max(icons.length, 1)) * 2 * Math.PI - Math.PI / 2; return `<i style="left:${(50 + Math.cos(a) * 44).toFixed(1)}%;top:${(50 + Math.sin(a) * 44).toFixed(1)}%;translate:-50% -50%;animation-delay:${(i * .7).toFixed(1)}s">${esc(x)}</i>`; }).join("")}</div>`;
     else visual = `<div class="collage" aria-hidden="true">${[...new Set([...icons, d.emoji || k.icList, ...k.fill])].slice(0, 6).map((x, i) => `<i style="animation-delay:${(i * .08).toFixed(2)}s">${esc(x)}</i>`).join("")}</div>`;
 
     const btns = [
-      courses.length ? `<a class="btn" href="#${k.id}">${esc(k.pick)}</a>` : "",
+      courses.length || cats.length ? `<a class="btn" href="#${k.id}">${esc(k.pick)}</a>` : "",
       c.telegram ? `<a class="btn ghost" href="https://t.me/${esc(c.telegram)}" target="_blank" rel="noopener">✈️ Telegram</a>` : c.phone ? `<a class="btn ghost" href="tel:${esc(tel(c.phone))}">📞 ${esc(t.call)}</a>` : ""
     ].join("");
     let body = `<nav class="top"><a class="brand" href="#">${brandIc}<span>${esc(d.name)}</span></a>${anyHref ? `<a class="btn" href="${anyHref}"${ext(anyHref)}>${esc(k.enroll)}</a>` : ""}</nav>
 <header class="hero split${photo ? " has-photo" : ""}"><div class="blob b1"></div><div class="blob b2"></div>
-  <div class="hero-in"><div class="hero-copy"><span class="eyebrow">${esc(d.emoji || "📚")} ${esc(d.tagline)}</span><h1>${esc(d.name)}</h1>${d.about ? `<p class="lead">${esc(d.about)}</p>` : ""}${btns ? `<div class="cta">${btns}</div>` : ""}</div>${visual}</div></header>`;
+  <div class="hero-in"><div class="hero-copy"><span class="eyebrow">${esc(d.emoji || k.icList)} ${esc(d.tagline)}</span><h1>${esc(d.name)}</h1>${d.about ? `<p class="lead">${esc(d.about)}</p>` : ""}${btns ? `<div class="cta">${btns}</div>` : ""}</div>${visual}</div></header>`;
 
     if (courses.length) body += `<section id="${k.id}"><span class="kicker">${esc(k.courses)}</span><h2>${esc(k.coursesH)}</h2><div class="courses${courses.length === 4 ? " n4" : ""}">${courses.map((x, i) => {
       const href = enrollHref(c, k.msg(x.title));
@@ -403,9 +420,15 @@ ${tints.map((t, i) => `.collage i:nth-child(${i + 1}),.courses .course:nth-child
       const foot = (x.price ? `<b class="c-price"><small>${esc(k.price)}</small>${esc(x.price)}</b>` : "<span></span>") + (href ? `<a class="btn sm" href="${href}"${ext(href)}>${esc(k.enroll)}</a>` : "");
       return `<article class="course rise" style="animation-delay:${(0.06 * i).toFixed(2)}s"><div class="c-top"><span class="c-ic" aria-hidden="true">${esc(x.icon)}</span><div style="min-width:0"><h3>${esc(x.title)}</h3>${chips ? `<div class="chips">${chips}</div>` : ""}</div></div>${x.text ? `<p>${esc(x.text)}</p>` : ""}${(x.points || []).length ? `<ul class="pts">${x.points.map(q => `<li>${esc(q)}</li>`).join("")}</ul>` : ""}${x.price || href ? `<div class="c-foot">${foot}</div>` : ""}</article>`;
     }).join("")}</div></section>`;
+    if (cats.length) body += `<section id="${k.id}"><span class="kicker">${esc(k.courses)}</span><h2>${esc(k.coursesH)}</h2>${cats.length > 1 ? `<nav class="tabs" aria-label="${esc(k.courses)}">${cats.map((x, i) => `<a href="#cat-${i}">${x.icon ? `${esc(x.icon)} ` : ""}${esc(x.title)}</a>`).join("")}</nav>` : ""}<div class="menu">${cats.map((x, ci) =>
+      `<div class="cat rise" id="cat-${ci}"><h3>${x.icon ? `<span aria-hidden="true">${esc(x.icon)}</span>` : ""}${esc(x.title)}</h3><ul class="dishes">${x.items.map(i => {
+        const href = enrollHref(c, k.msg(i.name));
+        return `<li><div class="d-txt"><b>${esc(i.name)}</b>${i.desc ? `<small>${esc(i.desc)}</small>` : ""}</div><div class="d-end">${i.price ? `<span class="price">${esc(i.price)}</span>` : ""}${href ? `<a class="d-buy" href="${href}"${ext(href)} aria-label="${esc(k.enroll)}: ${esc(i.name)}">${esc(k.enroll)}</a>` : ""}</div></li>`;
+      }).join("")}</ul></div>`).join("")}</div></section>`;
     if ((d.highlights || []).length) body += `<section class="why"><h2>${esc(k.why)}</h2><div class="grid">${cards(d.highlights, "hl")}</div></section>`;
     if (teachers.length) body += `<section id="ustozlar"><span class="kicker">${esc(k.teachers)}</span><h2>${esc(k.teachers)}</h2><div class="teachers">${teachers.map(x => `<div class="t-card rise"><span class="av" aria-hidden="true">${esc(first(x.name))}</span><div style="min-width:0"><b>${esc(x.name)}</b>${x.subject ? `<small>${esc(x.subject)}</small>` : ""}${x.note ? `<p>${esc(x.note)}</p>` : ""}</div></div>`).join("")}</div></section>`;
-    if ((d.steps || []).length || sched) body += `<section><h2>${esc(k.steps)}</h2><div class="how">${(d.steps || []).length ? `<ol class="steps">${d.steps.map(x => `<li><div><b>${esc(x.icon)} ${esc(x.title)}</b>${x.text ? `<p>${esc(x.text)}</p>` : ""}</div></li>`).join("")}</ol>` : "<div></div>"}${sched ? `<div class="sched"><span>🕒 ${esc(k.schedule)}</span><p>${esc(sched)}</p></div>` : ""}</div></section>`;
+    const side = (sched ? `<span>🕒 ${esc(k.schedule)}</span><p>${esc(sched)}</p>` : "") + (d.delivery ? `<span${sched ? ' class="s2"' : ""}>🛵 ${esc(k.delivery || "")}</span><p>${esc(d.delivery)}</p>` : "");
+    if ((d.steps || []).length || side) body += `<section><h2>${esc(k.steps)}</h2><div class="how">${(d.steps || []).length ? `<ol class="steps">${d.steps.map(x => `<li><div><b>${esc(x.icon)} ${esc(x.title)}</b>${x.text ? `<p>${esc(x.text)}</p>` : ""}</div></li>`).join("")}</ol>` : "<div></div>"}${side ? `<div class="sched">${side}</div>` : ""}</div></section>`;
     body += gallery(m, t) + videoBlock(m, t) + fileBlock(m, t);
     if ((d.faq || []).length) body += `<section><h2>${esc(k.faq)}</h2><div class="faq">${d.faq.map(x => `<details><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join("")}</div></section>`;
     if (anyHref) body += `<section class="end rise"><h2>${esc(d.name)}</h2><p>${esc(d.tagline)}</p><a class="btn" href="${anyHref}"${ext(anyHref)}>${esc(k.enroll)}</a></section>`;
@@ -603,7 +626,7 @@ go(0);})();
 
   // Ichki yordamchilar — studio-video.js ishlatadi
   const _h = { okImg, loadImg, loadFont, rr, wrap, fitText };
-  const api = { buildSite, buildSlides, drawPost, PALETTES, STYLES, LAYOUTS, LC, LS, esc, _h };
+  const api = { buildSite, buildSlides, drawPost, PALETTES, STYLES, LAYOUTS, LC, LS, LK, esc, _h };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.StudioTemplate = api;
 })(typeof window !== "undefined" ? window : globalThis);

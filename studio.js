@@ -33,7 +33,7 @@ const PLAN_LIMIT = { pro: 50, max: 200 };     // oyiga, hamma turlar birga
 // AI yordamchilar (chat.js, bot.js) uchun qisqa ma'lumot — narxlar services.js dan olinadi
 function studioInfo(services = []) {
   const packs = services.filter(s => s.group === "credit").map(s => `${s.credits} kredit — ${s.price.toLocaleString("ru-RU")} so'm`).join(", ");
-  return `AI studiya (ilovada: ah-digital.uz/app.html#studiya): bitta gap yozilsa, AI o'zi vizitka sayt, menyu sayt, Instagram post, taqdimot slaydlari yoki qisqa Reels video (diktor ovozi, subtitr, fon musiqasi va animatsiya bilan) yasaydi. Saytga kirish kerak. Har turdan 3 tadan bepul, keyin Pro obunasida oyiga ${PLAN_LIMIT.pro} ta, Max obunasida oyiga ${PLAN_LIMIT.max} ta yoki kreditlar (1 kredit = 1 ta natija${packs ? "; paketlar: " + packs : ""}). Natija fayl bo'lib beriladi; saytni internetga joylash (domen) — Abdulhamid orqali alohida. Kredit uchun to'lov avtomatik qaytarilmaydi; kerak bo'lmasa, ilovadagi «Men» sahifasi pastida «Kreditlarni bekor qilish» tugmasi bor — so'rov Abdulhamidga boradi.`;
+  return `AI studiya (ilovada: ah-digital.uz/app.html#studiya): bitta gap yozilsa, AI o'zi vizitka sayt, kafe/menyu sayti, o'quv markazi sayti, sartaroshxona sayti, Instagram post, taqdimot slaydlari yoki qisqa Reels video (diktor ovozi, subtitr, fon musiqasi va animatsiya bilan) yasaydi. Saytga kirish kerak. Har turdan 3 tadan bepul, keyin Pro obunasida oyiga ${PLAN_LIMIT.pro} ta, Max obunasida oyiga ${PLAN_LIMIT.max} ta yoki kreditlar (1 kredit = 1 ta natija${packs ? "; paketlar: " + packs : ""}). Natija fayl bo'lib beriladi; saytni internetga joylash (domen) — Abdulhamid orqali alohida. Kredit uchun to'lov avtomatik qaytarilmaydi; kerak bo'lmasa, ilovadagi «Men» sahifasi pastida «Kreditlarni bekor qilish» tugmasi bor — so'rov Abdulhamidga boradi.`;
 }
 const LANGS = ["uz", "ru", "en"];
 
@@ -67,12 +67,14 @@ const SCHEMAS = {
   },
   menyu: {
     type: "object", additionalProperties: false,
-    properties: { ...common,
+    properties: { ...common, about: { type: "string" }, hours: { type: "string" }, delivery: { type: "string" },
       categories: { type: "array", items: { type: "object", additionalProperties: false, properties: {
-        title: { type: "string" },
+        icon: { type: "string" }, title: { type: "string" },
         items: { type: "array", items: { type: "object", additionalProperties: false, properties: { name: { type: "string" }, desc: { type: "string" }, price: { type: "string" } }, required: ["name", "desc", "price"] } }
-      }, required: ["title", "items"] } } },
-    required: [...Object.keys(common), "categories"]
+      }, required: ["icon", "title", "items"] } },
+      highlights: { type: "array", items: ICON_ITEM }, steps: { type: "array", items: ICON_ITEM },
+      faq: { type: "array", items: { type: "object", additionalProperties: false, properties: { q: { type: "string" }, a: { type: "string" } }, required: ["q", "a"] } } },
+    required: [...Object.keys(common), "about", "hours", "delivery", "categories", "highlights", "steps", "faq"]
   },
   post: {
     type: "object", additionalProperties: false,
@@ -126,7 +128,7 @@ const TASK = {
   vizitka: "Vizitka sayt: 3–6 ta xizmat (services). Narx yozma.",
   markaz: "O'quv markazi sayti (ota-onalar va o'quvchilar uchun). courses — FAQAT <kurslar> ro'yxatidagi kurslar, shu tartibda; ro'yxat bo'lmasa — tasvirdan 2–4 ta kurs. Har kursda: title — kurs nomi; age — kim uchun (yosh yoki sinf), duration — davomiyligi, price — narxi: uchalasi ham FAQAT mijoz yozgan bo'lsa, mijoz yozganidek, aks holda \"\"; text — 1 gap: kursda nima o'rganiladi; points — 2–3 ta qisqa band (2–5 so'z), faqat kurs nomidan aniq bo'lgan narsa (masalan «Gapirish va tinglash»), raqam, sertifikat va natija va'dasi yozma; icon — fanga mos BITTA emoji. teachers — FAQAT <ustozlar> ro'yxatidagilar, ism mijoz yozganidek; subject — fani; note — mijoz yozgan qisqa ma'lumot yoki \"\"; ro'yxat bo'lmasa — bo'sh ro'yxat. schedule — <dars_vaqti> matnini chiroyli qilib qayta yoz (yangi narsa qo'shma) yoki \"\". about — 1–2 gap. highlights — 3 ta afzallik (mijoz aytgan yoki o'quv markazi turidan aniq: masalan «Kichik guruhlar» — faqat mijoz aytgan bo'lsa; aks holda umumiy: «Tajribali ustozlar» kabi va'da yozma, o'rniga «Har bir o'quvchiga e'tibor» kabi sifat). steps — «Qanday boshlanadi» 3 qadam: 1) yozilish yoki qo'ng'iroq, 2) vaqt va guruhni kelishish, 3) darsni boshlash; bepul sinov darsi yoki chegirmani faqat mijoz aytgan bo'lsa qo'sh. faq — 3–5 ta savol-javob, javob FAQAT mijoz bergan ma'lumotdan; javobini bilmagan savolni yozma. Hamma matn iliq, ota-onaga tushunarli.",
   sartarosh: "Sartaroshxona yoki go'zallik saloni sayti. services — FAQAT <xizmatlar> ro'yxatidagi xizmatlar, shu tartibda; ro'yxat bo'lmasa — tasvirdan 3–5 ta odatiy xizmat. Har xizmatda: title — nomi; price — narxi, duration — qancha vaqt olishi: ikkalasi ham FAQAT mijoz yozgan bo'lsa, mijoz yozganidek, aks holda \"\"; text — 1 qisqa gap (masalan «Klassik yoki zamonaviy soch turmagi»), va'da va raqam yozma; icon — mos BITTA emoji. masters — FAQAT <ustalar> ro'yxatidagilar, ism mijoz yozganidek; subject — nima qiladi (masalan «Barber», «Stilist»); note — mijoz yozgan qisqa ma'lumot yoki \"\"; ro'yxat bo'lmasa — bo'sh ro'yxat. hours — <ish_vaqti> matnini chiroyli qilib qayta yoz (yangi narsa qo'shma) yoki \"\". about — 1–2 gap. highlights — 3 ta afzallik: mijoz aytgan narsa yoki sifat (masalan «Toza va steril asboblar» — faqat mijoz aytgan bo'lsa; aks holda «Shoshilmasdan, e'tibor bilan» kabi umumiy sifat), raqam va mukofot yozma. steps — «Qanday yoziladi» 3 qadam: 1) xizmatni tanlab yozish yoki qo'ng'iroq, 2) qulay vaqtni kelishish, 3) kelish; chegirma yoki aksiyani faqat mijoz aytgan bo'lsa qo'sh. faq — 3–4 ta savol-javob, javob FAQAT mijoz bergan ma'lumotdan; javobini bilmagan savolni yozma.",
-  menyu: "Menyu sayt: mijoz ro'yxatidagi taomlarni bo'limlarga (categories) ajrat. Faqat ro'yxatdagi taomlar va narxlar; narxni mijoz yozganidek qoldir (masalan «25 000 so'm»). Ro'yxat bo'lmasa — tasvirga qarab 2–3 bo'limda 6–10 ta odatiy taom, narxsiz. desc — ixtiyoriy, 3–8 so'z."
+  menyu: "Menyu sayt (kafe, restoran, kofe shop, fast-fud yoki shirinlik do'koni). categories — <taomlar_royxati> dagi taomlarni bo'limlarga ajrat (masalan «Milliy taomlar», «Ichimliklar»), har bo'limga icon — mos BITTA emoji. Faqat ro'yxatdagi taomlar, nomi mijoz yozganidek; price — FAQAT mijoz yozgan narx, mijoz yozganidek (masalan «25 000 so'm»), aks holda \"\". Ro'yxat bo'lmasa — tasvirga qarab 2–3 bo'limda 6–10 ta odatiy taom, narxsiz. desc — ixtiyoriy, 3–8 so'z; gramm, kaloriya, tarkib va va'da o'ylab topma, bilmasang \"\". hours — <ish_vaqti> matnini chiroyli qilib qayta yoz (yangi narsa qo'shma) yoki \"\". delivery — <yetkazib_berish> matnini qisqa qayta yoz (yangi shart, narx yoki vaqt qo'shma) yoki \"\". about — 1–2 gap. highlights — 3 ta afzallik: mijoz aytgan narsa yoki joy turidan umumiy sifat (masalan «Oilaviy muhit»); raqam, mukofot va «eng mazali» kabi va'da yozma. steps — «Qanday buyurtma beriladi» 3 qadam: 1) taomni tanlab yozish yoki qo'ng'iroq, 2) manzil va vaqtni kelishish (yetkazib berish yo'q bo'lsa — kelib olish yoki joyida), 3) yoqimli ishtaha; chegirma yoki aksiyani faqat mijoz aytgan bo'lsa qo'sh. faq — 2–4 ta savol-javob, javob FAQAT mijoz bergan ma'lumotdan; javobini bilmagan savolni yozma.",
 };
 
 // ---- Kiritilgan ma'lumotni tozalash ----
@@ -216,10 +218,16 @@ function clean(kind, d, src = "") {
     out.services = icons(d.services);
     out.highlights = icons(d.highlights).slice(0, 4);
   } else {
+    out.about = cut(d.about, 400);
+    out.hours = cut(d.hours, 200);
+    out.delivery = cut(d.delivery, 200);
     out.categories = (Array.isArray(d.categories) ? d.categories : []).slice(0, 10).map(c => ({
-      title: cut(c.title, 50),
-      items: (Array.isArray(c.items) ? c.items : []).slice(0, 30).map(i => ({ name: cut(i.name, 70), desc: cut(i.desc, 120), price: cut(i.price, 30) })).filter(i => i.name)
+      icon: emo(c.icon, "🍽"), title: cut(c.title, 50),
+      items: (Array.isArray(c.items) ? c.items : []).slice(0, 30).map(i => ({ name: cut(i.name, 70), desc: cut(i.desc, 120), price: cut(fromClient(i.price, src), 30) })).filter(i => i.name)
     })).filter(c => c.title && c.items.length);
+    out.highlights = icons(d.highlights).slice(0, 4);
+    out.steps = icons(d.steps).slice(0, 4);
+    out.faq = (Array.isArray(d.faq) ? d.faq : []).slice(0, 6).map(x => ({ q: cut(x.q, 120), a: cut(x.a, 300) })).filter(x => x.q && x.a);
     if (!out.categories.length) return null;
   }
   return out;
@@ -251,8 +259,9 @@ function fakeClaude() {
     const data = { ok: true, reason: "", lang: "uz", name: "Shirin <b>Tort</b>", tagline: "Uyda pishirilgan mazali tortlar", emoji: "🎂", palette: "plum", style: "playful",
       about: "Har bir tortni buyurtma asosida pishiramiz.", services: [{ icon: "🎂", title: "Tug'ilgan kun tortlari", text: "Ismingiz yozilgan tort." }],
       highlights: [{ icon: "🌿", title: "Tabiiy mahsulotlar", text: "Faqat yangi sariyog' va tuxum." }],
-      categories: [{ title: "Tortlar", items: [{ name: "Napoleon", desc: "", price: "120 000 so'm" }] }] };
-    if (!menyu) delete data.categories; else { delete data.about; delete data.services; delete data.highlights; }
+      categories: [{ icon: "🎂", title: "Tortlar", items: [{ name: "Napoleon", desc: "", price: "120 000 so'm" }, { name: "Medovik", desc: "", price: "999 000 so'm" }] }] };
+    if (!menyu) delete data.categories;
+    else { delete data.services; Object.assign(data, { hours: /<ish_vaqti>/.test(text) ? "Har kuni 09:00–22:00" : "", delivery: /<yetkazib_berish>/.test(text) ? "Toshkent bo'ylab yetkazib beramiz" : "", steps: [{ icon: "✍️", title: "Taomni tanlang", text: "" }], faq: [] }); }
     return { model: "fake", stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: "text", text: JSON.stringify(data) }] };
   } } } };
 }
@@ -380,17 +389,18 @@ function createStudio({ store, claude, budgetUsd, plans, services, notifyOwner =
     const prompt = cut(body.prompt, 400);
     const items = kind === "menyu" ? String(body.items || "").split("\n").map(l => cut(l, 120)).filter(Boolean).slice(0, 60).join("\n") : "";
     const lines = (v, n, len) => String(v || "").split("\n").map(l => cut(l, len)).filter(Boolean).slice(0, n).join("\n");
-    const extra = kind === "sartarosh" ? [["xizmatlar", lines(body.services, 20, 160)], ["ustalar", lines(body.masters, 12, 120)], ["ish_vaqti", cut(body.hours, 200)], ["nomi", cut(body.name, 60)]].filter(x => x[1])
+    const extra = kind === "menyu" ? [["ish_vaqti", cut(body.hours, 200)], ["yetkazib_berish", cut(body.delivery, 200)], ["nomi", cut(body.name, 60)]].filter(x => x[1])
+      : kind === "sartarosh" ? [["xizmatlar", lines(body.services, 20, 160)], ["ustalar", lines(body.masters, 12, 120)], ["ish_vaqti", cut(body.hours, 200)], ["nomi", cut(body.name, 60)]].filter(x => x[1])
       : kind === "markaz" ? [["kurslar", cut(String(body.courses || "").split("\n").map(l => cut(l, 160)).filter(Boolean).slice(0, 12).join("\n"), 2000)],
       ["ustozlar", String(body.teachers || "").split("\n").map(l => cut(l, 120)).filter(Boolean).slice(0, 12).join("\n")], ["dars_vaqti", cut(body.schedule, 200)], ["markaz_nomi", cut(body.name, 60)]].filter(x => x[1]) : [];
     const photos = kind === "video" ? Math.max(0, Math.min(6, Math.round(Number(body.photos) || 0))) : 0;
     const user = `${TASK[kind]}${kind === "video" ? (photos ? `\n\nMijoz ${photos} ta rasm yukladi — 1–2 sahnada visual.type = photo ishlat.` : "\n\nMijoz rasm yuklamadi — photo ishlatma.") : ""}\n\n<mijoz_tasviri>\n${prompt}\n</mijoz_tasviri>` + (items ? `\n\n<taomlar_royxati>\n${items}\n</taomlar_royxati>` : "") + extra.map(([t, v]) => `\n\n<${t}>\n${v}\n</${t}>`).join("");
     const r = await client.beta.messages.create({
       model: aiModel(),
-      max_tokens: 8000,
+      max_tokens: kind === "menyu" ? 12000 : 8000,
       betas: ["server-side-fallback-2026-07-01"],     // model rad etsa — boshqa modelda avtomatik qayta urinish
       fallbacks: "default",
-      output_config: { effort: kind === "markaz" || kind === "sartarosh" ? "medium" : "low", format: { type: "json_schema", schema: SCHEMAS[kind] } },
+      output_config: { effort: kind === "markaz" || kind === "sartarosh" || kind === "menyu" ? "medium" : "low", format: { type: "json_schema", schema: SCHEMAS[kind] } },
       system: SYSTEM,
       messages: [{ role: "user", content: user }]
     });
@@ -400,7 +410,7 @@ function createStudio({ store, claude, budgetUsd, plans, services, notifyOwner =
     const block = (r.content || []).find(b => b.type === "text");
     let d; try { d = JSON.parse(block.text); } catch { return null; }
     if (!d.ok) return { refused: cut(d.reason, 200) || "Bunday sayt yasay olmaymiz." };
-    const data = clean(kind, d, extra.map(x => x[1]).join("\n") + "\n" + prompt);
+    const data = clean(kind, d, [...extra.map(x => x[1]), items, prompt].join("\n"));
     return data ? { data } : null;
   }
 
