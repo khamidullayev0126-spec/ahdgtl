@@ -87,7 +87,8 @@ test("Instagram post va slaydlar olib tashlangan: API 404, ro'yxatda yo'q, paket
   const u = await login(base, 9302, { first_name: "Kamola" });
   for (const k of ["post", "slayd"]) assert.equal((await post("/api/studio/" + k, u, { prompt: "Yangi shokoladli tort chiqdi" })).status, 404);
   const st = (await get("/api/studio", u)).body;
-  assert.deepEqual(Object.keys(st.kinds).sort(), ["markaz", "menyu", "sartarosh", "video", "vizitka"]);
+  assert.deepEqual(Object.keys(st.kinds).sort(), ["dokon", "markaz", "menyu", "sartarosh", "video", "vizitka"]);
+  assert.equal(st.kinds.dokon.left, 3);
   assert.equal(st.kinds.vizitka.left, 3); assert.equal(st.credits, 0); assert.equal(st.plan, null);
   assert.deepEqual(st.packs.map(x => [x.id, x.credits, x.price]), [["kredit-10", 10, 20000], ["kredit-30", 30, 50000], ["kredit-100", 100, 180000]]);
   const svc = await (await fetch(base + "/api/services")).json();
@@ -318,6 +319,43 @@ test("menyu shablon: tirnoq buzmaydi, aloqa bo'lmasa «Buyurtma» yo'q, bo'limla
   assert.doesNotMatch(two, /class="d-buy"/); assert.doesNotMatch(two, /t\.me\/[a-z]|href="tel:/);
   const ru = buildSite("menyu", cafe({ lang: "ru", delivery: "По городу" }), { telegram: "lazzat" });
   assert.match(ru, /lang="ru"/); assert.match(ru, /Заказать/); assert.match(ru, /Доставка/);
+});
+
+// ---------- Do'kon sayti ----------
+test("do'kon: narx faqat mijoz yozgani, «Buyurtma» mahsulot nomi bilan, yetkazib berish va to'lov, 3 maket; limit alohida", async () => {
+  const u = await login(base, 9340, { first_name: "Nigora" });
+  const r = await post("/api/studio/dokon", u, { prompt: "Chilonzordagi ayollar kiyimi do'koni", name: "Gul Butik", items: "Yozgi ko'ylak — 250 000 so'm\nKechki ko'ylak\nSumka",
+    hours: "har kuni 10 dan 20 gacha", delivery: "Toshkent bo'ylab", payment: "naqd, Click, Payme", telegram: "@gul_butik" });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  const [yozgi, kechki] = r.body.data.categories[0].items;
+  assert.equal(yozgi.price, "250 000 so'm");
+  assert.equal(kechki.price, "", "mijoz yozmagan narx (AI o'ylab topgan) olib tashlanadi");
+  assert.equal(r.body.data.payment, "Naqd, Click, Payme");
+  assert.equal(r.body.data.delivery, "Toshkent bo'ylab 1 kunda");
+  const html = r.body.html;
+  assert.doesNotMatch(html, /<script/i);
+  assert.match(html, /Gul &lt;Butik&gt;/);
+  assert.match(html, /id="mahsulotlar"/); assert.match(html, /Mahsulotlar va narxlar/);
+  assert.match(html, /https:\/\/t\.me\/gul_butik\?text=Assalomu%20alaykum!%20%C2%ABYozgi%20ko(?:'|&#39;|%27)ylak%C2%BB%20olmoqchiman/);
+  assert.match(html, /To&#39;lov/); assert.match(html, /Naqd, Click, Payme/); assert.match(html, /Yetkazib berish/);
+  assert.doesNotMatch(html, /Ustozlar|Kurslar|Dars vaqti|Menyu va narxlar/);
+  for (const l of Object.keys(LAYOUTS)) assert.match(buildSite("dokon", r.body.data, { telegram: "gul_butik" }, { layout: l }), new RegExp(`class="ly-${l}"`));
+  const st = (await get("/api/studio", u)).body;
+  assert.equal(st.kinds.dokon.left, 2); assert.equal(st.kinds.menyu.left, 3);
+  const bare = await post("/api/studio/dokon", u, { prompt: "Telefon aksessuarlari do'koni", items: "G'ilof", phone: "+998 90 111 22 33" });
+  assert.equal(bare.status, 200, JSON.stringify(bare.body));
+  assert.equal(bare.body.data.payment, ""); assert.equal(bare.body.data.delivery, "");
+  assert.doesNotMatch(bare.body.html, /💳|🛵/);
+});
+
+test("do'kon: to'lovsiz so'rovda to'lov bo'limi chiqmaydi; mahsulotsiz javob rad etiladi; rus tili", () => {
+  const shop = (over = {}) => ({ ...cafe({ name: "Gul", categories: [{ icon: "👗", title: "Ko'ylaklar", items: [{ name: "Ko'ylak", desc: "", price: "" }] }] }), ...over });
+  assert.equal(clean("dokon", shop({ categories: [] }), ""), null);
+  const c = clean("dokon", shop({ payment: "Click" }), "Ko'ylak");
+  assert.equal(c.payment, "Click");
+  assert.doesNotMatch(buildSite("dokon", shop(), {}), /💳/);
+  const ru = buildSite("dokon", shop({ lang: "ru", payment: "Наличные, Click" }), { telegram: "gul" });
+  assert.match(ru, /Товары и цены/); assert.match(ru, /Оплата/); assert.match(ru, /%D0%A5%D0%BE%D1%87%D1%83%20%D0%BA%D1%83%D0%BF%D0%B8%D1%82%D1%8C/);
 });
 
 // ---------- Sartaroshxona sayti ----------

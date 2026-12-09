@@ -1,4 +1,4 @@
-// AHdigital AI studiya — tayyor sayt shabloni (vizitka va menyu). Serverda HAM, brauzerda HAM ishlaydi.
+// AHdigital AI studiya — tayyor sayt shabloni (vizitka, menyu, do'kon, o'quv markazi, sartaroshxona). Serverda HAM, brauzerda HAM ishlaydi.
 // Claude faqat MAZMUNNI (matn, ro'yxat, uslub va rang nomi) beradi; HTML'ni shu fayl yasaydi.
 // Mijoz yuklagan rasm/video/logo/fayl serverga yuborilmaydi — brauzerda shu shablon ularni faylning ichiga joylaydi
 // (data: URL). Natija — bitta .html fayl: istalgan hostingga qo'yiladi, internetsiz ham ochiladi (shriftlardan tashqari).
@@ -177,7 +177,7 @@ footer .made a{color:${p.accent};font-weight:700}.btn.domain{margin-top:14px;min
 
   // kind: "vizitka" (menyu, markaz, sartarosh — buildCenter); d — Claude javobi (tozalangan); c — mijoz kiritgan aloqa; m — media (brauzerda)
   function buildSite(kind, d, c = {}, opts = {}) {
-    if (kind === "markaz" || kind === "sartarosh" || kind === "menyu") return buildCenter(d, c, { ...opts, kind });
+    if (kind === "markaz" || kind === "sartarosh" || kind === "menyu" || kind === "dokon") return buildCenter(d, c, { ...opts, kind });
     const badge = opts.badge !== false, m = opts.media || {};
     const lang = L[d.lang] ? d.lang : "uz";
     const t = L[lang], p = PALETTES[d.palette] || PALETTES.terracotta, st = STYLES[d.style] || STYLES.bold;
@@ -251,6 +251,15 @@ ${stickyBar(c, t)}
     en: { ...LC.en, courses: "Menu", coursesH: "Menu & prices", why: "Why guests love us", schedule: "Opening hours", steps: "How to order", enroll: "Order",
       pick: "See the menu", nCourses: n => `${n} dishes`, delivery: "Delivery",
       msg: c => `Hello! I'd like to order "${c}".`, msgAny: "Hello! I'd like to place an order.", id: "menyu", icList: "🍽", icPeople: "👨‍🍳", fill: ["🍲", "🥗", "🍢", "☕", "🍰", "🥟", "🍞"] }
+  };
+  // Do'kon: menyu bilan bir xil tuzilma, har mahsulot yonida «Buyurtma», qo'shimcha — to'lov usullari
+  const LD = {
+    uz: { ...LK.uz, courses: "Mahsulotlar", coursesH: "Mahsulotlar va narxlar", why: "Nega bizdan xarid qilishadi", pick: "Mahsulotlarni ko'rish", nCourses: n => `${n} ta mahsulot`,
+      payment: "To'lov", msg: c => `Assalomu alaykum! «${c}» olmoqchiman. Bormi?`, msgAny: "Assalomu alaykum! Buyurtma bermoqchiman.", id: "mahsulotlar", icList: "🛍", icPeople: "🧑‍💼", fill: ["🛍", "🎁", "👗", "👟", "💄", "📦", "🏷"] },
+    ru: { ...LK.ru, courses: "Товары", coursesH: "Товары и цены", why: "Почему покупают у нас", pick: "Смотреть товары", nCourses: n => `Товаров: ${n}`,
+      payment: "Оплата", msg: c => `Здравствуйте! Хочу купить «${c}». Есть в наличии?`, msgAny: "Здравствуйте! Хочу сделать заказ.", id: "mahsulotlar", icList: "🛍", icPeople: "🧑‍💼", fill: ["🛍", "🎁", "👗", "👟", "💄", "📦", "🏷"] },
+    en: { ...LK.en, courses: "Products", coursesH: "Products & prices", why: "Why customers shop with us", pick: "See products", nCourses: n => `${n} products`,
+      payment: "Payment", msg: c => `Hello! I'd like to buy "${c}". Is it in stock?`, msgAny: "Hello! I'd like to place an order.", id: "mahsulotlar", icList: "🛍", icPeople: "🧑‍💼", fill: ["🛍", "🎁", "👗", "👟", "💄", "📦", "🏷"] }
   };
   // «Yozilish»: Telegram bo'lsa — xabar tayyor holda ochiladi; bo'lmasa — qo'ng'iroq; ikkalasi ham bo'lmasa — tugma chiqmaydi
   function enrollHref(c, msg) {
@@ -384,7 +393,7 @@ ${tints.map((t, i) => `.collage i:nth-child(${i + 1}),.courses .course:nth-child
   function buildCenter(d, c = {}, opts = {}) {
     const badge = opts.badge !== false, m = opts.media || {};
     const lay = LAYOUTS[opts.layout] ? opts.layout : "yorqin", ly = LAYOUTS[lay];
-    const lang = LC[d.lang] ? d.lang : "uz", t = L[lang], k = (opts.kind === "sartarosh" ? LS : opts.kind === "menyu" ? LK : LC)[lang];
+    const lang = LC[d.lang] ? d.lang : "uz", t = L[lang], k = (opts.kind === "sartarosh" ? LS : opts.kind === "menyu" ? LK : opts.kind === "dokon" ? LD : LC)[lang];
     let p = PALETTES[d.palette] && d.palette !== "charcoal" ? PALETTES[d.palette] : PALETTES.navy;
     if (lay === "jiddiy") p = { ...p, bg: "#fbfaf7", card: "#ffffff" };
     if (lay === "zamonaviy") p = { ...p, bg: p.dark, card: "rgba(255,255,255,.05)", ink: "#f6f3ee", muted: "#bdb7ae", soft: "rgba(255,255,255,.12)", accent: p.accent2, accent2: p.accent };
@@ -399,6 +408,7 @@ ${tints.map((t, i) => `.collage i:nth-child(${i + 1}),.courses .course:nth-child
       nDish ? [k.icList, k.nCourses(nDish)] : null,
       sched ? ["🕒", sched] : null,
       d.delivery ? ["🛵", d.delivery] : null,
+      d.payment ? ["💳", d.payment] : null,
       teachers.length ? [k.icPeople, k.nTeachers(teachers.length)] : null,
       c.address ? ["📍", c.address] : null
     ].filter(Boolean);
@@ -443,7 +453,8 @@ f();setInterval(f,30000)})();</script>`;
       }).join("")}</ul></div>`).join("")}</div></section>`;
     if ((d.highlights || []).length) body += `<section class="why"><h2>${esc(k.why)}</h2><div class="grid">${cards(d.highlights, "hl")}</div></section>`;
     if (teachers.length) body += `<section id="ustozlar"><span class="kicker">${esc(k.teachers)}</span><h2>${esc(k.teachers)}</h2><div class="teachers">${teachers.map(x => `<div class="t-card rise"><span class="av" aria-hidden="true">${esc(first(x.name))}</span><div style="min-width:0"><b>${esc(x.name)}</b>${x.subject ? `<small>${esc(x.subject)}</small>` : ""}${x.note ? `<p>${esc(x.note)}</p>` : ""}</div></div>`).join("")}</div></section>`;
-    const side = (sched ? `<span>🕒 ${esc(k.schedule)}</span><p>${esc(sched)}</p>` : "") + (d.delivery ? `<span${sched ? ' class="s2"' : ""}>🛵 ${esc(k.delivery || "")}</span><p>${esc(d.delivery)}</p>` : "");
+    const side = (sched ? `<span>🕒 ${esc(k.schedule)}</span><p>${esc(sched)}</p>` : "") + (d.delivery ? `<span${sched ? ' class="s2"' : ""}>🛵 ${esc(k.delivery || "")}</span><p>${esc(d.delivery)}</p>` : "")
+      + (d.payment ? `<span${sched || d.delivery ? ' class="s2"' : ""}>💳 ${esc(k.payment || "")}</span><p>${esc(d.payment)}</p>` : "");
     if ((d.steps || []).length || side) body += `<section><h2>${esc(k.steps)}</h2><div class="how">${(d.steps || []).length ? `<ol class="steps">${d.steps.map(x => `<li><div><b>${esc(x.icon)} ${esc(x.title)}</b>${x.text ? `<p>${esc(x.text)}</p>` : ""}</div></li>`).join("")}</ol>` : "<div></div>"}${side ? `<div class="sched">${side}</div>` : ""}</div></section>`;
     body += gallery(m, t) + videoBlock(m, t) + fileBlock(m, t);
     if ((d.faq || []).length) body += `<section><h2>${esc(k.faq)}</h2><div class="faq">${d.faq.map(x => `<details><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join("")}</div></section>`;
@@ -500,7 +511,7 @@ ${stickyBar(c, t)}
   }
   // Ichki yordamchilar — studio-video.js ishlatadi
   const _h = { okImg, loadImg, loadFont, rr, wrap, fitText };
-  const api = { buildSite, PALETTES, STYLES, LAYOUTS, LC, LS, LK, esc, _h };
+  const api = { buildSite, PALETTES, STYLES, LAYOUTS, LC, LS, LK, LD, esc, _h };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.StudioTemplate = api;
 })(typeof window !== "undefined" ? window : globalThis);
