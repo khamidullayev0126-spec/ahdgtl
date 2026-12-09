@@ -140,11 +140,14 @@ function createMarketing({ store, readOrders, services, ownerId, adminIds, studi
     const creditOrders = readOrders().filter(o => (svc(o.serviceId) || {}).group === "credit");
     const paidCredit = creditOrders.filter(o => Object.keys(o.paid || {}).length);
     const months = Object.keys(stat).sort().slice(-6).map(k => ({ month: k, ...stat[k] }));
+    // Olib tashlangan turlar (post, slayd — 2026-12-08): eski oylarda yozuvi bo'lsa, tarix uchun ustun qoladi
+    const old = ["post", "slayd"].filter(k => !studioKinds.includes(k) && months.some(r => r[k] > 0));
+    for (const k of old) for (const u of Object.values(lim)) free[k] = (free[k] || 0) + (u[k] || 0);
     const aiUsage = require("./ai-usage");
     return { users: usersN, free, credits, withCredits, planUses, cancels: cancels.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 50),
       creditSales: { orders: paidCredit.length, revenue: paidCredit.reduce((a, o) => a + Object.values(o.paid).reduce((x, p) => x + (Number(p.amount) || 0), 0), 0), unpaid: creditOrders.length - paidCredit.length },
       months, spendUsd: aiUsage.monthSpend ? aiUsage.monthSpend("studio") : 0, budgetUsd: Number(process.env.STUDIO_BUDGET_USD) || 20,
-      ttsChars: ((store.get("studio-tts", {}) || {})[m]) || 0, ttsCap: Number(process.env.STUDIO_TTS_CHARS) || 50000, kinds: studioKinds };
+      ttsChars: ((store.get("studio-tts", {}) || {})[m]) || 0, ttsCap: Number(process.env.STUDIO_TTS_CHARS) || 50000, kinds: [...studioKinds, ...old] };
   }
 
   // ---------------- Yo'llar ----------------
