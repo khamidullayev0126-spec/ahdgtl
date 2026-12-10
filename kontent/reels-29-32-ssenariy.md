@@ -1,6 +1,6 @@
 # Reels 29–32: ssenariylar (loyiha, hali tasdiqlanmagan)
 
-Abdulhamid 4 ta g'oyani tanladi. Telefon — **Android**.
+Abdulhamid 4 ta g'oyani tanladi. Telefon — **Samsung Galaxy A17** (Android). Telegram tili — **o'zbek**.
 Avvalgi 2 ta g'oya (BUDDY 4-qism, CodeSpace) — «aniq ko'rish yig'maydi» deb rad etildi.
 
 Hammasi uchun umumiy:
@@ -18,15 +18,15 @@ Hammasi uchun umumiy:
 | # | Vaqt | Ekranda | Ovoz |
 |---|---|---|---|
 | 1 · Hook | 0–3 s | Telegram ikonkasi + katta yozuv: «5-sini bilmasangiz — akkauntingizni o'g'irlashadi 😨» | «Telegram'da 5 ta funksiya. Beshinchisini bilmasangiz — akkauntingizni o'g'irlashadi.» |
-| 2 · 1-funksiya | 3–8 s | Yuborish tugmasini **bosib turish** → «Отправить без звука» | «Birinchi: yuborish tugmasini bosib turing — xabar ovozsiz boradi. Kechasi ham uyg'otmaydi.» |
-| 3 · 2-funksiya | 8–13 s | Xuddi shu menyu → «Отложить» → vaqt tanlanadi | «Ikkinchi: shu yerda vaqtni tanlang — xabar o'zi keyin yuboriladi. Tug'ilgan kun tabrigi uchun zo'r.» |
-| 4 · 3-funksiya | 13–19 s | Настройки → Конфиденциальность → Номер телефона → «Никто» | «Uchinchi: raqamingizni yashiring. Begona odam guruhda raqamingizni ko'rmaydi.» |
-| 5 · 4-funksiya | 19–24 s | Настройки → Устройства — ro'yxat (qurilma nomlari xira) | «To'rtinchi: “Qurilmalar”ga kiring. Bu yerda akkauntingizga qaysi telefonlar kirgani ko'rinadi. Notanishi bo'lsa — darrov chiqarib yuboring.» |
-| 6 · 5-funksiya | 24–31 s | Конфиденциальность → Облачный пароль (2 bosqichli tekshiruv) → yoqiladi ✅ | «Beshinchi — eng muhimi: bulutli parol. Firibgar SMS kodingizni bilib olsa ham, bu parolsiz kira olmaydi.» |
+| 2 · 1-funksiya | 3–8 s | Yuborish tugmasini **bosib turish** → ovozsiz yuborish bandi | «Birinchi: yuborish tugmasini bosib turing — xabar ovozsiz boradi. Kechasi ham uyg'otmaydi.» |
+| 3 · 2-funksiya | 8–13 s | Xuddi shu menyu → keyin yuborish bandi → vaqt tanlanadi | «Ikkinchi: shu yerda vaqtni tanlang — xabar o'zi keyin yuboriladi. Tug'ilgan kun tabrigi uchun zo'r.» |
+| 4 · 3-funksiya | 13–19 s | Sozlamalar → Maxfiylik → Telefon raqami → «Hech kim» | «Uchinchi: raqamingizni yashiring. Begona odam guruhda raqamingizni ko'rmaydi.» |
+| 5 · 4-funksiya | 19–24 s | Sozlamalar → Qurilmalar — ro'yxat (qurilma nomlari xira) | «To'rtinchi: “Qurilmalar”ga kiring. Bu yerda akkauntingizga qaysi telefonlar kirgani ko'rinadi. Notanishi bo'lsa — darrov chiqarib yuboring.» |
+| 6 · 5-funksiya | 24–31 s | Maxfiylik → bulutli parol (2 bosqichli tekshiruv) → yoqiladi ✅ | «Beshinchi — eng muhimi: bulutli parol. Firibgar SMS kodingizni bilib olsa ham, bu parolsiz kira olmaydi.» |
 | 7 · CTA | 31–33 s | «🔖 Saqlab qo'ying · ota-onangizga yuboring» | «Saqlab qo'ying va ota-onangizga yuboring.» |
 
 - **Abdulhamid yozib beradi:** o'z Android'ida shu 5 qadamning ekran yozuvi (har biri alohida yoki bitta uzun). Raqam, chatlar, qurilmalar ro'yxati keyin xiralashtiriladi.
-- **Tekshiriladi:** Telegram tili (rus/ingliz/o'zbek) — ekrandagi yozuvlar telefonidagidek bo'ladi; yuqoridagi nomlar rus tilidagi Telegram bo'yicha.
+- **Telegram tili — o'zbek.** Yuqoridagi menyu nomlari taxminiy; videodagi yozuvlar Abdulhamidning ekran yozuvidagi aniq nomlar bilan almashtiriladi.
 
 **Caption:**
 ```
@@ -86,14 +86,14 @@ Ovoz: AI (ElevenLabs).
 | # | Vaqt | Ekranda | Ovoz |
 |---|---|---|---|
 | 1 · Hook | 0–3 s | Kamera ochiladi + «Kamerangiz buni ham qila oladi 🤯» | «Telefon kamerangiz yana 4 ta ishni qila oladi. To'rtinchisi — hammaga kerak.» |
-| 2 · 1 | 3–9 s | Daftardagi matn → Google Lens → «Текст» → nusxalash → Telegram'ga qo'yish | «Bir: rasmdagi matnni nusxalang — qayta yozish shart emas.» |
-| 3 · 2 | 9–15 s | Inglizcha yozuv → Lens → «Перевод» — ekranning o'zida tarjima | «Ikki: kamerani yozuvga qarating — darrov tarjima qiladi.» |
-| 4 · 3 | 15–21 s | Google Drive → «+» → «Сканировать» → hujjat PDF bo'ladi | «Uch: hujjatni skaner qiling — tayyor PDF, qog'oz tekis va oq.» |
-| 5 · 4 | 21–27 s | Настройки → Wi-Fi → tarmoq → «Поделиться» → QR kod; boshqa telefon skanerlaydi | «To'rt: Wi-Fi parolini aytib o'tirmang — QR kod ko'rsating, mehmon skanerlab ulanadi.» |
+| 2 · 1 | 3–9 s | Daftardagi matn → Google Lens → Matn → nusxalash → Telegram'ga qo'yish | «Bir: rasmdagi matnni nusxalang — qayta yozish shart emas.» |
+| 3 · 2 | 9–15 s | Inglizcha yozuv → Lens → Tarjima — ekranning o'zida tarjima | «Ikki: kamerani yozuvga qarating — darrov tarjima qiladi.» |
+| 4 · 3 | 15–21 s | Google Drive → «+» → Skanerlash → hujjat PDF bo'ladi | «Uch: hujjatni skaner qiling — tayyor PDF, qog'oz tekis va oq.» |
+| 5 · 4 | 21–27 s | Sozlamalar → Ulanishlar → Wi-Fi → tarmoq yonidagi ⚙ → QR kod; boshqa telefon skanerlaydi | «To'rt: Wi-Fi parolini aytib o'tirmang — QR kod ko'rsating, mehmon skanerlab ulanadi.» |
 | 6 · CTA | 27–30 s | «🔖 Saqlab qo'ying» | «Saqlab qo'ying — kerak bo'ladi.» |
 
 - **Abdulhamid yozib beradi:** 4 funksiyaning ekran yozuvi. Wi-Fi QR kod va parol **xiralashtiriladi**. Hujjat sifatida — maktab daftarining bir beti yoki oddiy kitob beti (shaxsiy hujjat emas).
-- **Tekshiriladi:** telefon brendi (Samsung, Xiaomi…) — menyu nomlari biroz boshqacha bo'lishi mumkin; videoda uning telefonidagi nomlar ko'rsatiladi.
+- **Telefon — Samsung Galaxy A17.** Menyu nomlari taxminiy; videoda uning ekran yozuvidagi aniq nomlar ko'rsatiladi.
 
 **Caption:**
 ```
