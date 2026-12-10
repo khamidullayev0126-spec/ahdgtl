@@ -1,0 +1,23 @@
+{
+ "_izoh": "Reels 30 — AI'ni aldab ko'rdim (ovoz: ElevenLabs, Akmal - Reels and Shorts, eleven_v4). Javoblardan oldin 3 soniyalik o'ylash pauzasi (gap).",
+ "tempo": 1.12, "lead": 0.25, "tail": 2.2,
+ "segs": [
+  ["h1", 0.0, 2.24, "AI'ga 3 ta hiyla savol berdim 🤖", 0],
+  ["h2", 2.28, 5.44, "Ko'p odamlar shularda adashadi — siz ham javob bering!", 0],
+  ["q1a", 5.48, 6.56, "1-savol", 0],
+  ["q1b", 6.64, 8.88, "Alining otasining 3 ta o'g'li bor:", 0],
+  ["q1c", 8.96, 12.56, "Bir, Ikki va… Uchinchisining ismi nima?", 0],
+  ["a1", 12.64, 15.44, "Javob — Ali! AI topdi ✅", 2.3],
+  ["q2a", 15.52, 16.64, "2-savol", 0.3],
+  ["q2b", 16.72, 19.2, "Soat 3 dan 15 daqiqa o'tdi", 0],
+  ["q2c", 19.28, 22.72, "Soat va minut millari orasidagi burchak necha gradus?", 0],
+  ["a2", 22.88, 25.28, "Nol emas — 7,5 gradus!", 2.3],
+  ["a2b", 25.4, 29.04, "Chunki soat mili ham siljiydi. AI yana topdi ✅", 0],
+  ["q3a", 29.08, 30.16, "3-savol", 0.3],
+  ["q3b", 30.24, 34.24, "Yugurishda 2-o'rindagini quvib o'tsangiz, nechanchi bo'lasiz?", 0],
+  ["a3", 34.4, 36.4, "Birinchi emas — ikkinchi! ✅", 2.3],
+  ["e1", 36.48, 40.64, "3 dan 3. AI'ni aldab bo'lmadi… hozircha 😏", 0.3],
+  ["e2", 40.72, 44.48, "Lekin AI ham xato qiladi — javobini doim tekshiring", 0],
+  ["f1", 44.56, 47.28, "Siz nechtasini topdingiz? Izohda yozing 👇", 0]
+ ]
+}

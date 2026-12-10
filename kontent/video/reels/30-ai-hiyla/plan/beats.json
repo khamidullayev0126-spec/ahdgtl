@@ -1,0 +1,231 @@
+{
+ "_izoh": "Reels 30 — AI'ni aldab ko'rdim (ovoz: ElevenLabs, Akmal - Reels and Shorts, eleven_v4). Javoblardan oldin 3 soniyalik o'ylash pauzasi (gap). — mix.py yaratadi.",
+ "end": 51.8,
+ "seg": {
+  "h1": {
+   "t": 0.25,
+   "e": 2.25
+  },
+  "h2": {
+   "t": 2.286,
+   "e": 5.107
+  },
+  "q1a": {
+   "t": 5.143,
+   "e": 6.107
+  },
+  "q1b": {
+   "t": 6.179,
+   "e": 8.179
+  },
+  "q1c": {
+   "t": 8.25,
+   "e": 11.464
+  },
+  "a1": {
+   "t": 13.736,
+   "e": 16.236
+  },
+  "q2a": {
+   "t": 16.507,
+   "e": 17.507
+  },
+  "q2b": {
+   "t": 17.579,
+   "e": 19.793
+  },
+  "q2c": {
+   "t": 19.864,
+   "e": 22.936
+  },
+  "a2": {
+   "t": 25.279,
+   "e": 27.421
+  },
+  "a2b": {
+   "t": 27.529,
+   "e": 30.779
+  },
+  "q3a": {
+   "t": 31.014,
+   "e": 31.979
+  },
+  "q3b": {
+   "t": 32.05,
+   "e": 35.621
+  },
+  "a3": {
+   "t": 37.964,
+   "e": 39.75
+  },
+  "e1": {
+   "t": 40.021,
+   "e": 43.736
+  },
+  "e2": {
+   "t": 43.807,
+   "e": 47.164
+  },
+  "f1": {
+   "t": 47.236,
+   "e": 49.664
+  }
+ },
+ "subs": [
+  {
+   "t": 0.25,
+   "e": 2.37,
+   "text": "AI'ga 3 ta hiyla savol berdim 🤖"
+  },
+  {
+   "t": 2.29,
+   "e": 5.23,
+   "text": "Ko'p odamlar shularda adashadi — siz ham javob bering!"
+  },
+  {
+   "t": 5.14,
+   "e": 6.23,
+   "text": "1-savol"
+  },
+  {
+   "t": 6.18,
+   "e": 8.3,
+   "text": "Alining otasining 3 ta o'g'li bor:"
+  },
+  {
+   "t": 8.25,
+   "e": 11.58,
+   "text": "Bir, Ikki va… Uchinchisining ismi nima?"
+  },
+  {
+   "t": 13.74,
+   "e": 16.36,
+   "text": "Javob — Ali! AI topdi ✅"
+  },
+  {
+   "t": 16.51,
+   "e": 17.63,
+   "text": "2-savol"
+  },
+  {
+   "t": 17.58,
+   "e": 19.91,
+   "text": "Soat 3 dan 15 daqiqa o'tdi"
+  },
+  {
+   "t": 19.86,
+   "e": 23.06,
+   "text": "Soat va minut millari orasidagi burchak necha gradus?"
+  },
+  {
+   "t": 25.28,
+   "e": 27.54,
+   "text": "Nol emas — 7,5 gradus!"
+  },
+  {
+   "t": 27.53,
+   "e": 30.9,
+   "text": "Chunki soat mili ham siljiydi. AI yana topdi ✅"
+  },
+  {
+   "t": 31.01,
+   "e": 32.1,
+   "text": "3-savol"
+  },
+  {
+   "t": 32.05,
+   "e": 35.74,
+   "text": "Yugurishda 2-o'rindagini quvib o'tsangiz, nechanchi bo'lasiz?"
+  },
+  {
+   "t": 37.96,
+   "e": 39.87,
+   "text": "Birinchi emas — ikkinchi! ✅"
+  },
+  {
+   "t": 40.02,
+   "e": 43.86,
+   "text": "3 dan 3. AI'ni aldab bo'lmadi… hozircha 😏"
+  },
+  {
+   "t": 43.81,
+   "e": 47.28,
+   "text": "Lekin AI ham xato qiladi — javobini doim tekshiring"
+  },
+  {
+   "t": 47.24,
+   "e": 49.78,
+   "text": "Siz nechtasini topdingiz? Izohda yozing 👇"
+  }
+ ],
+ "talk": [
+  [
+   0.25,
+   2.25
+  ],
+  [
+   2.29,
+   5.11
+  ],
+  [
+   5.14,
+   6.11
+  ],
+  [
+   6.18,
+   8.18
+  ],
+  [
+   8.25,
+   11.46
+  ],
+  [
+   13.74,
+   16.24
+  ],
+  [
+   16.51,
+   17.51
+  ],
+  [
+   17.58,
+   19.79
+  ],
+  [
+   19.86,
+   22.94
+  ],
+  [
+   25.28,
+   27.42
+  ],
+  [
+   27.53,
+   30.78
+  ],
+  [
+   31.01,
+   31.98
+  ],
+  [
+   32.05,
+   35.62
+  ],
+  [
+   37.96,
+   39.75
+  ],
+  [
+   40.02,
+   43.74
+  ],
+  [
+   43.81,
+   47.16
+  ],
+  [
+   47.24,
+   49.66
+  ]
+ ]
+}
