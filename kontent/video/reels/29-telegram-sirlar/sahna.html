@@ -1,0 +1,110 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Reels 29 — «Telegram'dagi 5 ta yashirin funksiya». Ekran — Abdulhamidning haqiqiy ekran yozuvi (Mac, Telegram).
+     kadr/ ichidagi rasmlar oldindan qirqilgan: chatlar ro'yxati, ism, raqam, username ko'rinmaydi; joylashuv qatorlari xira. -->
+<link rel="stylesheet" href="/f/kontent/video/reels/_umumiy/baza.css">
+<style>
+#hook{width:960px;text-align:center}
+#hook .k{padding:56px 40px 50px}
+#hook .t1{font:800 54px Figtree;color:#645c50}
+#hook .five{font:400 330px/0.9 Capra;color:#2aa1da;margin-top:10px}
+#hook .t2{font:400 92px/1.04 Capra;margin-top:4px}
+#warn{margin:44px auto 0;display:inline-block;font:800 50px/1.2 Figtree;background:#e5484d;color:#fff;padding:22px 36px;border-radius:30px;opacity:0;max-width:900px}
+#lock{position:absolute;right:40px;top:-70px;font-size:150px;opacity:0}
+#ttl{position:absolute;left:0;right:0;top:250px;text-align:center;font:400 86px/1 Capra;opacity:0}
+#scr{position:absolute;left:60px;width:960px;opacity:0;padding:0;overflow:hidden;background:#17212b}
+#vp{position:relative;width:960px;overflow:hidden}
+#zm{position:absolute;inset:0;transform-origin:50% 50%}
+#fr{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hl{position:absolute;border:7px solid #ffb020;border-radius:18px;box-shadow:0 0 0 9999px rgba(10,14,20,.38),0 0 30px #ffb020;opacity:0}
+#badge{position:absolute;right:26px;bottom:26px;font:800 46px Figtree;background:#56633f;color:#fff;padding:14px 28px;border-radius:999px;opacity:0}
+#note{position:absolute;left:50%;transform:translateX(-50%);font:800 38px/1.25 Figtree;background:#fffaf2;border:5px solid #201e1d;border-radius:30px;padding:14px 30px;width:max-content;max-width:940px;text-align:center;opacity:0}
+#end{width:960px;padding:50px 50px 44px;text-align:left}
+#end .ph{font-size:110px;text-align:center;line-height:1}
+#end .qq{font:400 84px/1.04 Capra;text-align:center;margin-top:8px}
+#end .qq em{font-style:normal;color:#c67139}
+#end ol{list-style:none;padding:0;margin:34px 0 0}
+#end li{font:800 44px Figtree;padding:14px 22px;border-radius:20px;background:#f5ead8;margin-top:12px;opacity:0}
+#end li.top{background:#fde3e1;color:#b3261e}
+#end .a{margin-top:26px;font:600 32px Figtree;color:#645c50;text-align:center}
+#sub{top:1610px}
+</style></head><body>
+<div id="bg"></div>
+<div class="chip" id="chip"></div>
+<div id="ttl"></div>
+
+<div class="p" id="hook"><div class="card k" style="position:relative">
+  <div id="lock">🔓</div>
+  <div class="t1">Telegram'dagi</div>
+  <div class="five">5</div>
+  <div class="t2">ta yashirin funksiya</div>
+  <div id="warn">5-sini bilmasangiz — akkauntingizni o'g'irlashadi 😨</div></div></div>
+
+<div class="card" id="scr"><div id="vp"><div id="zm"><img id="fr" alt=""><div class="hl" id="h1"></div><div class="hl" id="h2"></div></div></div>
+  <div id="badge">✅ Yoqildi</div></div>
+<div id="note"></div>
+
+<div class="p card" id="end"><div class="ph">🔖</div><div class="qq">Saqlab qo'ying va <em>ota-onangizga</em> yuboring</div>
+  <ol id="ls"><li>🔕 Ovozsiz yuborish</li><li>⏰ Keyin yuborish</li><li>🙈 Raqamni yashirish</li><li>📱 Faol seanslar</li><li class="top">🔐 Ikki bosqichli parol — eng muhimi</li></ol>
+  <div class="a">@ah.digital_01 · ovoz: AI</div></div>
+<div id="sub"><span></span></div>
+
+<script src="/f/kontent/video/reels/_umumiy/baza.js"></script>
+<script>
+// Kadrlar: kadr/<nom>/0001.jpg … (w,h — qirqilgan joyning nisbati)
+const SG = { menu: [54, 700, 700], vaqt: [75, 760, 760], maxf: [60, 976, 800], raqam: [195, 976, 800], seans: [140, 976, 800], ikki: [118, 1040, 800], yoqildi: [93, 1040, 800] };
+function plan(t) {   // har vaqt uchun: qaysi bo'lak, qaysi kadr, zoom, belgilar
+  const S = B.seg, f = (a, b, x, y) => Math.round(a + (b - a) * x);
+  if (t < S.b1.t - .05) return { s: "menu", k: f(10, 31, lin(t, S.a1.t, S.a1.t + 2.2)), z: [1 + .3 * ease(lin(t, S.a1.t + 1.2, S.a1.t + 2.4)), 66, 56],
+    hl: [[38, 46.3, 57, 8.2, lin(t, S.a2.t - .1, S.a2.t + .2)]], ttl: "🔕 Ovozsiz yuborish", chip: "1/5", note: "📱 Telefonda — bosib turing<br>💻 Kompyuterda — o'ng tugma" };
+  if (t < S.c1.t) return { s: "vaqt", k: f(8, 55, lin(t, S.b1.t, S.b1.t + 3.6)), z: [1.12, 50, 50],
+    hl: [[54, 29.5, 34, 11, lin(t, S.b1.t + .5, S.b1.t + .8) * (1 - lin(t, S.b2.t - .2, S.b2.t))], [13, 58.5, 76, 13, lin(t, S.b2.t, S.b2.t + .3)]], ttl: "⏰ Keyin yuborish", chip: "2/5", note: "Xabar o'zi belgilangan vaqtda boradi" };
+  if (t < S.c1.t + 1.7) return { s: "maxf", k: f(6, 59, lin(t, S.c1.t, S.c1.t + 1.7)), z: [1, 50, 50],
+    hl: [[1, 79.5, 98, 7, lin(t, S.c1.t + .7, S.c1.t + 1)]], ttl: "🙈 Raqamni yashirish", chip: "3/5", note: "Maxfiylik → Telefon raqami → Hech kim" };
+  if (t < S.d1.t) return { s: "raqam", k: f(12, 165, lin(t, S.c1.t + 1.7, S.c2.t + 2.0)), z: [1, 0, 0],
+    hl: [[.5, 24, 97.5, 9.5, lin(t, S.c2.t + 1.7, S.c2.t + 2.0)]], ttl: "🙈 Raqamni yashirish", chip: "3/5", note: "Maxfiylik → Telefon raqami → Hech kim" };
+  if (t < S.e1.t) return { s: "seans", k: f(3, 139, lin(t, S.d1.t, S.e1.t)), z: [1 + .35 * ease(lin(t, S.d1.t + .3, S.d1.t + 1.2)), 0, 10],
+    hl: [[1, 5.5, 98, 14, lin(t, S.d2.t, S.d2.t + .3) * (1 - lin(t, S.d2.t + 1.4, S.d2.t + 1.6))], [1, 40.5, 98, 17.5, lin(t, S.d2.t + 1.5, S.d2.t + 1.8) * (1 - lin(t, S.d3.t - .2, S.d3.t))], [1, 22, 37, 8.5, lin(t, S.d3.t + .6, S.d3.t + .9)]],
+    ttl: "📱 Faol seanslar", chip: "4/5", note: "Sozlamalar → Faol seanslar (Active Sessions)" };
+  if (t < S.e2.t + .3) return { s: "ikki", k: f(0, 117, lin(t, S.e1.t, S.e2.t + .3)), z: [1 + .6 * ease(lin(t, S.e1.t, S.e1.t + 1)), 0, 0],
+    hl: [[.5, 3.5, 92, 10, lin(t, S.e1.t + .5, S.e1.t + .8) * (1 - lin(t, S.e1.t + 2.6, S.e1.t + 2.9))]], ttl: "🔐 Ikki bosqichli parol", chip: "5/5 · ⭐ eng muhimi", note: "Maxfiylik → Two-Step Verification" };
+  return { s: "yoqildi", k: f(48, 92, lin(t, S.e2.t + .3, S.f1.t)), z: [1.4, 0, 25],
+    hl: [[.5, 28, 70, 11, lin(t, S.e2.t + .9, S.e2.t + 1.2)]], ttl: "🔐 Ikki bosqichli parol", chip: "5/5 · ⭐ eng muhimi", note: "SMS kod o'g'irlansa ham — akkaunt himoyada", badge: 1 };
+}
+let curSrc = "";
+window.render = function (t) {
+  const S = B.seg; ambient(t);
+  // Hook
+  panel($("hook"), t, -1, S.a1.t - .05);
+  pop($("warn"), t, S.h2.t);
+  const lp = lin(t, S.h2.t + .2, S.h2.t + .5); $("lock").style.opacity = ease(lp);
+  $("lock").style.transform = `rotate(${Math.sin(t * 22) * 12 * (lp > 0 ? 1 : 0)}deg) scale(${.6 + .4 * back(lp)})`;
+  // Ekran bo'laklari
+  const on = t >= S.a1.t - .25 && t < S.f1.t, P = on ? plan(t) : plan(S.a1.t);
+  const [n, w, h] = SG[P.s], H = Math.round(960 * h / w), top = 430 + (960 - H) / 2;
+  const vis = ease(lin(t, S.a1.t - .25, S.a1.t + .15)) * (1 - ease(lin(t, S.f1.t - .3, S.f1.t)));
+  const sc = $("scr"); sc.style.opacity = vis; sc.style.top = top + "px";
+  sc.style.transform = `translateY(${(1 - vis) * 90}px) ${fl(t, 0)}`;
+  $("vp").style.height = H + "px";
+  $("zm").style.transformOrigin = `${P.z[1]}% ${P.z[2]}%`; $("zm").style.transform = `scale(${P.z[0].toFixed(4)})`;
+  const act = P.hl.filter(x => x[4] > 0);
+  ["h1", "h2"].forEach((id, i) => { const e = $(id), d = act[i];
+    if (!d) { e.style.opacity = 0; return; }
+    Object.assign(e.style, { left: d[0] + "%", top: d[1] + "%", width: d[2] + "%", height: d[3] + "%", opacity: ease(d[4]) });
+    e.style.transform = `scale(${1 + .04 * Math.sin(t * 6)})`; });
+  $("badge").style.opacity = P.badge ? ease(lin(t, S.e2.t + 1.0, S.e2.t + 1.3)) : 0;
+  // Sarlavha, yorliq, izoh (bo'lak almashganda silliq)
+  const tt = $("ttl"); if (tt.textContent !== P.ttl) tt.textContent = P.ttl; tt.style.opacity = vis;
+  tt.style.transform = `translate3d(0,${(Math.sin(t * 1.5) * 3).toFixed(2)}px,0)`;
+  const ch = $("chip"); ch.textContent = P.chip; ch.style.opacity = vis;
+  const nt = $("note"); if (nt.innerHTML !== P.note) nt.innerHTML = P.note; nt.style.top = (top + H + 40) + "px"; nt.style.opacity = vis;
+  // Yakun
+  const ep = ease(lin(t, S.f1.t, S.f1.t + .45));
+  $("end").style.opacity = ep; $("end").style.transform = `translate(-50%,-50%) translateY(${(1 - ep) * 80}px) scale(${.92 + .08 * back(lin(t, S.f1.t, S.f1.t + .45))}) ${fl(t, S.f1.t)}`;
+  [...$("ls").children].forEach((li, i) => pop(li, t, S.f1.t + .5 + i * .22, 20));
+  subtitle(t, 0, S.f1.t);
+  // Kadr (rasm yuklanib bo'lguncha kutiladi)
+  const src = `kadr/${P.s}/${String(Math.min(n, Math.max(1, P.k + 1))).padStart(4, "0")}.jpg`;
+  if (src === curSrc) return true;
+  curSrc = src; const im = $("fr"); im.src = src; return im.decode().catch(() => true);
+};
+</script></body></html>

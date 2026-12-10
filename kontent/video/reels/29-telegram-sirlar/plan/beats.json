@@ -1,0 +1,192 @@
+{
+ "_izoh": "Reels 29 — Telegram'dagi 5 ta yashirin funksiya (ovoz: ElevenLabs, Akmal - Reels and Shorts, eleven_v4) — mix.py yaratadi.",
+ "end": 41.16,
+ "seg": {
+  "h1": {
+   "t": 0.25,
+   "e": 2.493
+  },
+  "h2": {
+   "t": 2.568,
+   "e": 5.857
+  },
+  "a1": {
+   "t": 5.895,
+   "e": 8.325
+  },
+  "a2": {
+   "t": 8.4,
+   "e": 11.315
+  },
+  "b1": {
+   "t": 11.39,
+   "e": 13.558
+  },
+  "b2": {
+   "t": 13.783,
+   "e": 15.801
+  },
+  "c1": {
+   "t": 15.876,
+   "e": 18.343
+  },
+  "c2": {
+   "t": 18.456,
+   "e": 21.185
+  },
+  "d1": {
+   "t": 21.222,
+   "e": 23.278
+  },
+  "d2": {
+   "t": 23.315,
+   "e": 26.343
+  },
+  "d3": {
+   "t": 26.456,
+   "e": 28.886
+  },
+  "e1": {
+   "t": 28.96,
+   "e": 32.1
+  },
+  "e2": {
+   "t": 32.138,
+   "e": 36.362
+  },
+  "f1": {
+   "t": 36.4,
+   "e": 38.829
+  }
+ },
+ "subs": [
+  {
+   "t": 0.25,
+   "e": 2.61,
+   "text": "Telegram'da 5 ta yashirin funksiya"
+  },
+  {
+   "t": 2.57,
+   "e": 5.98,
+   "text": "5-sini bilmasangiz — akkauntingizni o'g'irlashadi! 😨"
+  },
+  {
+   "t": 5.89,
+   "e": 8.44,
+   "text": "Yuborish tugmasini bosib turing"
+  },
+  {
+   "t": 8.4,
+   "e": 11.44,
+   "text": "Xabar ovozsiz ketadi — hech kimni uyg'otmaydi 🔕"
+  },
+  {
+   "t": 11.39,
+   "e": 13.68,
+   "text": "Shu menyuda vaqtni tanlang"
+  },
+  {
+   "t": 13.78,
+   "e": 15.92,
+   "text": "Xabar o'zi keyin yuboriladi ⏰"
+  },
+  {
+   "t": 15.88,
+   "e": 18.46,
+   "text": "Telefon raqamingizni yashiring"
+  },
+  {
+   "t": 18.46,
+   "e": 21.3,
+   "text": "Maxfiylik → Telefon raqami → Hech kim"
+  },
+  {
+   "t": 21.22,
+   "e": 23.4,
+   "text": "Faol seanslar"
+  },
+  {
+   "t": 23.32,
+   "e": 26.46,
+   "text": "Akkauntingizga kirgan hamma qurilma ko'rinadi"
+  },
+  {
+   "t": 26.46,
+   "e": 29.01,
+   "text": "Notanishi bo'lsa — darrov chiqarib yuboring"
+  },
+  {
+   "t": 28.96,
+   "e": 32.22,
+   "text": "Eng muhimi: ikki bosqichli parol 🔐"
+  },
+  {
+   "t": 32.14,
+   "e": 36.48,
+   "text": "SMS kodingizni bilib olsa ham — parolsiz kira olmaydi"
+  },
+  {
+   "t": 36.4,
+   "e": 38.95,
+   "text": "Saqlab qo'ying va ota-onangizga yuboring 🔖"
+  }
+ ],
+ "talk": [
+  [
+   0.25,
+   2.49
+  ],
+  [
+   2.57,
+   5.86
+  ],
+  [
+   5.89,
+   8.32
+  ],
+  [
+   8.4,
+   11.32
+  ],
+  [
+   11.39,
+   13.56
+  ],
+  [
+   13.78,
+   15.8
+  ],
+  [
+   15.88,
+   18.34
+  ],
+  [
+   18.46,
+   21.18
+  ],
+  [
+   21.22,
+   23.28
+  ],
+  [
+   23.32,
+   26.34
+  ],
+  [
+   26.46,
+   28.89
+  ],
+  [
+   28.96,
+   32.1
+  ],
+  [
+   32.14,
+   36.36
+  ],
+  [
+   36.4,
+   38.83
+  ]
+ ]
+}
