@@ -25,3 +25,6 @@ kontent/video/reels/17-biznes-pochta/node_modules
 kontent/video/reels/17-biznes-pochta/render.log
 kontent/video/reels/19-buddy-1-uy-vazifa/node_modules
 __pycache__/
+
+# Ekran yozuvlaridan olingan kadrlar — faqat lokal (shaxsiy joylar bo'lishi mumkin)
+kontent/video/reels/*/kadr/
