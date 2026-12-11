@@ -119,7 +119,7 @@ Ishimiz yoqqan bo'lsa, Google'da qisqa sharh qoldirsangiz juda yordam berasiz: [
 Salom Afruz! AHdigital'ga ko'proq buyurtma kerak, yordaming kerak. 3 ta ish:
 
 1. Talabalar. Akang, opang yoki ularning do'stlari kollej yoki universitetda o'qiydimi? Ularga taqdimot slaydi kerak bo'lib turadi. Shu e'lonni ularga yubor:
-"Kurs ishi yoki seminar uchun taqdimot kerakmi? AHdigital 1 kunda 10 tagacha slayd tayyorlaydi, 50 000 so'm. Buyurtma: ah-digital.uz"
+"Kurs ishi yoki seminar uchun taqdimot kerakmi? AHdigital 1 kunda 10 tagacha slayd tayyorlaydi, 50 000 so'm. 17-dekabrgacha PRO1 promokodi bilan — 35 000 so'm (faqat 5 kishiga). Buyurtma: ah-digital.uz"
 Kimga yuborganingni (ismsiz, masalan "opamning guruhi") menga yoz.
 
 2. Do'konlar. Uyingiz atrofidagi 10 ta kichik biznesni yozib ber: kafe, sartaroshxona, gul do'koni, kiyim do'koni va hokazo. Har biri uchun:
@@ -129,6 +129,12 @@ Kimga yuborganingni (ismsiz, masalan "opamning guruhi") menga yoz.
 Ichkariga kirish shart emas, faqat ko'rib yozasan. Biz ular uchun namuna tayyorlaymiz.
 
 3. Sinfdoshlaring. Ota-onasi biznes bilan shug'ullanadigan sinfdoshing bo'lsa, AHdigital haqida aytib qo'y. Lekin majburlama va ko'p gapirma — faqat bir marta.
+
+Aksiya ham bor: 17-dekabrgacha PRO1 promokodi bilan 30% chegirma, faqat 5 kishiga:
+— Talaba slaydi: 50 000 → 35 000 so'm,
+— Katta haqiqiy sayt: 1 500 000 → 1 050 000 so'm,
+— Pro obuna (1 oy): 2 150 000 → 1 505 000 so'm.
+Sinfdoshlarga aytganda shuni ham qo'shib ayt (talabalar e'lonida u bor). Buyurtma ah-digital.uz saytida: «Promokod» qatoriga PRO1 yoziladi. Bitta odam kodni bir marta ishlata oladi.
 
 Muhim: hech kimning telefon raqamini menga yozma, faqat biznes nomi va sahifasi.
 ```
