@@ -6,7 +6,7 @@ Rasm: `tg-rasm.png`
 
 🎁 Rahmat uchun sovg'a!
 
-Bir kechada videomizni 4000 dan ortiq kishi ko'rdi. Shunga rahmat sifatida — 5 kishiga 30% chegirma 🎉
+Videomizni 4 200 dan ortiq kishi ko'rdi. Shunga rahmat sifatida — 5 kishiga 30% chegirma 🎉
 
 Promokod: `PRO1`
 
@@ -16,7 +16,7 @@ Promokod: `PRO1`
 
 Qanday buyurtma berish:
 1. ah-digital.uz saytiga kiring
-2. «Buyurtma berish» tugmasini bosing
+2. «Buyurtma berish» tugmasini bosing (telefonda — «Menyu» ichida)
 3. Ismingiz, telefon yoki Telegram va xizmatni tanlang
 4. «Promokod» qatoriga PRO1 yozib, «Qo'llash» ni bosing — yangi narx chiqadi
 5. «Buyurtmani yuborish» ni bosing, biz siz bilan bog'lanamiz

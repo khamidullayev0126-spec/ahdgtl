@@ -14,7 +14,7 @@
 ## Tuzilma
 | # | Vaqt | Ekranda | Ovoz (AI) |
 |---|---|---|---|
-| 1 · Hook | 0–2.5 s | Instagram ko'rishlar hisoblagichi 0 → **4 000** tez aylanadi, «Bir kechada 😳» | «Bir kechada to'rt ming kishi videomni ko'rdi.» |
+| 1 · Hook | 0–2.5 s | Instagram ko'rishlar hisoblagichi 0 → **4 200+** tez aylanadi, «😳» | «To'rt ming ikki yuzdan ortiq kishi videomni ko'rdi!» |
 | 2 · Sovg'a | 2.5–5 s | Sovg'a qutisi ochiladi → kupon chiqadi: **PRO1 · −30%** | «Rahmat sifatida — besh kishiga o'ttiz foiz chegirma!» |
 | 3 · Narxlar | 5–10 s | 3 ta narx yorlig'i ketma-ket: eski narx chiziladi, yangisi «pop» bilan chiqadi | «Talaba slaydi, katta sayt yoki Pro obuna — hammasi o'ttiz foiz arzon.» |
 | 4 · Qanday buyurtma | 10–19 s | Telefon ekran yozuvi: ah-digital.uz → «Buyurtma berish» → Xizmat → Promokod **PRO1** → «Qo'llash» → yangi narx yashil bo'ladi. Har qadamda raqam (1–4) | «Saytga kiring, Buyurtma berishni bosing, xizmatni tanlang va PRO1 deb yozing. Narx darrov kamayadi.» |
@@ -29,7 +29,7 @@
 
 ## Caption
 ```
-🎁 Bir kechada 4 000 kishi videomni ko'rdi — rahmat sifatida aksiya!
+🎁 Videomni 4 200 dan ortiq kishi ko'rdi — rahmat sifatida aksiya!
 
 PRO1 promokodi bilan 30% chegirma:
 🎓 Talaba slaydi — 50 000 → 35 000 so'm

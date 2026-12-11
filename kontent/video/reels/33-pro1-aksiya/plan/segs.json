@@ -1,0 +1,17 @@
+{
+ "_izoh": "Reels 33 — PRO1 aksiya (ovoz: ElevenLabs, Akmal - Reels and Shorts, eleven_v4). Buyurtma qadamlari orasida ekran uchun pauzalar (gap).",
+ "tempo": 1.04, "lead": 0.25, "tail": 2.4,
+ "segs": [
+  ["h1", 0.08, 3.04, "4 200+ kishi videomni ko'rdi! 😳", 0],
+  ["h2", 3.08, 6.4, "Rahmat sifatida — 5 kishiga 30% chegirma! 🎁", 0],
+  ["p1", 6.453, 11.44, "Talaba slaydi, katta sayt yoki Pro — hammasi 30% arzon", 0],
+  ["o0", 11.493, 12.8, "Qanday buyurtma berasiz?", 0.3],
+  ["o1", 12.92, 13.68, "Saytga kiring,", 0.3],
+  ["o2", 13.72, 15.04, "«Buyurtma berish»ni bosing,", 0.6],
+  ["o3", 15.08, 15.92, "xizmatni tanlang", 0.5],
+  ["o4", 16.04, 17.44, "va PRO1 deb yozing.", 0.4],
+  ["o5", 17.48, 18.96, "Narx darrov kamayadi! ✅", 0.6],
+  ["s1", 19.013, 21.6, "Faqat 5 kishiga — 17-dekabrgacha ⏳", 0.4],
+  ["c1", 21.72, 24.08, "Sayt yoki slayd kerak do'stingizga yuboring! 👇", 0.2]
+ ]
+}

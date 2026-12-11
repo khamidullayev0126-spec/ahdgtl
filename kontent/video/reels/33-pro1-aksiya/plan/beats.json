@@ -1,0 +1,153 @@
+{
+ "_izoh": "Reels 33 — PRO1 aksiya (ovoz: ElevenLabs, Akmal - Reels and Shorts, eleven_v4). Buyurtma qadamlari orasida ekran uchun pauzalar (gap). — mix.py yaratadi.",
+ "end": 28.13,
+ "seg": {
+  "h1": {
+   "t": 0.327,
+   "e": 3.173
+  },
+  "h2": {
+   "t": 3.212,
+   "e": 6.404
+  },
+  "p1": {
+   "t": 6.455,
+   "e": 11.25
+  },
+  "o0": {
+   "t": 11.501,
+   "e": 12.758
+  },
+  "o1": {
+   "t": 13.073,
+   "e": 13.804
+  },
+  "o2": {
+   "t": 14.342,
+   "e": 15.612
+  },
+  "o3": {
+   "t": 16.05,
+   "e": 16.858
+  },
+  "o4": {
+   "t": 17.273,
+   "e": 18.619
+  },
+  "o5": {
+   "t": 19.158,
+   "e": 20.581
+  },
+  "s1": {
+   "t": 20.932,
+   "e": 23.419
+  },
+  "c1": {
+   "t": 23.535,
+   "e": 25.804
+  }
+ },
+ "subs": [
+  {
+   "t": 0.33,
+   "e": 3.29,
+   "text": "4 200+ kishi videomni ko'rdi! 😳"
+  },
+  {
+   "t": 3.21,
+   "e": 6.52,
+   "text": "Rahmat sifatida — 5 kishiga 30% chegirma! 🎁"
+  },
+  {
+   "t": 6.45,
+   "e": 11.37,
+   "text": "Talaba slaydi, katta sayt yoki Pro — hammasi 30% arzon"
+  },
+  {
+   "t": 11.5,
+   "e": 12.88,
+   "text": "Qanday buyurtma berasiz?"
+  },
+  {
+   "t": 13.07,
+   "e": 13.92,
+   "text": "Saytga kiring,"
+  },
+  {
+   "t": 14.34,
+   "e": 15.73,
+   "text": "«Buyurtma berish»ni bosing,"
+  },
+  {
+   "t": 16.05,
+   "e": 16.98,
+   "text": "xizmatni tanlang"
+  },
+  {
+   "t": 17.27,
+   "e": 18.74,
+   "text": "va PRO1 deb yozing."
+  },
+  {
+   "t": 19.16,
+   "e": 20.7,
+   "text": "Narx darrov kamayadi! ✅"
+  },
+  {
+   "t": 20.93,
+   "e": 23.54,
+   "text": "Faqat 5 kishiga — 17-dekabrgacha ⏳"
+  },
+  {
+   "t": 23.53,
+   "e": 25.92,
+   "text": "Sayt yoki slayd kerak do'stingizga yuboring! 👇"
+  }
+ ],
+ "talk": [
+  [
+   0.33,
+   3.17
+  ],
+  [
+   3.21,
+   6.4
+  ],
+  [
+   6.45,
+   11.25
+  ],
+  [
+   11.5,
+   12.76
+  ],
+  [
+   13.07,
+   13.8
+  ],
+  [
+   14.34,
+   15.61
+  ],
+  [
+   16.05,
+   16.86
+  ],
+  [
+   17.27,
+   18.62
+  ],
+  [
+   19.16,
+   20.58
+  ],
+  [
+   20.93,
+   23.42
+  ],
+  [
+   23.53,
+   25.8
+  ]
+ ]
+}
