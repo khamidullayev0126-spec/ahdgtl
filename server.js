@@ -370,7 +370,7 @@ app.post("/api/orders", rateLimit, async (req, res) => {
   let price = seats ? service.price * seats : planPick ? 0 : teamPick ? teamPick.price : service.price, promo;
   const promoCode = String(req.body.promo || "").trim();
   if (promoCode && price > 0 && !planPick && !teamPick) {
-    const r = marketing.applyPromo(promoCode, service.id, price);
+    const r = marketing.applyPromo(promoCode, service.id, price, { contact, userId: req.user ? req.user.id : undefined });
     if (r.error) return res.status(400).json({ error: r.error, promo: true });
     price = r.price; promo = r.promo;
   }

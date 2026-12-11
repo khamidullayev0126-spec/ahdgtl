@@ -42,10 +42,19 @@ test("promokod: yaratish, tekshirish, buyurtmada narx kamayadi, limit", async ()
   assert.equal(o.status, 201, JSON.stringify(o.body));
   const ord = (await call("GET", "/api/orders", admin)).body.find(x => x.id === o.body.id);
   assert.equal(ord.price, chk.body.newPrice); assert.deepEqual(ord.promo, { code: "YANGIYIL20", percent: 20, full: svc.price }); assert.equal(ord.src, "instagram");
+  // To'lanmagan buyurtma limitni band qilmaydi; lekin bir odam ikkinchi marta ishlata olmaydi
+  let list = (await call("GET", "/api/admin/promos", admin)).body;
+  assert.equal(list[0].used, 0); assert.equal(list[0].pending, 1); assert.equal(list[0].stats.orders, 1);
   const again = await call("POST", "/api/orders", user, { name: "Test", contact: "@test_user", serviceId: "video", promo: "YANGIYIL20" });
-  assert.equal(again.status, 400); assert.match(again.body.error, /limit/i);
-  const list = (await call("GET", "/api/admin/promos", admin)).body;
-  assert.equal(list[0].used, 1); assert.equal(list[0].stats.orders, 1);
+  assert.equal(again.status, 400); assert.match(again.body.error, /allaqachon/);
+  const sameContact = await call("POST", "/api/orders", null, { name: "Boshqa", contact: "@Test_User", serviceId: "video", promo: "YANGIYIL20" });
+  assert.equal(sameContact.status, 400, "kirmagan bo'lsa ham — o'sha aloqa");
+  // To'langandan keyin sanaladi va limit (1) tugaydi
+  assert.equal((await call("POST", `/api/orders/${o.body.id}/paid`, admin, { method: "naqd", part: 1 })).status, 200);
+  list = (await call("GET", "/api/admin/promos", admin)).body;
+  assert.equal(list[0].used, 1); assert.equal(list[0].pending, 0);
+  const other = await call("POST", "/api/orders", null, { name: "Yangi", contact: "+998 90 111 22 33", serviceId: "video", promo: "YANGIYIL20" });
+  assert.equal(other.status, 400); assert.match(other.body.error, /limit/i);
   await call("PATCH", "/api/admin/promos/YANGIYIL20", admin, { active: false });
   assert.equal((await call("POST", "/api/promo", null, { code: "YANGIYIL20", serviceId: "video" })).status, 400);
 });

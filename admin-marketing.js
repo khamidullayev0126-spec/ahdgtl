@@ -74,13 +74,13 @@
   }));
   R.promos = guard(async () => {
     const list = await api("api/admin/promos"), today = new Date().toISOString().slice(0, 10);
-    $("pr-table").replaceChildren(table([["Kod"], ["Chegirma", 1], ["Ishlatildi", 1], ["Muddat"], ["Xizmatlar"], ["Chegirma summasi", 1], ["Holat"], [""]], list.map(p => {
+    $("pr-table").replaceChildren(table([["Kod"], ["Chegirma", 1], ["To'langan", 1], ["Muddat"], ["Xizmatlar"], ["Chegirma summasi", 1], ["Holat"], [""]], list.map(p => {
       const expired = p.expiresAt && p.expiresAt < today, full = p.maxUses && p.used >= p.maxUses;
       const st = !p.active ? ["off", "O'chiq"] : expired ? ["off", "Muddati o'tgan"] : full ? ["off", "Limit tugagan"] : ["on", "Faol"];
       const toggle = h("button", { class: "btn btn-ghost btn-sm", type: "button" }, p.active ? "O'chirish" : "Yoqish");
       toggle.addEventListener("click", guard(async () => { await api("api/admin/promos/" + p.code, { method: "PATCH", body: JSON.stringify({ active: !p.active }) }); R.promos(); }));
       return h("tr", {}, td(h("span", {}, h("b", {}, p.code), p.note ? h("small", { class: "muted", style: "display:block" }, p.note) : "")), td(p.percent + "%", 1),
-        td(`${p.used}${p.maxUses ? " / " + p.maxUses : ""}`, 1), td(p.expiresAt ? fmtDay(p.expiresAt) : "muddatsiz"),
+        td(h("span", {}, `${p.used}${p.maxUses ? " / " + p.maxUses : ""}`, p.pending ? h("small", { class: "muted", style: "display:block" }, `+${p.pending} to'lanmagan`) : ""), 1), td(p.expiresAt ? fmtDay(p.expiresAt) : "muddatsiz"),
         td(p.services.length ? p.services.map(id => (SERVICES_LIST.find(s => s.id === id) || {}).name || id).join(", ") : "hammasi"),
         td(sum(p.stats.discount) + " so'm", 1), td(h("span", { class: "pill " + st[0] }, st[1])),
         td(h("div", { class: "mk-actions" }, toggle, confirmBtn("O'chirib tashlash", guard(async () => { await api("api/admin/promos/" + p.code, { method: "DELETE" }); R.promos(); })))));

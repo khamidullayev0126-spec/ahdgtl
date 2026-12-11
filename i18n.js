@@ -36,6 +36,7 @@
     "Masalan: YANGIYIL20": ["Например: YANGIYIL20", "For example: YANGIYIL20"],
     "Avval xizmatni tanlang.": ["Сначала выберите услугу.", "Choose a service first."],
     "Bunday promokod yo'q yoki o'chirilgan.": ["Такого промокода нет или он отключён.", "This promo code doesn't exist or is turned off."],
+    "Siz bu promokodni allaqachon ishlatgansiz. Savol bo'lsa, Telegram'da yozing.": ["Вы уже использовали этот промокод. Если есть вопрос — напишите в Telegram.", "You've already used this promo code. If you have a question, message us on Telegram."],
     "Promokod muddati tugagan.": ["Срок действия промокода истёк.", "This promo code has expired."],
     "Promokod limiti tugagan.": ["Лимит промокода исчерпан.", "This promo code has been used up."],
     "Bu promokod tanlangan xizmatga amal qilmaydi.": ["Этот промокод не действует для выбранной услуги.", "This promo code doesn't apply to the selected service."],

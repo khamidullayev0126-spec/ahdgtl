@@ -54,24 +54,38 @@ function createMarketing({ store, readOrders, services, ownerId, adminIds, studi
   // ---------------- Promokodlar ----------------
   const PROMO = "promokodlar";
   const promos = () => store.get(PROMO, []) || [];
+  // Ishlatildi = TO'LANGAN buyurtmalar (kamida bitta qism to'langan, bekor qilinmagan). To'lanmagan buyurtma joy band qilmaydi.
+  const hasPaid = o => Object.values(o.paid || {}).some(x => x && Number(x.amount) > 0);
+  function promoCount(code) {
+    let used = 0, pending = 0;
+    for (const o of readOrders()) if (o.promo && o.promo.code === code && o.status !== "bekor") hasPaid(o) ? used++ : pending++;
+    return { used, pending };
+  }
+  // Bir odam — bir marta: aloqa (telefonning oxirgi 9 raqami yoki @username) yoki kirgan foydalanuvchi bo'yicha
+  const normContact = c => { const t = String(c || "").trim().toLowerCase(), d = t.replace(/\D/g, ""); return d.length >= 9 ? d.slice(-9) : t.replace(/^@/, "").replace(/\s+/g, ""); };
+  function usedBy(code, who) {
+    const c = normContact(who.contact), uid = who.userId;
+    return readOrders().some(o => o.promo && o.promo.code === code && o.status !== "bekor" &&
+      ((uid && o.tgUserId === uid) || (c && normContact(o.contact) === c)));
+  }
   function promoCheck(code, serviceId, now = Date.now()) {
     const c = normCode(code); if (!c) return { error: "Promokodni kiriting." };
     const p = promos().find(x => x.code === c);
     if (!p || !p.active) return { error: "Bunday promokod yo'q yoki o'chirilgan." };
     if (p.expiresAt && new Date(p.expiresAt + "T23:59:59+05:00").getTime() < now) return { error: "Promokod muddati tugagan." };
-    if (p.maxUses && p.used >= p.maxUses) return { error: "Promokod limiti tugagan." };
+    if (p.maxUses && promoCount(p.code).used >= p.maxUses) return { error: "Promokod limiti tugagan." };
     const s = svc(serviceId);
     if (!s) return { error: "Xizmatni tanlang." };
     if (p.services && p.services.length && !p.services.includes(s.id)) return { error: "Bu promokod tanlangan xizmatga amal qilmaydi." };
     return { promo: p, price: s.price, newPrice: discounted(s.price, p.percent) };
   }
   const discounted = (price, pct) => Math.max(0, Math.round(price * (100 - pct) / 100 / 100) * 100);
-  // Buyurtmaga qo'llash (server.js /api/orders) — narxni o'zgartiradi va ishlatilganini sanaydi
-  function applyPromo(code, serviceId, price) {
+  // Buyurtmaga qo'llash (server.js /api/orders) — narxni o'zgartiradi. Sanash to'lovda (promoCount), bu yerda emas.
+  function applyPromo(code, serviceId, price, who = {}) {
     const r = promoCheck(code, serviceId);
     if (r.error) return r;
-    const list = promos(), p = list.find(x => x.code === r.promo.code);
-    p.used = (p.used || 0) + 1; store.set(PROMO, list);
+    if (usedBy(r.promo.code, who)) return { error: "Siz bu promokodni allaqachon ishlatgansiz. Savol bo'lsa, Telegram'da yozing." };
+    const p = r.promo;
     return { price: discounted(price, p.percent), promo: { code: p.code, percent: p.percent, full: price } };
   }
 
@@ -192,7 +206,7 @@ function createMarketing({ store, readOrders, services, ownerId, adminIds, studi
     // Admin: promokodlar
     app.get("/api/admin/promos", requireAdmin, (req, res) => {
       const used = {}; for (const o of readOrders()) if (o.promo) { const u = used[o.promo.code] = used[o.promo.code] || { orders: 0, discount: 0 }; u.orders++; u.discount += (o.promo.full || 0) - (o.price || 0); }
-      res.json(promos().map(p => ({ ...p, stats: used[p.code] || { orders: 0, discount: 0 } })));
+      res.json(promos().map(p => ({ ...p, ...promoCount(p.code), stats: used[p.code] || { orders: 0, discount: 0 } })));
     });
     app.post("/api/admin/promos", requireAdmin, (req, res) => {
       const b = req.body || {}, code = normCode(b.code), percent = Math.round(Number(b.percent));
