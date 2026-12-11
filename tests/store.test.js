@@ -115,3 +115,27 @@ test("kunlik zaxira 14 kunlik muddat bilan saqlanadi va hamma ma'lumotni o'z ich
   assert.ok(setCmd);
   assert.equal(JSON.parse(up.db.get(key)).data.orders[0].id, "1");
 });
+
+// Qayta ishga tushgandan keyin ham ma'lumot yo'qolmasin: kodda store.get/set qilingan har bir kalit KEYS ichida bo'lsin
+test("store: kodda ishlatilgan har bir kalit init() da bazadan o'qiladi (KEYS)", () => {
+  const { KEYS } = require("../store");
+  const root = path.join(__dirname, ".."), missing = [];
+  for (const f of fs.readdirSync(root).filter(f => f.endsWith(".js"))) {
+    const s = fs.readFileSync(path.join(root, f), "utf8");
+    const consts = Object.fromEntries([...s.matchAll(/const\s+([A-Z_]+)\s*=\s*["']([a-z0-9-]+)["']/g)].map(m => [m[1], m[2]]));
+    for (const m of s.matchAll(/store\.(?:get|set)\(\s*(?:["']([a-z0-9-]+)["']|([A-Z_]+)\b)/g)) {
+      const k = m[1] || consts[m[2]];
+      if (k && !KEYS.includes(k)) missing.push(`${k} (${f})`);
+    }
+  }
+  assert.deepEqual([...new Set(missing)], []);
+});
+
+test("store: promokodlar qayta ishga tushgandan keyin ham bazadan o'qiladi", async () => {
+  const up = fakeUpstash();
+  const a = make(up); await a.init();
+  a.set("promokodlar", [{ code: "PRO1", percent: 30, active: true, used: 0 }]); await a.flush();
+  fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir);   // Render: deploydan keyin disk bo'sh
+  const b = make(up); await b.init();
+  assert.equal(b.get("promokodlar", [])[0].code, "PRO1");
+});

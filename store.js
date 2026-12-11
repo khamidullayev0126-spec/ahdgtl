@@ -29,7 +29,9 @@ const COLLECTIONS = {
   navbat: { type: "map" },           // QR navbat joylari (navbat.js)
   kitoblar: { type: "map" }          // oilaviy xotira kitoblari (kitob.js)
 };
-const BLOBS = ["agent-xotira", "agent-eslatmalar", "biznes-sozlama", "zaxira-holat", "ai-xarajat", "agent-moliya", "agent-goyalar", "agent-xatolar", "kanal-postlar", "bot-tillar", "bot-bloklar", "bot-forwardlar", "studio-limit", "kanal-azolar", "loyiha-tillar"];
+const BLOBS = ["agent-xotira", "agent-eslatmalar", "biznes-sozlama", "zaxira-holat", "ai-xarajat", "agent-moliya", "agent-goyalar", "agent-xatolar", "kanal-postlar", "bot-tillar", "bot-bloklar", "bot-forwardlar", "studio-limit", "kanal-azolar", "loyiha-tillar",
+  // admin marketing (marketing.js, studio.js), Pro/Max va jamoa obunalari (plans.js, team.js) — init() bularni ham bazadan o'qisin
+  "promokodlar", "yangiliklar", "kontent-kalendar", "manba-tashrif", "admin-log", "studio-stat", "studio-tts", "obunalar", "jamoalar"];
 const KEYS = [...Object.keys(COLLECTIONS), ...BLOBS];
 const BACKUP_DAYS = 14;
 
