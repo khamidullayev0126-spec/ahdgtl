@@ -1,0 +1,98 @@
+<!doctype html><meta charset="utf-8">
+<link rel="stylesheet" href="/f/kontent/video/reels/_umumiy/baza.css">
+<style>
+/* Reels 34 · Qishda 1-smena vs 2-smena. Yuqorida Ali (1-smena), pastda Vali (2-smena), tepada soat. */
+#soat{position:absolute;left:50%;top:120px;transform:translateX(-50%);display:flex;align-items:center;gap:22px;background:#201e1d;color:#f5ead8;padding:18px 46px 18px 34px;border-radius:999px;box-shadow:0 14px 30px rgba(32,30,29,.25)}
+#soat .ic{font-size:92px;line-height:1}#soat .vq{font:400 118px/1 Capra;min-width:330px;text-align:center}
+.pan{position:absolute;left:40px;width:1000px;height:563px;border:7px solid #201e1d;border-radius:44px;overflow:hidden;box-shadow:14px 16px 0 #201e1d;background:#201e1d}
+#pA{top:330px}#pB{top:975px}
+.pan img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;will-change:transform,opacity}
+.pan canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.yor{position:absolute;top:22px;left:22px;font:800 34px Figtree;padding:10px 24px;border-radius:999px;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.25);z-index:3}
+#pA .yor{background:#e2762c}#pB .yor{background:#2f6fb3}
+.gap{position:absolute;left:50%;transform:translateX(-50%);font:800 50px/1.15 Figtree;background:#fffaf2;color:#201e1d;border:6px solid #201e1d;border-radius:28px;padding:14px 32px;white-space:nowrap;opacity:0;z-index:4;box-shadow:8px 9px 0 #201e1d}
+#cA{top:850px}#cB{top:1495px}
+#vs{position:absolute;left:984px;top:934px;transform:translate(-50%,-50%);font:400 64px Capra;background:#f5ead8;border:6px solid #201e1d;border-radius:999px;width:120px;height:120px;display:flex;align-items:center;justify-content:center;z-index:5;opacity:0}
+#hook{position:absolute;left:50%;top:640px;width:960px;transform:translate(-50%,-50%);text-align:center;padding:46px 30px;opacity:0;z-index:6}
+#hook .cap{font-size:96px}#hook .cap span{white-space:nowrap}#hook .s{font:800 44px Figtree;margin-top:18px;color:#645c50}
+#bubble{position:absolute;right:70px;top:1005px;max-width:400px;font:800 42px/1.15 Figtree;z-index:5;background:#fffaf2;border:6px solid #201e1d;border-radius:34px;padding:22px 34px;opacity:0;box-shadow:8px 9px 0 #201e1d}
+#bubble small{display:block;font:600 30px Figtree;color:#645c50;margin-bottom:4px}
+#twist{position:absolute;inset:0;background:#0f1630;color:#f5ead8;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;z-index:8}
+#twist .cap{font-size:120px;color:#f5ead8}#twist .s{font:800 48px Figtree;margin-top:20px;color:#9fb3d9}
+#end{z-index:9}
+#ai{position:absolute;left:0;right:0;bottom:46px;text-align:center;font:600 28px Figtree;color:#645c50}
+</style>
+<div id="bg"></div>
+<div id="soat"><span class="ic" id="ic">☀️</span><span class="vq" id="vq">12:30</span></div>
+<div class="pan" id="pA"><span class="yor">1-smena · Ali</span>
+ <img id="a1" src="rasm/a1.jpg"><img id="a3" src="rasm/a3.jpg"><img id="a5" src="rasm/a5.jpg"><canvas id="sA" width="500" height="281"></canvas></div>
+<div class="pan" id="pB"><span class="yor">2-smena · Vali</span>
+ <img id="v1" src="rasm/v1.jpg"><img id="v3" src="rasm/v3.jpg"><img id="v4" src="rasm/v4.jpg"><img id="v5" src="rasm/v5.jpg"><canvas id="sB" width="500" height="281"></canvas></div>
+<div class="gap" id="cA"></div><div class="gap" id="cB"></div>
+<div id="vs">VS</div>
+<div class="card" id="hook"><div class="cap">Qishda<br><span><em>1-smena</em> vs</span> <span><em>2-smena</em> 🥶</span></div><div class="s">Haqiqiy hayot. Sen qaysi birisan?</div></div>
+<div id="bubble"><small>Oyisi:</small>Uy vazifang qani? 📚</div>
+<div id="twist"><div class="cap">Ertasi kuni…</div><div class="s">soat 07:30, tashqarida hali qorong'i</div></div>
+<div class="p card end" id="end"><div class="ph">🥶😴</div><div class="qq">Qishda <em>ikkalasi</em><br>ham qiynaladi</div><div class="h">Sen qaysi smenadasan? 👇</div><div class="a">Kommentda yoz: 1 yoki 2</div></div>
+<div id="ai">Rasmlar va ovoz: AI</div>
+<script src="/f/kontent/video/reels/_umumiy/baza.js"></script>
+<script>
+// Vaqt jadvali (soniya). Har kadr faqat t ga bog'liq.
+const T = { hook: [0, 4.1], s1: [4.1, 10.2], s2: [10.2, 17.6], s3: [17.6, 24.2], tw: [24.2, 26.5], s4: [26.5, 33.9], end: [33.9, 38.5] }; // plan/beats.json bilan bir xil
+const R = (k, a, b) => [T[k][0] + a, T[k][1] - b]; // bo'lim ichida nisbiy vaqt
+const ONA = 22.0; // oyisining ovozi boshlanadi
+const IMG = { // [rasm, boshlanish, tugash, zoom yo'nalishi]
+  a1: [0, T.s2[0], 1], a3: [T.s2[0], T.tw[0], -1], a5: [T.tw[1], T.end[0], 1],
+  v1: [0, T.s2[0], -1], v3: [T.s2[0], T.s3[0], 1], v4: [T.s3[0], T.tw[0], -1], v5: [T.tw[1], T.end[0], 1] };
+const SOAT = [[0, "☀️", "12:30"], [T.s2[0], "🌙", "17:30"], [T.s3[0], "🌙", "18:00"], [T.tw[1], "⏰", "07:30"]];
+const GAP = { // [panel, matn, boshi, oxiri]
+  A: [["Uyga! Endi hammasi meniki 😎", ...R("s1", .4, .2)], ["Choy, adyol, dam 😌", ...R("s2", .4, .1)], ["Uy vazifa allaqachon tayyor ✅", ...R("s3", .4, .1)], ["Qorong'i… sovuq… uyqu… 😵", ...R("s4", .4, .1)]],
+  B: [["Maktabga… 😩", ...R("s1", .8, .2)], ["Qorong'i, sovuq, shamol 🥶", ...R("s2", .7, .1)], ["Muzlab qoldim… 🧊", ...R("s3", .4, .1)], ["Zzz… 😴", ...R("s4", .8, .1)]] };
+// Qor zarralari (deterministik)
+const QOR = Array.from({ length: 90 }, (_, i) => ({ x: (i * 97.3) % 500, y: (i * 53.7) % 281, r: 1 + (i % 3), v: 22 + (i % 5) * 9, d: (i % 7) * .9 }));
+function qor(cv, t, kuch, shamol) {
+  const c = cv.getContext("2d"); c.clearRect(0, 0, 500, 281); if (kuch <= 0) return;
+  c.fillStyle = `rgba(255,255,255,${(.85 * kuch).toFixed(3)})`;
+  for (const p of QOR) { const y = (p.y + t * p.v) % 281, x = (p.x + t * shamol + Math.sin(t * 1.3 + p.d) * 8 + 500) % 500; c.beginPath(); c.arc(x, y, p.r, 0, 7); c.fill(); }
+}
+function gap(el, list, t) {
+  let o = 0, txt = ""; for (const [s, a, b] of list) if (t >= a && t < b) { txt = s; o = ease(lin(t, a, a + .3)) * (1 - ease(lin(t, b - .25, b))); }
+  if (txt) el.textContent = txt;
+  el.style.opacity = o; el.style.transform = `translateX(-50%) translateY(${(1 - o) * 30}px) scale(${.9 + .1 * back(Math.min(1, o * 1.2))})`;
+}
+window.render = t => {
+  ambient(t);
+  for (const [id, [a, b, dir]] of Object.entries(IMG)) {
+    const el = $(id), o = lin(t, a, a + .35) * (1 - lin(t, b, b + .35)), k = lin(t, a, b + .35);
+    el.style.opacity = o.toFixed(3);
+    el.style.transform = `scale(${(1.04 + .08 * k).toFixed(4)}) translateX(${(dir * (k - .5) * 24).toFixed(2)}px)`;
+  }
+  // soat: yangi vaqt «sakrab» chiqadi
+  let cur = SOAT[0]; for (const s of SOAT) if (t >= s[0]) cur = s;
+  $("ic").textContent = cur[1]; $("vq").textContent = cur[2];
+  const sp = back(lin(t, cur[0], cur[0] + .35));
+  $("soat").style.transform = `translateX(-50%) scale(${(.85 + .15 * sp).toFixed(4)}) rotate(${((1 - lin(t, cur[0], cur[0] + .35)) * -6).toFixed(2)}deg)`;
+  gap($("cA"), GAP.A, t); gap($("cB"), GAP.B, t);
+  // VS belgisi va hook
+  const h = ease(lin(t, .15, .55)) * (1 - ease(lin(t, T.hook[1] - .35, T.hook[1])));
+  $("hook").style.opacity = h; $("hook").style.transform = `translate(-50%,-50%) scale(${(.85 + .15 * back(lin(t, .15, .6))).toFixed(4)}) ${fl(t)}`;
+  const vs = ease(lin(t, T.hook[1], T.hook[1] + .3)) * (1 - ease(lin(t, T.end[0] - .3, T.end[0])));
+  $("vs").style.opacity = vs * (t < T.tw[0] || t >= T.tw[1] ? 1 : 0);
+  $("vs").style.transform = `translate(-50%,-50%) rotate(${(Math.sin(t * 2) * 6).toFixed(2)}deg)`;
+  // oyisining savoli
+  const bu = ease(lin(t, ONA - .15, ONA + .15)) * (1 - ease(lin(t, T.s3[1] - .3, T.s3[1])));
+  $("bubble").style.opacity = bu; $("bubble").style.transform = `translateY(${(1 - bu) * 40}px) scale(${.9 + .1 * back(lin(t, ONA - .15, ONA + .25))})`;
+  // burilish
+  const tw = ease(lin(t, T.tw[0], T.tw[0] + .25)) * (1 - ease(lin(t, T.tw[1] - .25, T.tw[1])));
+  $("twist").style.opacity = tw;
+  // qor: kechqurun va ertalab ko'proq, Vali muzlaganda kuchli shamol
+  qor($("sA"), t, t >= T.tw[1] ? .7 : t >= T.s2[0] && t < T.tw[0] ? .25 : .15, 10);
+  qor($("sB"), t, t >= T.s2[0] && t < T.s3[0] ? 1 : t >= T.s3[0] && t < T.tw[0] ? .2 : t >= T.tw[1] ? 0 : .15, t >= T.s2[0] && t < T.s3[0] ? 120 : 10);
+  // Vali muzlaganda panel titraydi
+  const tit = t >= T.s2[0] + .4 && t < T.s3[0] - .2 ? Math.sin(t * 63) * 3 : 0;
+  $("pB").style.transform = `translateX(${tit.toFixed(2)}px)`;
+  panel($("end"), t, T.end[0], 99);
+  const ui = 1 - ease(lin(t, T.end[0] - .3, T.end[0]));
+  for (const id of ["pA", "pB", "soat", "cA", "cB"]) $(id).style.filter = `blur(${((1 - ui) * 10).toFixed(2)}px)`;
+};
+</script>

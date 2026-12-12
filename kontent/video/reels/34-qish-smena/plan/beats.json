@@ -1,0 +1,35 @@
+{
+ "_izoh": "Reels 34 — qishda 1-smena vs 2-smena. Ovoz: AI (ElevenLabs) — Akmal (hikoyachi), Dilzoda (oyisi).",
+ "end": 38.5,
+ "seg": {
+  "hook": {
+   "t": 0,
+   "e": 4.1
+  },
+  "s1": {
+   "t": 4.1,
+   "e": 10.2
+  },
+  "s2": {
+   "t": 10.2,
+   "e": 17.6
+  },
+  "s3": {
+   "t": 17.6,
+   "e": 24.2
+  },
+  "tw": {
+   "t": 24.2,
+   "e": 26.5
+  },
+  "s4": {
+   "t": 26.5,
+   "e": 33.9
+  },
+  "end": {
+   "t": 33.9,
+   "e": 38.5
+  }
+ },
+ "subs": []
+}
