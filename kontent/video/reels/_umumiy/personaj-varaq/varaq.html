@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8">
+<link rel="stylesheet" href="/f/kontent/video/reels/_umumiy/baza.css">
+<style>
+html,body{height:1350px}
+h1{position:absolute;left:0;right:0;top:40px;text-align:center;font:400 78px Capra}
+.qator{position:absolute;left:30px;right:30px;display:flex;justify-content:space-around}
+.k{width:240px;text-align:center}.k .j{width:240px;height:420px}.k p{font:800 28px Figtree;margin-top:4px}
+.ism{position:absolute;left:40px;font:400 64px Capra}.ism small{display:block;font:600 26px Figtree;color:#645c50}
+</style>
+<div id="bg"></div>
+<h1>Ali va Vali</h1>
+<div class="ism" style="top:170px">Ali <small>1-smena · to'q sariq xudi</small></div>
+<div class="qator" style="top:250px" id="r1"></div>
+<div class="ism" style="top:740px">Vali <small>2-smena · ko'k xudi, ko'zoynak</small></div>
+<div class="qator" style="top:820px" id="r2"></div>
+<script src="/f/kontent/video/reels/_umumiy/personaj.js"></script>
+<script>
+const L=[["oddiy",{},"oddiy"],["xursand",{qolR:150},"xursand"],["xafa",{},"xafa"],["hayron",{qolL:40,qolR:40},"hayron"],["muzlagan",{qish:1,sumka:1,titra:0},"qishda: muzlagan"],["uyqu",{},"uyqu"]];
+for(const [tur,id] of [["ali","r1"],["vali","r2"]]) for(const [k,p,lab] of L){
+  const d=document.createElement("div");d.className="k";d.innerHTML=`<div class="j"></div><p>${lab}</p>`;document.getElementById(id).append(d);
+  const pp=Personaj.qoy(d.firstChild,tur,{qish:p.qish,sumka:p.sumka});pp.poza(1,{kayfiyat:k,qolL:p.qolL,qolR:p.qolR,bosh:0});
+}
+window.ok=true;
+</script>
