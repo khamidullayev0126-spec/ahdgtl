@@ -60,40 +60,6 @@ window.WORKS = [
     "linkText": "O'ynash"
   },
   {
-    "slug": "admin-bot",
-    "cat": [
-      "ai"
-    ],
-    "status": "telegram bot",
-    "title": "AI admin bot",
-    "desc": "Mijozlarning savollariga AI javob beradi, rasm va videolarni qabul qiladi, spamni bloklaydi. Egasi esa javobni to'g'ridan-to'g'ri Telegram'dan qaytaradi.",
-    "tags": [
-      "Node.js",
-      "Telegram Bot API",
-      "Claude"
-    ],
-    "image": "",
-    "link": "ishlar/ahdigital.html",
-    "linkText": "Batafsil"
-  },
-  {
-    "slug": "admin",
-    "cat": [
-      "sayt"
-    ],
-    "status": "ishlayapti",
-    "title": "Admin panel",
-    "desc": "Buyurtmalar, to'lovlar va mijozlar: grafiklar, filtr, qo'lda to'lov, tungi rejim va telefon versiyasi.",
-    "tags": [
-      "JavaScript",
-      "CSS",
-      "SVG"
-    ],
-    "image": "images/ishlar/ahdigital-admin.webp",
-    "link": "ishlar/ahdigital.html#admin",
-    "linkText": "Batafsil"
-  },
-  {
     "slug": "vizitka",
     "cat": [
       "sayt"
@@ -107,57 +73,6 @@ window.WORKS = [
     ],
     "image": "images/ishlar/ahdigital-sinov.webp",
     "link": "index.html#sinov",
-    "linkText": "Sinab ko'rish"
-  },
-  {
-    "slug": "reels",
-    "cat": [
-      "video",
-      "ai"
-    ],
-    "status": "xizmat",
-    "title": "Instagram Reels videolar",
-    "desc": "Ssenariy, ovoz va montaj — Claude va AI vositalari yordamida. «Men va BUDDY» seriyasi va AI darslari: har biri 1 800 — 2 200+ marta ko'rilgan.",
-    "tags": [
-      "Claude",
-      "AI",
-      "Video"
-    ],
-    "image": "reel-01.webp",
-    "link": "index.html#ishlar",
-    "linkText": "Videolarni ko'rish"
-  },
-  {
-    "slug": "brend",
-    "cat": [
-      "dizayn"
-    ],
-    "status": "dizayn",
-    "title": "AHdigital brendi",
-    "desc": "Logotip, rang palitrasi, profil rasmlari va ish stoli uchun fon rasmlari.",
-    "tags": [
-      "Logotip",
-      "Brending"
-    ],
-    "image": "images/ishlar/brend-fon.webp",
-    "link": "images/ishlar/brend-logo.webp",
-    "linkText": "Logotipni ko'rish"
-  },
-  {
-    "slug": "kalkulyator",
-    "cat": [
-      "sayt"
-    ],
-    "status": "js mashq",
-    "title": "Narx kalkulyatori",
-    "desc": "Saytdagi narxlar ro'yxatini olib, tanlangan xizmatlar summasini hisoblaydi.",
-    "tags": [
-      "JavaScript",
-      "massiv",
-      "DOM"
-    ],
-    "image": "",
-    "link": "#lab",
     "linkText": "Sinab ko'rish"
   }
 ];
