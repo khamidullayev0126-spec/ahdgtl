@@ -1,6 +1,13 @@
 // Portfolio ishlari (works.js) va keys sahifalari (ishlar/*.html) uchun lug'at: "O'zbekcha": ["Ruscha", "Inglizcha"]
 window.I18N_EXTRA = Object.assign(window.I18N_EXTRA || {}, {
   "ishlayapti": ["работает", "live"],
+  "yopiq platforma": ["закрытая платформа", "private platform"],
+  "// yopiq platforma": ["// закрытая платформа", "// private platform"],
+  "CodeSpace — o'quvchilar uchun kod maydoni": ["CodeSpace — площадка для кода для учеников", "CodeSpace — a coding space for students"],
+  "CoddyCamp guruhim uchun xavfsiz platforma: brauzerda kod yozish, loyihalar, AI nazorat qiladigan chat va javobni emas, xatoni ko'rsatadigan AI yordamchi. 3 til.": ["Безопасная платформа для моей группы в CoddyCamp: код прямо в браузере, проекты, чат под контролем AI и AI-помощник, который показывает ошибку, а не готовый ответ. 3 языка.", "A safe platform for my CoddyCamp group: coding in the browser, projects, an AI-moderated chat and an AI helper that points to the mistake instead of giving the answer. 3 languages."],
+  "TreeMap — Toshkentni yashillaymiz": ["TreeMap — озеленим Ташкент", "TreeMap — let's make Tashkent green"],
+  "Toshkentda daraxt eng kam joylarni xaritada ko'rsatadi (1 m sun'iy yo'ldosh ma'lumoti). Daraxt ekib rasmga olasiz, AI va admin tekshiradi, ball beriladi. G'oya akamniki, sayt va serverni men qurdim.": ["Показывает на карте места Ташкента, где меньше всего деревьев (спутниковые данные 1 м). Сажаете дерево и фотографируете, AI и админ проверяют, начисляются баллы. Идея моего старшего брата, сайт и сервер построил я.", "Shows on a map the parts of Tashkent with the fewest trees (1 m satellite data). Plant a tree and take a photo; AI and an admin check it, and you get points. The idea is my older brother's; I built the website and the server."],
+  "Saytni ochish": ["Открыть сайт", "Open the site"],
   "AHdigital sayti": ["Сайт AHdigital", "AHdigital website"],
   "Buyurtma, onlayn to'lov, admin panel, Telegram bot va AI yordamchi — bitta saytda.": ["Заказы, онлайн-оплата, админ-панель, Telegram-бот и AI-помощник — на одном сайте.", "Orders, online payments, an admin panel, a Telegram bot and an AI assistant — on one site."],
   "Keysni o'qish": ["Читать кейс", "Read the case study"],

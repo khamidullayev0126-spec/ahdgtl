@@ -42,6 +42,42 @@ window.WORKS = [
     "linkText": "Ilovani ochish"
   },
   {
+    "slug": "codespace",
+    "cat": [
+      "sayt",
+      "ai"
+    ],
+    "status": "yopiq platforma",
+    "title": "CodeSpace — o'quvchilar uchun kod maydoni",
+    "desc": "CoddyCamp guruhim uchun xavfsiz platforma: brauzerda kod yozish, loyihalar, AI nazorat qiladigan chat va javobni emas, xatoni ko'rsatadigan AI yordamchi. 3 til.",
+    "tags": [
+      "Node.js",
+      "Express",
+      "JavaScript",
+      "Claude"
+    ],
+    "image": "images/ishlar/codespace.webp"
+  },
+  {
+    "slug": "treemap",
+    "cat": [
+      "sayt",
+      "ai"
+    ],
+    "status": "ishlayapti",
+    "title": "TreeMap — Toshkentni yashillaymiz",
+    "desc": "Toshkentda daraxt eng kam joylarni xaritada ko'rsatadi (1 m sun'iy yo'ldosh ma'lumoti). Daraxt ekib rasmga olasiz, AI va admin tekshiradi, ball beriladi. G'oya akamniki, sayt va serverni men qurdim.",
+    "tags": [
+      "Node.js",
+      "JavaScript",
+      "Python",
+      "SQLite"
+    ],
+    "image": "images/ishlar/treemap.webp",
+    "link": "https://treemap.uz",
+    "linkText": "Saytni ochish"
+  },
+  {
     "slug": "parol-qalasi",
     "cat": [
       "sayt",

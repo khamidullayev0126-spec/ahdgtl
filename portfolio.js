@@ -83,10 +83,9 @@ WORKS.forEach(p => {
   `;
   // Rasm faqat rasmi bor ishlarda (bo'sh havola qolmasin). Rasm havolasi nomini alt matndan oladi.
   if (p.image) {
-    const a = document.createElement("a");
+    const a = document.createElement(p.link ? "a" : "div");   // havolasi yo'q ishda rasm bosilmaydi
     a.className = "project-img";
-    a.href = p.link || "#";
-    a.tabIndex = -1;            // klaviatura uchun pastdagi havola yetarli
+    if (p.link) { a.href = p.link; a.tabIndex = -1; }            // klaviatura uchun pastdagi havola yetarli
     const img = document.createElement("img");
     img.src = p.image;
     if (p.image.startsWith("images/ishlar/")) {          // telefonga yengil 600px nusxa
