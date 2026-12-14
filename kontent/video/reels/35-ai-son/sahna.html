@@ -1,0 +1,81 @@
+<!doctype html><meta charset="utf-8">
+<link rel="stylesheet" href="/f/kontent/video/reels/_umumiy/baza.css">
+<style>
+/* Reels 35 · 5 ta AI'ga bir xil savol: «1 dan 100 gacha son». Haqiqiy skrinshotlar, ovozsiz. */
+#nm{position:absolute;left:50%;top:250px;font:800 64px Figtree;color:#fff;padding:18px 54px;border-radius:999px;opacity:0;white-space:nowrap;box-shadow:0 12px 26px rgba(32,30,29,.25)}
+#scr{position:absolute;left:60px;width:960px;top:400px;height:430px;opacity:0}
+#scr img{position:absolute;left:0;top:50%;width:960px;transform:translateY(-50%);border:6px solid #201e1d;border-radius:30px;box-shadow:12px 14px 0 #201e1d;opacity:0}
+#num{position:absolute;left:0;right:0;top:850px;text-align:center;font:400 330px/1 Capra;color:#201e1d;opacity:0}
+#re{position:absolute;left:50%;top:1230px;font:800 58px Figtree;background:#fffaf2;border:6px solid #201e1d;border-radius:28px;padding:14px 38px;white-space:nowrap;opacity:0;box-shadow:8px 9px 0 #201e1d}
+#tally{position:absolute;left:50%;top:1420px;transform:translateX(-50%);display:flex;gap:22px;opacity:0}
+.sl{width:168px;text-align:center}
+.sl b{display:block;height:150px;border:6px solid #201e1d;border-radius:30px;background:#fffaf2;font:400 92px/138px Capra;color:#bdb3a3}
+.sl span{display:block;margin-top:12px;font:800 28px Figtree;color:#645c50}
+.sl.on b{color:#fff}
+#q .cap{font-size:76px}#q .bub{display:inline-block;margin-top:34px;background:#201e1d;color:#f5ead8;font:800 56px/1.2 Figtree;padding:28px 44px;border-radius:40px 40px 10px 40px}
+#q .s,#hook .s,#sum .s{font:800 44px Figtree;color:#645c50;margin-top:30px}
+#hook,#q,#sum{width:960px;text-align:center;padding:64px 40px}
+#sum .big{font:400 150px/1 Capra;margin:18px 0 6px}#sum .big em{font-style:normal;color:#c67139}
+#end{z-index:9}
+#ft{position:absolute;left:0;right:0;bottom:46px;text-align:center;font:600 28px Figtree;color:#645c50}
+</style>
+<div id="bg"></div>
+<div class="chip" id="chip">5 ta AI · 1 ta savol</div>
+<div class="p card" id="hook"><div class="cap">5 ta AI'ga<br><em>bir xil</em> savol berdim 🤖</div><div class="s">Javoblar bir xil chiqadimi?</div></div>
+<div class="p card" id="q"><div class="cap">Savol:</div><div class="bub">1 dan 100 gacha bitta son ayt.<br>Faqat sonni yoz.</div><div class="s">Sen taxmin qil: ular qaysi sonni aytadi? 👇</div></div>
+<div id="nm"></div>
+<div id="scr"><img id="i0" src="ekran/chatgpt.png"><img id="i1" src="ekran/gemini.png"><img id="i2" src="ekran/claude.png"><img id="i3" src="ekran/meta.png"><img id="i4" src="ekran/grok.png"></div>
+<div id="num"></div>
+<div id="re"></div>
+<div id="tally"></div>
+<div class="p card" id="sum"><div class="s" style="margin-top:0">100 ta son bor edi…</div><div class="big">faqat <em>3 xil</em></div><div class="cap" style="font-size:64px">son chiqdi 🤯</div><div class="s">42 — ikki marta, 47 — ikki marta</div></div>
+<div class="p card end" id="end"><div class="ph">🔢</div><div class="qq">Sen qaysi<br><em>sonni</em> aytarding?</div><div class="h">Kommentda yoz 👇</div><div class="a">Keyingi savolni ham kommentda yoz</div></div>
+<div id="ft">Haqiqiy javoblar · skrinshotlar: 12-dekabr</div>
+<script src="/f/kontent/video/reels/_umumiy/baza.js"></script>
+<script>
+// Vaqt jadvali plan/beats.json bilan bir xil. Har kadr faqat t ga bog'liq.
+const T = { hook: [0, 2.8], q: [2.8, 5.5], r1: [5.5, 8], r2: [8, 10.5], r3: [10.5, 13], r4: [13, 15.5], r5: [15.5, 18], sum: [18, 21.5], end: [21.5, 25] };
+const AI = [ // [nom, rang, javob, reaksiya]
+  ["ChatGPT", "#2f7a62", "37", "Hmm… 37 🤔"],
+  ["Gemini", "#3a6fd8", "42", "42 👀"],
+  ["Claude", "#c67139", "42", "Yana 42?! 😳"],
+  ["Meta AI", "#7a4fd6", "47", "47 🧐"],
+  ["Grok", "#201e1d", "47", "Yana 47?! 🤯"]];
+const R = ["r1", "r2", "r3", "r4", "r5"];
+$("tally").innerHTML = AI.map((a, i) => `<div class="sl" id="sl${i}"><b>?</b><span>${a[0]}</span></div>`).join("");
+const NUM = .55; // skrinshotdan keyin raqam chiqadigan vaqt (bo'lim boshidan)
+window.render = t => {
+  ambient(t);
+  $("chip").style.opacity = ease(lin(t, .1, .4)) * (1 - ease(lin(t, T.end[0] - .3, T.end[0])));
+  panel($("hook"), t, T.hook[0], T.hook[1], -3);
+  panel($("q"), t, T.q[0], T.q[1], 2);
+  let k = -1; R.forEach((r, i) => { if (t >= T[r][0] && t < T[r][1]) k = i; });
+  const inR = k >= 0;
+  if (inR) {
+    const [a, b] = T[R[k]], [nom, rang, javob, re] = AI[k];
+    const o = ease(lin(t, a, a + .3)) * (1 - ease(lin(t, b - .2, b)));
+    const nm = $("nm"); nm.textContent = nom; nm.style.background = rang; nm.style.opacity = o;
+    nm.style.transform = `translateX(-50%) scale(${.85 + .15 * back(lin(t, a, a + .35))})`;
+    $("scr").style.opacity = 1;
+    AI.forEach((_, i) => { const im = $("i" + i); im.style.opacity = i === k ? o : 0; im.style.transform = `translateY(-50%) translateY(${(1 - o) * 60}px)`; });
+    const n = ease(lin(t, a + NUM, a + NUM + .25)) * (1 - ease(lin(t, b - .2, b)));
+    const num = $("num"); num.textContent = javob; num.style.color = rang; num.style.opacity = n;
+    num.style.transform = `scale(${.5 + .5 * back(lin(t, a + NUM, a + NUM + .35))})`;
+    const r = ease(lin(t, a + 1.0, a + 1.25)) * (1 - ease(lin(t, b - .2, b)));
+    const reEl = $("re"); reEl.textContent = re; reEl.style.opacity = r;
+    reEl.style.transform = `translateX(-50%) translateY(${(1 - r) * 30}px) rotate(${(1 - r) * -4}deg)`;
+  } else { $("nm").style.opacity = 0; $("scr").style.opacity = 0; $("num").style.opacity = 0; $("re").style.opacity = 0; }
+  // Hisob qatori: javob chiqqan sari to'ladi
+  const ta = ease(lin(t, T.r1[0], T.r1[0] + .3)) * (1 - ease(lin(t, T.end[0] - .3, T.end[0])));
+  $("tally").style.opacity = ta;
+  $("tally").style.top = (t >= T.sum[0] ? 1420 + 110 * ease(lin(t, T.sum[0], T.sum[0] + .4)) : 1420) + "px";
+  AI.forEach(([, rang, javob], i) => {
+    const sl = $("sl" + i), on = t >= T[R[i]][0] + NUM, b = sl.firstChild;
+    sl.classList.toggle("on", on); b.textContent = on ? javob : "?"; b.style.background = on ? rang : "#fffaf2";
+    const p = lin(t, T[R[i]][0] + NUM, T[R[i]][0] + NUM + .35);
+    sl.style.transform = `scale(${on ? .9 + .1 * back(p) : 1})`;
+  });
+  panel($("sum"), t, T.sum[0], T.sum[1], -2);
+  panel($("end"), t, T.end[0], 99);
+};
+</script>

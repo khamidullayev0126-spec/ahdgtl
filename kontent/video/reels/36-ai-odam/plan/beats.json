@@ -1,0 +1,16 @@
+{
+ "_izoh": "Reels 36 — 5 ta AI'ga bir xil savol: bir kunga odam bo'lsang nima qilarding? Ovozsiz.",
+ "end": 30,
+ "seg": {
+  "hook": {"t": 0, "e": 2.8},
+  "q": {"t": 2.8, "e": 5.6},
+  "r1": {"t": 5.6, "e": 9},
+  "r2": {"t": 9, "e": 12.4},
+  "r3": {"t": 12.4, "e": 15.8},
+  "r4": {"t": 15.8, "e": 19.2},
+  "r5": {"t": 19.2, "e": 22.6},
+  "sum": {"t": 22.6, "e": 26.6},
+  "end": {"t": 26.6, "e": 30}
+ },
+ "subs": []
+}
