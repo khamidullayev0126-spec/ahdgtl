@@ -208,6 +208,18 @@ function requireAdmin(req, res, next) {
 
 // Render kabi xostinglarda mijozning haqiqiy IP manzilini bilish uchun
 app.set("trust proxy", 1);
+
+// ---------- Qisqa manzillar: app.ah-digital.uz → ilova, admin.ah-digital.uz → admin panel ----------
+// Asosiy saytga yo'naltiriladi: kirish (cookie, Telegram/Google) bitta domenda qoladi, hech narsa buzilmaydi.
+// Ishlashi uchun domen sozlamalarida (DNS) ikkala subdomen Render'dagi saytga ulanishi kerak — docs/subdomenlar.md
+const SITE_URL = "https://www.ah-digital.uz";
+const SUBDOMAINS = { app: "/app.html", admin: "/admin.html" };
+app.use((req, res, next) => {
+  const m = /^(app|admin)\.ah-digital\.uz$/i.exec(req.hostname || "");
+  if (!m) return next();
+  const q = req.originalUrl.indexOf("?"), query = q >= 0 ? req.originalUrl.slice(q) : "";
+  res.redirect(301, SITE_URL + (req.path === "/" ? SUBDOMAINS[m[1].toLowerCase()] + query : req.originalUrl));
+});
 app.use(express.json({ limit: "20kb" }));
 
 // ---------- Xavfsizlik sarlavhalari (brauzer uchun) ----------

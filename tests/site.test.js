@@ -262,3 +262,25 @@ test("admin: 5 marta noto'g'ri paroldan keyin bloklanadi (to'g'ri parol bilan ha
   const owner = await login(base, OWNER_ID);               // egasi Telegram orqali baribir kira oladi
   assert.equal((await fetch(base + "/api/orders", { headers: { cookie: owner } })).status, 200);
 });
+
+// ---------- Qisqa manzillar (subdomenlar) ----------
+test("app.ah-digital.uz va admin.ah-digital.uz asosiy saytdagi sahifaga yo'naltiriladi", async () => {
+  const http = require("node:http");
+  const get = (host, p) => new Promise((ok, no) => {
+    const u = new URL(base);
+    http.get({ hostname: u.hostname, port: u.port, path: p, headers: { Host: host } }, r => { r.resume(); ok(r); }).on("error", no);
+  });
+  const cases = [
+    ["app.ah-digital.uz", "/", "https://www.ah-digital.uz/app.html"],
+    ["admin.ah-digital.uz", "/", "https://www.ah-digital.uz/admin.html"],
+    ["APP.ah-digital.uz", "/?tgWebAppStartParam=x", "https://www.ah-digital.uz/app.html?tgWebAppStartParam=x"],
+    ["app.ah-digital.uz", "/portfolio.html", "https://www.ah-digital.uz/portfolio.html"]
+  ];
+  for (const [host, p, want] of cases) {
+    const r = await get(host, p);
+    assert.equal(r.statusCode, 301, `${host}${p} yo'naltirilmadi`);
+    assert.equal(r.headers.location, want);
+  }
+  const r = await get("www.ah-digital.uz", "/");   // asosiy sayt o'zgarmaydi
+  assert.equal(r.statusCode, 200);
+});
