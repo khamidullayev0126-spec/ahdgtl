@@ -1,6 +1,13 @@
 // Portfolio ishlari (works.js) va keys sahifalari (ishlar/*.html) uchun lug'at: "O'zbekcha": ["Ruscha", "Inglizcha"]
 window.I18N_EXTRA = Object.assign(window.I18N_EXTRA || {}, {
   "ishlayapti": ["работает", "live"],
+  "// bot · ilova · kengaytma": ["// бот · приложение · расширение", "// bot · app · extension"],
+  "Ilovani ochish →": ["Открыть приложение →", "Open the app →"],
+  "// brauzer o'yini": ["// браузерная игра", "// browser game"],
+  "O'ynash →": ["Играть →", "Play →"],
+  "CoddyCamp o'quvchisi": ["Ученик CoddyCamp", "CoddyCamp student"],
+  "AI bilan kontent yaratuvchi": ["Создаю контент с AI", "AI content creator"],
+  "Kelajakdagi Software Engineer": ["Будущий Software Engineer", "Future Software Engineer"],
   "yopiq platforma": ["закрытая платформа", "private platform"],
   "// yopiq platforma": ["// закрытая платформа", "// private platform"],
   "CodeSpace — o'quvchilar uchun kod maydoni": ["CodeSpace — площадка для кода для учеников", "CodeSpace — a coding space for students"],

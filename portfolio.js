@@ -36,7 +36,7 @@ function sleep(ms) {
 async function typeLoop() {
   let i = 0;
   while (true) {
-    const word = ROLES[i % ROLES.length];
+    const word = (window.T || (w => w))(ROLES[i % ROLES.length]);   // tanlangan tilga tarjima
     // harflarni bittadan yozamiz
     for (let n = 1; n <= word.length; n++) {
       typedEl.textContent = word.slice(0, n);
