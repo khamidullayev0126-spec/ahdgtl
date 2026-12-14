@@ -1,16 +1,43 @@
 {
- "_izoh": "Reels 35 — 5 ta AI'ga bir xil savol: 1 dan 100 gacha son. Ovozsiz, haqiqiy skrinshotlar.",
- "end": 25,
+ "_izoh": "Reels 35 — 5 ta AI'ga bir xil savol: 1 dan 100 gacha son. Ovoz: AI (ElevenLabs, Akmal), haqiqiy skrinshotlar.",
+ "end": 30,
  "seg": {
-  "hook": {"t": 0, "e": 2.8},
-  "q": {"t": 2.8, "e": 5.5},
-  "r1": {"t": 5.5, "e": 8},
-  "r2": {"t": 8, "e": 10.5},
-  "r3": {"t": 10.5, "e": 13},
-  "r4": {"t": 13, "e": 15.5},
-  "r5": {"t": 15.5, "e": 18},
-  "sum": {"t": 18, "e": 21.5},
-  "end": {"t": 21.5, "e": 25}
+  "hook": {
+   "t": 0,
+   "e": 3.3
+  },
+  "q": {
+   "t": 3.3,
+   "e": 7.9
+  },
+  "r1": {
+   "t": 7.9,
+   "e": 10.8
+  },
+  "r2": {
+   "t": 10.8,
+   "e": 13.7
+  },
+  "r3": {
+   "t": 13.7,
+   "e": 16.6
+  },
+  "r4": {
+   "t": 16.6,
+   "e": 19.5
+  },
+  "r5": {
+   "t": 19.5,
+   "e": 22.4
+  },
+  "sum": {
+   "t": 22.4,
+   "e": 26.3
+  },
+  "end": {
+   "t": 26.3,
+   "e": 30
+  }
  },
  "subs": []
 }

@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8">
 <link rel="stylesheet" href="/f/kontent/video/reels/_umumiy/baza.css">
 <style>
-/* Reels 36 · 5 ta AI'ga bir xil savol: «Bir kunga odam bo'lsang nima qilarding?». Javoblar skrinshotlardan so'zma-so'z. */
+/* Reels 36 · 5 ta AI'ga bir xil savol: «Bir kunga odam bo'lsang nima qilarding?». Javoblar skrinshotlardan so'zma-so'z. Ovoz: AI (ElevenLabs). */
 #nm{position:absolute;left:50%;top:250px;font:800 64px Figtree;color:#fff;padding:18px 54px;border-radius:999px;opacity:0;white-space:nowrap;box-shadow:0 12px 26px rgba(32,30,29,.25)}
 #bub{position:absolute;left:70px;width:940px;top:420px;background:#201e1d;color:#f5ead8;font:600 50px/1.32 Figtree;padding:44px 50px;border-radius:44px 44px 44px 12px;opacity:0;box-shadow:12px 14px 0 rgba(32,30,29,.25)}
 #bub mark{background:#ffc94d;color:#201e1d;border-radius:12px;padding:0 8px;font-weight:800}
@@ -26,11 +26,11 @@
 <div id="tally"></div>
 <div class="p card" id="sum"><div class="s" style="margin-top:0">5 ta AI, 5 xil javob… lekin</div><div class="big"><em>5 tasi ham</em></div><div class="cap" style="font-size:72px">QUYOSH haqida ☀️</div><div class="s">2 tasi esa issiq qahva ichmoqchi ☕</div></div>
 <div class="p card end" id="end"><div class="ph">🤖☀️</div><div class="qq">Sen bir kun<br><em>AI</em> bo'lsang-chi?</div><div class="h">Kommentda yoz 👇</div><div class="a">Keyingi savolni ham kommentda yoz</div></div>
-<div id="ft">Javoblar skrinshotlardan so'zma-so'z ko'chirildi</div>
+<div id="ft">Javoblar skrinshotlardan so'zma-so'z ko'chirildi · Ovoz: AI</div>
 <script src="/f/kontent/video/reels/_umumiy/baza.js"></script>
 <script>
 // Vaqt jadvali plan/beats.json bilan bir xil. Har kadr faqat t ga bog'liq.
-const T = { hook: [0, 2.8], q: [2.8, 5.6], r1: [5.6, 9], r2: [9, 12.4], r3: [12.4, 15.8], r4: [15.8, 19.2], r5: [19.2, 22.6], sum: [22.6, 26.6], end: [26.6, 30] };
+const T = { hook: [0, 3.3], q: [3.3, 7.6], r1: [7.6, 11.4], r2: [11.4, 15.4], r3: [15.4, 19.3], r4: [19.3, 24.1], r5: [24.1, 28.7], sum: [28.7, 32.6], end: [32.6, 36.6] };
 const AI = [ // [nom, rang, javob (so'zma-so'z), qahva bormi]
   ["ChatGPT", "#2f7a62", "Birinchi navbatda {quyosh} chiqishini tomosha qilib, inson bo'lish qanday his ekanini o'z ko'zim bilan ko'rardim.", 0],
   ["Gemini", "#3a6fd8", "Abdulhamid, bir kunga odam bo'lib qolsam, eng birinchi bo'lib yuzimdagi yomg'ir tomchilari va {quyosh} nuri iliqligini his qilish uchun ko'chaga chiqib, bir finjon issiq [qahva] ichardim.", 1],
@@ -41,7 +41,7 @@ const R = ["r1", "r2", "r3", "r4", "r5"];
 const esc = s => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const html = s => esc(s).replace(/\{(.+?)\}/g, '<mark>$1</mark>').replace(/\[(.+?)\]/g, '<mark class="q">$1</mark>');
 $("tally").innerHTML = AI.map((a, i) => `<div class="sl" id="sl${i}"><b>?</b><span>${a[0]}</span></div>`).join("");
-const SUN = 1.4; // «quyosh» belgisi qatorga tushadigan vaqt (bo'lim boshidan)
+const SUNS = [1.25, .91, .81, 1.23, .75]; // diktor «quyosh» degan payt (bo'lim boshidan) — ref/ovoz-asl.mp3 so'z vaqtlaridan
 window.render = t => {
   ambient(t);
   $("chip").style.opacity = ease(lin(t, .1, .4)) * (1 - ease(lin(t, T.end[0] - .3, T.end[0])));
@@ -56,16 +56,16 @@ window.render = t => {
     const bu = $("bub"); if (bu.dataset.k != k) { bu.innerHTML = html(javob); bu.dataset.k = k; }
     const p = ease(lin(t, a + .15, a + .5)) * (1 - ease(lin(t, b - .2, b)));
     bu.style.opacity = p; bu.style.transform = `translateY(${(1 - p) * 60}px) scale(${.94 + .06 * p})`;
-    bu.querySelectorAll("mark").forEach(m => { const h = lin(t, a + SUN - .3, a + SUN); m.style.boxShadow = `0 0 0 ${(6 * Math.sin(h * Math.PI)).toFixed(2)}px rgba(255,201,77,.6)`; });
+    bu.querySelectorAll("mark").forEach(m => { const h = lin(t, a + SUNS[k] - .1, a + SUNS[k] + .3); m.style.boxShadow = `0 0 0 ${(6 * Math.sin(h * Math.PI)).toFixed(2)}px rgba(255,201,77,.6)`; });
   } else { $("nm").style.opacity = 0; $("bub").style.opacity = 0; }
   const ta = ease(lin(t, T.r1[0], T.r1[0] + .3)) * (1 - ease(lin(t, T.end[0] - .3, T.end[0])));
   $("tally").style.opacity = ta;
   $("tally").style.top = (t >= T.sum[0] ? 1440 + 90 * ease(lin(t, T.sum[0], T.sum[0] + .4)) : 1440) + "px";
   AI.forEach(([, , , qahva], i) => {
-    const sl = $("sl" + i), on = t >= T[R[i]][0] + SUN, b = sl.firstChild;
+    const sl = $("sl" + i), on = t >= T[R[i]][0] + SUNS[i], b = sl.firstChild;
     b.textContent = on ? (qahva ? "☀️☕" : "☀️") : "?"; b.style.fontFamily = on ? "Figtree" : ""; b.style.fontSize = on ? (qahva ? "56px" : "80px") : "";
     b.style.background = on ? "#ffe7a3" : "#fffaf2";
-    sl.style.transform = `scale(${on ? .9 + .1 * back(lin(t, T[R[i]][0] + SUN, T[R[i]][0] + SUN + .35)) : 1})`;
+    sl.style.transform = `scale(${on ? .9 + .1 * back(lin(t, T[R[i]][0] + SUNS[i], T[R[i]][0] + SUNS[i] + .35)) : 1})`;
   });
   panel($("sum"), t, T.sum[0], T.sum[1], -2);
   panel($("end"), t, T.end[0], 99);
