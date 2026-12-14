@@ -72,9 +72,15 @@ function createAuth({ botToken, store, readOrders, botUsername, publicDir, order
     } catch { return null; }
   }
 
+  // ah-digital.uz da cookie butun domen uchun: www, app.ah-digital.uz va admin.ah-digital.uz bitta kirishni ko'radi.
+  // Eski (faqat www uchun) cookie o'chiriladi, aks holda brauzer ikkalasini yuborib chalkashtiradi.
+  const cookieDomain = req => (/(^|\.)ah-digital\.uz$/i.test((req && req.hostname) || "") ? "ah-digital.uz" : "");
   function setCookie(res, value, maxAge) {
     const secure = process.env.NODE_ENV === "production" || !!process.env.RENDER ? "; Secure" : "";
-    res.setHeader("Set-Cookie", `${COOKIE}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`);
+    const base = `Path=/; HttpOnly; SameSite=Lax${secure}`, domain = cookieDomain(res.req);
+    res.setHeader("Set-Cookie", domain
+      ? [`${COOKIE}=; ${base}; Max-Age=0`, `${COOKIE}=${value}; Domain=${domain}; ${base}; Max-Age=${maxAge}`]
+      : `${COOKIE}=${value}; ${base}; Max-Age=${maxAge}`);
   }
 
   const users = () => store.get("foydalanuvchilar", {});
@@ -234,6 +240,8 @@ function createAuth({ botToken, store, readOrders, botUsername, publicDir, order
       const s = readSession(req);
       const user = s && users()[s.id];
       if (!user) return res.status(401).json({ error: "Kirilmagan" });
+      // Avval kirganlarning eski (faqat www) cookie'si butun domenga o'tkaziladi — subdomenlarda qayta kirish shart bo'lmasin
+      if (cookieDomain(req)) setCookie(res, makeSession(s.id), SESSION_DAYS * 86400);
       res.json({ user, orders: ordersOf(user) });
     });
 

@@ -2,9 +2,11 @@
 
 Maqsad: `app.ah-digital.uz` ilovani, `admin.ah-digital.uz` admin panelni ochsin.
 
-Kod tayyor (`server.js`, «Qisqa manzillar» bo'limi): bu manzillarga kirgan odam
-`https://www.ah-digital.uz/app.html` va `https://www.ah-digital.uz/admin.html` ga yo'naltiriladi.
-Kirish (Telegram, Google, email) bitta domenda qolgani uchun hech narsa buzilmaydi.
+Kod tayyor (`server.js`, «Qisqa manzillar» bo'limi): manzil satrida `app.ah-digital.uz` qoladi,
+ilova (`app.html`) shu manzilning o'zida ochiladi. `admin.ah-digital.uz` da admin panel ochiladi.
+Kirish (Telegram, Google, email) asosiy saytda (`www.ah-digital.uz/kabinet.html`) bo'ladi va keyin
+subdomenga qaytaradi. Sessiya cookie'si butun `ah-digital.uz` uchun (`auth.js`), shuning uchun
+bir marta kirish hamma joyda ishlaydi. Boshqa sahifalar (portfolio, shartlar) asosiy saytga o'tadi.
 
 Ishlashi uchun 2 ta sozlama kerak. Ularni **ota-ona bilan birga** qiling (akkauntlar ularniki).
 

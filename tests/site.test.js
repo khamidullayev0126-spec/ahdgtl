@@ -3,6 +3,8 @@
 const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const { startServer, telegramLogin, login, OWNER_ID, ADMIN_PASSWORD } = require("./helpers");
+const fs = require("node:fs");
+const path = require("node:path");
 
 let srv, base;
 const JSON_H = { "Content-Type": "application/json" };
@@ -264,23 +266,49 @@ test("admin: 5 marta noto'g'ri paroldan keyin bloklanadi (to'g'ri parol bilan ha
 });
 
 // ---------- Qisqa manzillar (subdomenlar) ----------
-test("app.ah-digital.uz va admin.ah-digital.uz asosiy saytdagi sahifaga yo'naltiriladi", async () => {
+test("app.ah-digital.uz va admin.ah-digital.uz o'z manzilida ochiladi, kirish asosiy saytda", async () => {
   const http = require("node:http");
-  const get = (host, p) => new Promise((ok, no) => {
+  const get = (host, p, cookie) => new Promise((ok, no) => {
     const u = new URL(base);
-    http.get({ hostname: u.hostname, port: u.port, path: p, headers: { Host: host } }, r => { r.resume(); ok(r); }).on("error", no);
+    http.get({ hostname: u.hostname, port: u.port, path: p, headers: { Host: host, ...(cookie ? { cookie } : {}) } }, r => {
+      let body = ""; r.setEncoding("utf8"); r.on("data", d => (body += d)); r.on("end", () => ok({ status: r.statusCode, headers: r.headers, body }));
+    }).on("error", no);
   });
+  const same = name => fs.readFileSync(path.join(__dirname, "..", name), "utf8");
+  // Admin panel: manzil o'zgarmaydi, admin.html ning o'zi keladi
+  let r = await get("admin.ah-digital.uz", "/");
+  assert.equal(r.status, 200);
+  assert.equal(r.body, same("admin.html"));
+  // Ilova: kirmagan bo'lsa — kirish asosiy saytda, keyin app.ah-digital.uz ga qaytadi
+  r = await get("app.ah-digital.uz", "/");
+  assert.equal(r.status, 302);
+  assert.equal(r.headers.location, "/kabinet.html?mode=signin&next=%2F");
+  r = await get("app.ah-digital.uz", r.headers.location);
+  assert.equal(r.headers.location, "https://www.ah-digital.uz/kabinet.html?mode=signin&next=https%3A%2F%2Fapp.ah-digital.uz%2F");
+  // Kirgan bo'lsa — app.html shu yerning o'zida ochiladi
+  const cookie = await login(base, 777001);
+  r = await get("APP.ah-digital.uz", "/?tgWebAppStartParam=x", cookie);
+  assert.equal(r.status, 200);
+  assert.equal(r.body, same("app.html"));
+  // Rasm, skript va API subdomenda ishlaydi; boshqa sahifalar asosiy saytga o'tadi
+  assert.equal((await get("app.ah-digital.uz", "/images/logo.svg")).status, 200);
+  assert.equal((await get("app.ah-digital.uz", "/api/services")).status, 200);
   const cases = [
-    ["app.ah-digital.uz", "/", "https://www.ah-digital.uz/app.html"],
-    ["admin.ah-digital.uz", "/", "https://www.ah-digital.uz/admin.html"],
-    ["APP.ah-digital.uz", "/?tgWebAppStartParam=x", "https://www.ah-digital.uz/app.html?tgWebAppStartParam=x"],
+    ["app.ah-digital.uz", "/app.html?a=1", "/?a=1"],
+    ["admin.ah-digital.uz", "/admin.html", "/"],
     ["app.ah-digital.uz", "/portfolio.html", "https://www.ah-digital.uz/portfolio.html"]
   ];
   for (const [host, p, want] of cases) {
-    const r = await get(host, p);
-    assert.equal(r.statusCode, 301, `${host}${p} yo'naltirilmadi`);
+    r = await get(host, p);
+    assert.equal(r.status, 301, `${host}${p} yo'naltirilmadi`);
     assert.equal(r.headers.location, want);
   }
-  const r = await get("www.ah-digital.uz", "/");   // asosiy sayt o'zgarmaydi
-  assert.equal(r.statusCode, 200);
+  // Cookie butun ah-digital.uz uchun: www da kirgan foydalanuvchi subdomenda ham kirgan bo'ladi
+  r = await get("www.ah-digital.uz", "/api/me", cookie);
+  assert.equal(r.status, 200);
+  const set = [].concat(r.headers["set-cookie"] || []);
+  assert.ok(set.some(c => /Domain=ah-digital\.uz/.test(c)), "cookie butun domen uchun emas");
+  assert.ok(set.some(c => /Max-Age=0/.test(c) && !/Domain=/.test(c)), "eski cookie o'chirilmadi");
+  assert.equal((await get("www.ah-digital.uz", "/")).status, 200);   // asosiy sayt o'zgarmaydi
 });
+

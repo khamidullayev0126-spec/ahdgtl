@@ -330,7 +330,9 @@ const next = params.get("next");
   const a = document.createElement("a"); a.href = "kabinet.html?" + other; a.textContent = MODE === "signup" ? "Kirish" : "Ro'yxatdan o'tish";
   sw.append(a, " · Ikkalasi bir xil ishlaydi: birinchi kirishda hisob avtomatik ochiladi.");
 }
-const safeNext = next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/kabinet") ? next : "";
+// app.ah-digital.uz va admin.ah-digital.uz ham o'z saytimiz — kirgandan keyin o'sha yerga qaytamiz
+const subNext = n => { try { const u = new URL(n); return u.protocol === "https:" && /^(app|admin)\.ah-digital\.uz$/.test(u.hostname); } catch { return false; } };
+const safeNext = next && ((next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/kabinet")) || subNext(next)) ? next : "";
 
 
 // ---------- Jamoa ----------

@@ -210,15 +210,26 @@ function requireAdmin(req, res, next) {
 app.set("trust proxy", 1);
 
 // ---------- Qisqa manzillar: app.ah-digital.uz → ilova, admin.ah-digital.uz → admin panel ----------
-// Asosiy saytga yo'naltiriladi: kirish (cookie, Telegram/Google) bitta domenda qoladi, hech narsa buzilmaydi.
-// Ishlashi uchun domen sozlamalarida (DNS) ikkala subdomen Render'dagi saytga ulanishi kerak — docs/subdomenlar.md
+// Manzil satrida subdomen qoladi: app.ah-digital.uz/ ning o'zida app.html ochiladi (yo'naltirilmaydi).
+// Kirish (Telegram/Google) asosiy saytda bo'ladi; sessiya cookie'si butun ah-digital.uz uchun (auth.js) — subdomenlarda ham ishlaydi.
+// Boshqa sahifalar (portfolio, shartlar...) asosiy saytga yo'naltiriladi. DNS sozlamasi — docs/subdomenlar.md
 const SITE_URL = "https://www.ah-digital.uz";
 const SUBDOMAINS = { app: "/app.html", admin: "/admin.html" };
 app.use((req, res, next) => {
   const m = /^(app|admin)\.ah-digital\.uz$/i.exec(req.hostname || "");
   if (!m) return next();
+  const host = m[0].toLowerCase(), page = SUBDOMAINS[m[1].toLowerCase()];
   const q = req.originalUrl.indexOf("?"), query = q >= 0 ? req.originalUrl.slice(q) : "";
-  res.redirect(301, SITE_URL + (req.path === "/" ? SUBDOMAINS[m[1].toLowerCase()] + query : req.originalUrl));
+  if (req.path === "/") { req.url = page + query; return next(); }          // app.ah-digital.uz → app.html (manzil o'zgarmaydi)
+  if (req.path === page) return res.redirect(301, "/" + query);              // app.ah-digital.uz/app.html → app.ah-digital.uz
+  if (req.path === "/kabinet.html") {                                        // kirish asosiy saytda, keyin shu subdomenga qaytadi
+    const p = new URLSearchParams(query.slice(1)), n = p.get("next");
+    if (n && n.startsWith("/") && !n.startsWith("//")) p.set("next", "https://" + host + n);
+    return res.redirect(302, SITE_URL + "/kabinet.html?" + p);
+  }
+  const isPage = req.method === "GET" && (/\.html$/i.test(req.path) || !/\.[a-z0-9]+$/i.test(req.path)) && !/^\/(api|telegram)\//i.test(req.path) && req.path !== "/healthz";
+  if (isPage) return res.redirect(301, SITE_URL + req.originalUrl);          // boshqa sahifalar — asosiy saytda
+  next();                                                                    // rasm, skript, API — shu yerning o'zida
 });
 app.use(express.json({ limit: "20kb" }));
 
