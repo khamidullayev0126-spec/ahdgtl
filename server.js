@@ -215,8 +215,14 @@ app.set("trust proxy", 1);
 // Boshqa sahifalar (portfolio, shartlar...) asosiy saytga yo'naltiriladi. DNS sozlamasi — docs/subdomenlar.md
 const SITE_URL = "https://www.ah-digital.uz";
 const SUBDOMAINS = { app: "/app.html", admin: "/admin.html", portfolio: "/portfolio.html" };
+const PORTFOLIO_URL = "https://portfolio.ah-digital.uz/";
 app.use((req, res, next) => {
   const m = /^(app|admin|portfolio)\.ah-digital\.uz$/i.exec(req.hostname || "");
+  // Eski portfolio manzillari (www.ah-digital.uz/portfolio.html va boshqalar) → portfolio.ah-digital.uz
+  if (req.method === "GET" && /^(www\.)?ah-digital\.uz$|^(app|admin)\.ah-digital\.uz$/i.test(req.hostname || "") && /^\/portfolio(\.html|\/|\/index\.html)?$/i.test(req.path)) {
+    const q = req.originalUrl.indexOf("?");
+    return res.redirect(301, PORTFOLIO_URL + (q >= 0 ? req.originalUrl.slice(q) : ""));
+  }
   if (!m) return next();
   const host = m[0].toLowerCase(), page = SUBDOMAINS[m[1].toLowerCase()];
   const q = req.originalUrl.indexOf("?"), query = q >= 0 ? req.originalUrl.slice(q) : "";

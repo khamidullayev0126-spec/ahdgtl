@@ -151,7 +151,7 @@ ol{margin:0;padding-left:22px}ol li{margin:6px 0}.cta{text-align:center}.cta h2{
 <section><h2>${t.offer}</h2>${cards}${total}<p class="small">${t.note}</p></section>
 ${hasSite ? `<section class="noprint"><h2>${t.sample}</h2><a class="btn sage" href="${esc(sampleUrl)}">${t.sampleBtn}</a></section>` : ""}
 <section><h2>${t.steps}</h2><ol>${t.stepList(esc(maxTime)).map(s => `<li>${s}</li>`).join("")}</ol>
-<p class="small noprint">${t.works}: <a href="/portfolio.html${lang === "ru" ? "?lang=ru" : ""}" style="color:var(--acc)">${t.worksBtn}</a> · <a href="/shartlar.html" style="color:var(--acc)">${t.terms}</a></p></section>
+<p class="small noprint">${t.works}: <a href="https://portfolio.ah-digital.uz/${lang === "ru" ? "?lang=ru" : ""}" style="color:var(--acc)">${t.worksBtn}</a> · <a href="/shartlar.html" style="color:var(--acc)">${t.terms}</a></p></section>
 <section class="cta noprint"><h2>${t.cta}</h2>
 <div id="ask"><button class="btn" id="yes" type="button">${t.ctaBtn}</button></div>
 <div id="done"><p>${t.ctaDone}</p></div>

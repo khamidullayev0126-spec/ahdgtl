@@ -34,7 +34,7 @@ window.NEWS = [
     link: "/app.html#studiya", linkText: "Studiyani ochish" },
   { date: "2026-12-01", icon: "🧮", title: "Ilovada narx kalkulyatori va yangi portfolio",
     text: "Ilovaning «Xizmatlar» bo'limida endi narxni o'zingiz hisoblaysiz. Portfolioga Tekshir, «Parol qal'asi» o'yini va AI admin bot qo'shildi.",
-    link: "/portfolio.html", linkText: "Portfolioni ko'rish" },
+    link: "https://portfolio.ah-digital.uz/", linkText: "Portfolioni ko'rish" },
   { date: "2026-11-30", icon: "🌍", title: "Tekshir va «Parol qal'asi» endi ingliz tilida",
     text: "Tekshir veb-ilovasi, maxfiylik siyosati va «Parol qal'asi» o'yini — o'zbek, rus va ingliz tillarida.",
     link: "https://tekshir.ah-digital.uz/?lang=en", linkText: "Tekshir'ni ochish" },

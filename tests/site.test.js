@@ -295,6 +295,16 @@ test("app.ah-digital.uz va admin.ah-digital.uz o'z manzilida ochiladi, kirish as
   assert.equal(r.status, 200);
   assert.equal(r.body, same("portfolio.html"));
   assert.equal((await get("portfolio.ah-digital.uz", "/portfolio.css")).status, 200);
+  for (const [host, p, want] of [   // eski portfolio manzillari yangisiga o'tadi
+    ["www.ah-digital.uz", "/portfolio.html", "https://portfolio.ah-digital.uz/"],
+    ["ah-digital.uz", "/portfolio?lang=ru", "https://portfolio.ah-digital.uz/?lang=ru"],
+    ["app.ah-digital.uz", "/portfolio.html", "https://portfolio.ah-digital.uz/"],
+    ["portfolio.ah-digital.uz", "/portfolio.html", "/"]
+  ]) {
+    r = await get(host, p);
+    assert.equal(r.status, 301, `${host}${p}`);
+    assert.equal(r.headers.location, want);
+  }
   r = await get("portfolio.ah-digital.uz", "/index.html");   // portfoliodagi «Bosh sahifa» havolasi
   assert.equal(r.headers.location, "https://www.ah-digital.uz/index.html");
   // Rasm, skript va API subdomenda ishlaydi; boshqa sahifalar asosiy saytga o'tadi
@@ -303,7 +313,7 @@ test("app.ah-digital.uz va admin.ah-digital.uz o'z manzilida ochiladi, kirish as
   const cases = [
     ["app.ah-digital.uz", "/app.html?a=1", "/?a=1"],
     ["admin.ah-digital.uz", "/admin.html", "/"],
-    ["app.ah-digital.uz", "/portfolio.html", "https://www.ah-digital.uz/portfolio.html"]
+    ["app.ah-digital.uz", "/shartlar.html", "https://www.ah-digital.uz/shartlar.html"]
   ];
   for (const [host, p, want] of cases) {
     r = await get(host, p);
