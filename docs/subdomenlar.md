@@ -1,6 +1,6 @@
 # Qisqa manzillar: app.ah-digital.uz va admin.ah-digital.uz
 
-Maqsad: `app.ah-digital.uz` ilovani, `admin.ah-digital.uz` admin panelni ochsin.
+Maqsad: `app.ah-digital.uz` ilovani, `admin.ah-digital.uz` admin panelni, `portfolio.ah-digital.uz` portfolioni ochsin.
 
 Kod tayyor (`server.js`, «Qisqa manzillar» bo'limi): manzil satrida `app.ah-digital.uz` qoladi,
 ilova (`app.html`) shu manzilning o'zida ochiladi. `admin.ah-digital.uz` da admin panel ochiladi.

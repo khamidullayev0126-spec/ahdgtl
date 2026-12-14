@@ -290,6 +290,13 @@ test("app.ah-digital.uz va admin.ah-digital.uz o'z manzilida ochiladi, kirish as
   r = await get("APP.ah-digital.uz", "/?tgWebAppStartParam=x", cookie);
   assert.equal(r.status, 200);
   assert.equal(r.body, same("app.html"));
+  // Portfolio: portfolio.ah-digital.uz da kirishsiz ochiladi
+  r = await get("portfolio.ah-digital.uz", "/");
+  assert.equal(r.status, 200);
+  assert.equal(r.body, same("portfolio.html"));
+  assert.equal((await get("portfolio.ah-digital.uz", "/portfolio.css")).status, 200);
+  r = await get("portfolio.ah-digital.uz", "/index.html");   // portfoliodagi «Bosh sahifa» havolasi
+  assert.equal(r.headers.location, "https://www.ah-digital.uz/index.html");
   // Rasm, skript va API subdomenda ishlaydi; boshqa sahifalar asosiy saytga o'tadi
   assert.equal((await get("app.ah-digital.uz", "/images/logo.svg")).status, 200);
   assert.equal((await get("app.ah-digital.uz", "/api/services")).status, 200);

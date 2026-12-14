@@ -209,14 +209,14 @@ function requireAdmin(req, res, next) {
 // Render kabi xostinglarda mijozning haqiqiy IP manzilini bilish uchun
 app.set("trust proxy", 1);
 
-// ---------- Qisqa manzillar: app.ah-digital.uz → ilova, admin.ah-digital.uz → admin panel ----------
+// ---------- Qisqa manzillar: app. → ilova, admin. → admin panel, portfolio. → portfolio ----------
 // Manzil satrida subdomen qoladi: app.ah-digital.uz/ ning o'zida app.html ochiladi (yo'naltirilmaydi).
 // Kirish (Telegram/Google) asosiy saytda bo'ladi; sessiya cookie'si butun ah-digital.uz uchun (auth.js) — subdomenlarda ham ishlaydi.
 // Boshqa sahifalar (portfolio, shartlar...) asosiy saytga yo'naltiriladi. DNS sozlamasi — docs/subdomenlar.md
 const SITE_URL = "https://www.ah-digital.uz";
-const SUBDOMAINS = { app: "/app.html", admin: "/admin.html" };
+const SUBDOMAINS = { app: "/app.html", admin: "/admin.html", portfolio: "/portfolio.html" };
 app.use((req, res, next) => {
-  const m = /^(app|admin)\.ah-digital\.uz$/i.exec(req.hostname || "");
+  const m = /^(app|admin|portfolio)\.ah-digital\.uz$/i.exec(req.hostname || "");
   if (!m) return next();
   const host = m[0].toLowerCase(), page = SUBDOMAINS[m[1].toLowerCase()];
   const q = req.originalUrl.indexOf("?"), query = q >= 0 ? req.originalUrl.slice(q) : "";
