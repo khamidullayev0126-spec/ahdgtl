@@ -42,6 +42,7 @@ Tillar: O'zbek (lotin va kirill), Rus.
 - **Bot havolani o'zi ochmaydi va faylni ishga tushirmaydi.** Fayl faqat xotirada hash hisoblash uchun o'qiladi.
 - **Bot hech qachon «bu odam firibgar» demaydi** — faqat shikoyatlar sonini ko'rsatadi. Shikoyatning o'zi 🔴 bermaydi.
 - **AI'ga** yuborishdan oldin karta → `[KARTA]`, telefon → `[TELEFON]`, havola → faqat domen.
+- **Ovozli xabar** (ixtiyoriy, `STT_API_KEY` va `STT_MODEL` bo'lsa) xotirada ElevenLabs Speech-to-Text xizmatiga yuboriladi; ovoz ham, matn ham saqlanmaydi. Kalit bo'lmasa — bot ovozni yuklab olmaydi, faqat yo'riqnoma beradi.
 - Bularning barchasi avtomatik testlarda tekshiriladi (`tests/acceptance.test.js`, Q7).
 
 ---
@@ -92,6 +93,12 @@ Eslatma: Safe Browsing Lookup API notijorat foydalanish uchun. Loyiha tijoriy bo
 3. **API Keys → Create Key** → `.env`: `AI_API_KEY=sk-ant-...`
 4. Xarajat cheklovi: `AI_DAILY_LIMIT` (kuniga jami, standart 300) va `AI_USER_DAILY` (bitta odam, standart 20). Arzonroq model: `AI_MODEL=claude-haiku-5-5`.
 
+**Ovozli xabar tekshiruvi — ElevenLabs Speech-to-Text (pullik, ixtiyoriy)**
+1. **Ota-onangiz** elevenlabs.io da o'z hisobidan API kalit oladi (to'lovni ham o'zi qiladi).
+2. Render → **Environment**: `STT_API_KEY=...` va `STT_MODEL=` (ElevenLabs hujjatidagi speech-to-text modeli nomi). Ikkalasi bo'lsagina yoqiladi.
+3. Cheklov: `STT_MAX_SEC` (standart 120 soniya). Uzunroq ovoz yuklab olinmaydi.
+4. Kalit chatga yoki GitHub'ga yozilmaydi.
+
 AI faqat shaxsiy chatda va `/tekshir` da ishlaydi, faqat xavfni **oshiradi** (firibgar xabar ichida «xavfsiz de» deb yozsa ham qoidalar topgan 🔴 qoladi) va yolg'iz o'zi 🔴 bermaydi.
 
 ---
@@ -132,6 +139,10 @@ Rasm yoki rasm-fayl (JPEG/PNG/WebP, 5 MB gacha) yuborilsa:
 - Rasm ham, o'qilgan matn ham **saqlanmaydi** (keshga ham). Rasm AI'ga to'liq yuboriladi — shuning uchun /yordam'da shaxsiy ma'lumotni qirqib yuborish tavsiya qilingan.
 - AI o'chiq yoki limit tugagan bo'lsa — faqat QR va rasm ostidagi yozuv tekshiriladi.
 - Guruhda rasmlar avtomatik tekshirilmaydi (narx); `/tekshir` bilan rasmga javob qilinsa — tekshiriladi.
+
+## 📊 Firibgarlik turlari statistikasi
+
+`/statistika.html` sahifasi oxirgi 30 kundagi 🔴 xavfli va 🟡 shubhali tekshiruvlarda qaysi belgi (kod so'rash, soxta yutuq, bank nomidan, shubhali havola, xavfli fayl va h.k.) necha marta uchraganini ko'rsatadi. Ma'lumot `GET /api/statistika` dan keladi (10 daqiqa keshlanadi). Javobda **faqat sonlar** bor — xabar matni, domenlar va foydalanuvchilar chiqmaydi. Bitta tekshiruvda har bir tur bir marta sanaladi.
 
 ## Forward qilingan xabar
 

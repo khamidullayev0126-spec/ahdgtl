@@ -282,6 +282,27 @@ function openDb(file = process.env.DB_PATH || DEFAULT_PATH) {
     familyUnlink: token => db.prepare("DELETE FROM family WHERE token_hash = ?").run(sha(String(token || ""))).changes,
 
     // ---- /stats uchun raqamlar ----
+    // Firibgarlik turlari (Demo Day / ochiq statistika): oxirgi N kunda 🔴 va 🟡 tekshiruvlarda qaysi belgi necha marta.
+    // Faqat SONLAR — matn, foydalanuvchi, domen qaytarilmaydi. Bitta tekshiruvda har tur bir marta sanaladi.
+    scamTypes(days = 30, now = Date.now()) {
+      const since = now - days * DAY;
+      const rows = db.prepare("SELECT level, reasons FROM checks WHERE created_at >= ? AND level IN ('danger','suspicious')").all(since);
+      const kinds = {};
+      let danger = 0, suspicious = 0;
+      for (const r of rows) {
+        if (r.level === "danger") danger++; else suspicious++;
+        const seen = new Set();
+        for (const code of String(r.reasons || "").split(",").filter(Boolean)) {
+          let k = null;
+          if (code.startsWith("txt_") && code !== "txt_combo") k = code.slice(4);
+          else if (code.startsWith("url_") && code !== "url_trusted" && code !== "url_reports") k = "link";
+          else if (code.startsWith("file_")) k = "file";
+          if (k && !seen.has(k)) { seen.add(k); kinds[k] = (kinds[k] || 0) + 1; }
+        }
+      }
+      return { days, total: rows.length, danger, suspicious,
+        kinds: Object.entries(kinds).map(([k, n]) => ({ k, n })).sort((a, b) => b.n - a.n || a.k.localeCompare(b.k)) };
+    },
     stats() {
       const now = Date.now(), today = startOfDay(now), week = now - 7 * DAY;
       const one = (sql, ...a) => db.prepare(sql).get(...a);

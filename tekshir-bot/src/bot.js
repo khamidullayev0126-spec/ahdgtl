@@ -29,6 +29,8 @@ const { extractNumbers, reportPoints } = require("./checkers/numbers");
 const crypto = require("crypto");
 const { aiCheck, aiImage, enabled: aiEnabled } = require("./checkers/ai");
 const { readQr } = require("./checkers/qr");
+const quiz = require("./quiz");
+const voiceChk = require("./checkers/voice");
 
 // Til tanlash tugmalari: har bir til — alohida qator
 function langKeyboard() {
@@ -294,6 +296,24 @@ function createBot(token, options = {}, deps = {}) {
     console.log(`⏱ javob: ${t1} ms, to'liq: ${Date.now() - t0} ms`);
   }
 
+  // ---------- Ovozli xabar (ixtiyoriy, src/checkers/voice.js) ----------
+  // Kalit bo'lmasa — avvalgidek faqat yo'riqnoma (ovoz yuklab olinmaydi). Kalit bo'lsa — ovoz XOTIRADA matnga
+  // aylantiriladi va oddiy matndek tekshiriladi. Na ovoz, na matn saqlanmaydi.
+  const transcribe = deps.transcribe || ((buf, mime) => voiceChk.transcribe(buf, mime));
+  const sttOn = () => !!deps.transcribe || voiceChk.enabled();
+  async function replyVoice(ctx, m, lang) {
+    const v = voiceChk.voiceOf(m);
+    const help = () => ctx.reply(t(lang, "voice_help"), { parse_mode: "HTML" });
+    if (!v || !sttOn()) return help();
+    if (!voiceChk.fits(v)) return ctx.reply(t(lang, "voice_too_long", { sec: voiceChk.MAX_SEC }) + "\n\n" + t(lang, "voice_help"), { parse_mode: "HTML" });
+    let said = "";
+    try { said = await transcribe(await download(v.fileId), v.mime); } catch (e) { console.error("Ovoz:", e.message); }
+    if (!said) return help();
+    const shown = said.length > 400 ? said.slice(0, 400) + "…" : said;
+    await ctx.reply(t(lang, "voice_heard", { text: esc(shown) }), { parse_mode: "HTML", reply_parameters: { message_id: m.message_id, allow_sending_without_reply: true } });
+    return replyChecked(ctx, { text: said, message_id: m.message_id }, { lang, chatType: "private", owner: ctx.from.id, replyTo: m.message_id });
+  }
+
   // ---------- Skrinshot (rasm) tekshiruvi ----------
   // Rasm XOTIRAGA yuklanadi: QR kod shu serverda o'qiladi, yozuvni esa AI o'qiydi va baholaydi (bitta so'rov).
   // So'ng o'qilgan matn odatdagidek tekshiriladi: so'zlar, havolalar, raqamlar. Rasm ham, matn ham SAQLANMAYDI.
@@ -503,6 +523,34 @@ function createBot(token, options = {}, deps = {}) {
     await ctx.reply(answer, { parse_mode: "HTML", reply_markup: new InlineKeyboard().text(t(lang, "btn_demo_more"), "demo:menu"), link_preview_options: { is_disabled: true } });
   });
 
+  // ---------- /viktorina — "Firibgarlikni top" o'yini (src/quiz.js) ----------
+  // Holat tugmada: qz:<qadam>:<ball>:<s|f> — javob, qzn:<qadam>:<ball> — keyingi savol, qze:<ball> — natija.
+  const quizSend = async (ctx, view, edit) => {
+    const opt = { parse_mode: "HTML", reply_markup: view.markup, link_preview_options: { is_disabled: true } };
+    if (edit) { try { return await ctx.editMessageText(view.text, opt); } catch { /* eski xabar — yangisini yuboramiz */ } }
+    return ctx.reply(view.text, opt);
+  };
+  bot.command(["viktorina", "quiz"], ctx => { if (ctx.chat.type === "private") { try { db.noteSource(ctx.from.id, "quiz"); } catch { /* statistika — muhim emas */ } } return quizSend(ctx, quiz.intro(langOf(ctx)), false); });
+  bot.callbackQuery(/^qzn:(\d+):(\d+)$/, async ctx => {
+    await ctx.answerCallbackQuery().catch(() => {});
+    const step = Number(ctx.match[1]), score = Number(ctx.match[2]);
+    if (!quiz.valid(step, score)) return;
+    return quizSend(ctx, quiz.question(langOf(ctx), step, score), true);
+  });
+  bot.callbackQuery(/^qz:(\d+):(\d+):([sf])$/, async ctx => {
+    const step = Number(ctx.match[1]), score = Number(ctx.match[2]);
+    if (!quiz.valid(step, score)) return ctx.answerCallbackQuery().catch(() => {});
+    const r = quiz.answer(langOf(ctx), step, score, ctx.match[3]);
+    await ctx.answerCallbackQuery({ text: r.ok ? "✅" : "❌" }).catch(() => {});
+    return quizSend(ctx, r, true);
+  });
+  bot.callbackQuery(/^qze:(\d+)$/, async ctx => {
+    await ctx.answerCallbackQuery().catch(() => {});
+    const score = Number(ctx.match[1]);
+    if (!(score >= 0 && score <= quiz.Q.length)) return;
+    return quizSend(ctx, quiz.finish(langOf(ctx), score), true);
+  });
+
   // ---------- /maslahat — xavfsizlik maslahatlari ----------
   const tipsOf = lang => (dict[lang] || dict[DEFAULT_LANG]).tips;
   function tipView(lang, i) {
@@ -610,7 +658,7 @@ function createBot(token, options = {}, deps = {}) {
     const m = ctx.message;
     const text = m.text || m.caption || "";
     // Ovozli xabar: ovozni tekshira olmaymiz (va yuklab olmaymiz) — AI bilan soxta ovoz firibgarligidan himoya yo'riqnomasi
-    if (!text.trim() && (m.voice || m.audio || m.video_note)) return ctx.reply(t(lang, "voice_help"), { parse_mode: "HTML" });
+    if (!text.trim() && (m.voice || m.audio || m.video_note)) return replyVoice(ctx, m, lang);
     if (!text.trim() && !m.document && !imageOf(m)) return ctx.reply(t(lang, "no_text"));   // stiker va h.k.
 
     const before = earnedBadges(ctx.from.id);
@@ -786,6 +834,7 @@ async function main() {
     { command: "start", description: "Boshlash" },
     { command: "yordam", description: "Qanday ishlatish" },
     { command: "demo", description: "Namunalar: firibgarlar qanday yozadi" },
+    { command: "viktorina", description: "O'yin: firibgarlikni top!" },
     { command: "maslahat", description: "Xavfsizlik maslahati" },
     { command: "men", description: "Mening statistikam va nishonlarim" },
     { command: "oila", description: "Oila himoyasi — yaqiningiz telefoni" },
@@ -797,6 +846,7 @@ async function main() {
     { command: "start", description: "Начать" },
     { command: "yordam", description: "Как пользоваться" },
     { command: "demo", description: "Примеры: как пишут мошенники" },
+    { command: "viktorina", description: "Игра: найди мошенника!" },
     { command: "maslahat", description: "Совет по безопасности" },
     { command: "men", description: "Моя статистика и значки" },
     { command: "oila", description: "Защита семьи — телефон близкого" },
@@ -865,6 +915,14 @@ function serveApp(req, res) {
   sendHtml(res, file, ext === ".html" ? req.url : "", { "Content-Type": APP_TYPES[ext], "Cache-Control": immutable ? "public, max-age=604800" : "no-cache",
     "X-Content-Type-Options": "nosniff", ...(ext === ".html" ? { "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer" } : {}) });
   return true;
+}
+
+// ---------- /api/statistika — firibgarlik turlari (faqat sonlar, 10 daqiqalik kesh) ----------
+let statsCache = { at: 0, body: "" };
+function apiStats(db, res, now = Date.now()) {
+  if (now - statsCache.at > 10 * 60 * 1000 || !statsCache.body) statsCache = { at: now, body: JSON.stringify(db.scamTypes(30, now)) };
+  res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=600", "Access-Control-Allow-Origin": "*", "X-Content-Type-Options": "nosniff" });
+  res.end(statsCache.body);
 }
 
 // ---------- /api/check — ilovalar uchun ----------
@@ -951,6 +1009,7 @@ function startWebhook(bot, db, base, port = Number(process.env.PORT || 3000), on
       res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
       return res.end("Tekshir bot ishlayapti ✅");
     }
+    if (req.method === "GET" && /^\/api\/statistika(\?.*)?$/.test(req.url)) return apiStats(db, res);
     if (req.url === "/api/check") return apiCheck(bot, req, res);
     if (req.url === "/api/family/link") return apiFamily(bot, req, res, "link");
     if (req.url === "/api/family/alert") return apiFamily(bot, req, res, "alert");
@@ -974,4 +1033,4 @@ function startWebhook(bot, db, base, port = Number(process.env.PORT || 3000), on
   return server;
 }
 
-module.exports = { createBot, startWebhook };
+module.exports = { createBot, startWebhook, apiStats };

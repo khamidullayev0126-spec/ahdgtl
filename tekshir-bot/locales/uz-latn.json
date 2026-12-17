@@ -190,5 +190,7 @@
   "family_week_note": "<i>🔒 Faqat sonlar — xabar matnlari bizda saqlanmaydi.</i>",
   "btn_family_week_off": "🔕 Haftalik hisobotni o'chirish",
   "family_week_off": "🔕 Haftalik hisobot o'chirildi. Qayta yoqish: /oila_hisobot",
-  "family_week_on": "🔔 Haftalik hisobot yoqildi: har dushanba soat 10:00 da keladi."
+  "family_week_on": "🔔 Haftalik hisobot yoqildi: har dushanba soat 10:00 da keladi.",
+  "voice_heard": "🎙 <b>Ovozli xabardan matn:</b>\n<i>«{text}»</i>\n\n⚠️ Ovoz tanish bo'lsa ham, pul yoki kod so'ralsa — o'sha odamga o'zingiz qo'ng'iroq qilib tekshiring.",
+  "voice_too_long": "🎙 Ovozli xabar juda uzun: {sec} soniyagacha bo'lganini tekshira olaman."
 }

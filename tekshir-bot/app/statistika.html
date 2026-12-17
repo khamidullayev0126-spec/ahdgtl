@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firibgarlik turlari — Tekshir</title>
+<meta name="theme-color" content="#0a1020">
+<link rel="icon" href="/icon-192.png">
+<style>
+  body { margin: 0; background: #0a1020; color: #e8eefc; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 28px max(5vw,16px) 64px; }
+  a { color: #38bdf8; } .muted { color: #8b97b5; font-size: 14px; }
+  h1 { font-size: 30px; line-height: 1.15; margin: 8px 0 6px; letter-spacing: -.01em; }
+  .nums { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin: 18px 0; }
+  .num { background: #16213a; border: 1px solid #24314f; border-radius: 14px; padding: 12px 14px; min-width: 0; }
+  .num b { display: block; font-size: 28px; line-height: 1.1; } .num span { color: #8b97b5; font-size: 13px; }
+  .num.r b { color: #ef4444; } .num.y b { color: #facc15; }
+  .bars { background: #16213a; border: 1px solid #24314f; border-radius: 16px; padding: 14px 16px; }
+  .row { display: grid; grid-template-columns: minmax(0, 15rem) 1fr 3.2rem; gap: 10px; align-items: center; padding: 7px 0; }
+  .row + .row { border-top: 1px solid #1d2943; }
+  .lbl { font-size: 15px; min-width: 0; } .track { height: 14px; background: #0e1830; border-radius: 7px; overflow: hidden; }
+  .fill { height: 100%; background: #22c55e; border-radius: 7px; } .row:first-child .fill { background: #ef4444; }
+  .n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .empty { padding: 18px 4px; color: #8b97b5; }
+  .lang a { margin-right: 10px; }
+  @media (max-width: 520px) { .row { grid-template-columns: 1fr 3rem; } .track { grid-column: 1 / -1; grid-row: 2; } h1 { font-size: 25px; } }
+</style>
+</head>
+<body>
+<main>
+  <p class="lang"><a href="/">← Tekshir</a> <a href="#uz">O'zbekcha</a> <a href="#ru">Русский</a> <a href="#en">English</a></p>
+  <h1 id="t">Firibgarlik turlari</h1>
+  <p class="muted" id="sub">Oxirgi 30 kun ichida Tekshir topgan xavfli va shubhali xabarlar.</p>
+  <div class="nums">
+    <div class="num"><b id="total">—</b><span id="l_total">jami</span></div>
+    <div class="num r"><b id="danger">—</b><span id="l_danger">🔴 xavfli</span></div>
+    <div class="num y"><b id="susp">—</b><span id="l_susp">🟡 shubhali</span></div>
+  </div>
+  <div class="bars" id="bars"><div class="empty" id="loading">Yuklanmoqda…</div></div>
+  <p class="muted" id="note">Faqat sonlar ko'rsatiladi: xabar matni, havolalar va foydalanuvchilar saqlanmaydi. Bitta xabarda bir nechta belgi bo'lishi mumkin.</p>
+</main>
+<script>
+const L = {
+  uz: { t: "Firibgarlik turlari", sub: "Oxirgi 30 kun ichida Tekshir topgan xavfli va shubhali xabarlar.", total: "jami", danger: "🔴 xavfli", susp: "🟡 shubhali", load: "Yuklanmoqda…", empty: "Hozircha ma'lumot yo'q.", err: "Statistikani yuklab bo'lmadi.", note: "Faqat sonlar ko'rsatiladi: xabar matni, havolalar va foydalanuvchilar saqlanmaydi. Bitta xabarda bir nechta belgi bo'lishi mumkin.",
+    k: { secret: "Kod yoki karta ma'lumotini so'rash", prize: "Soxta yutuq", bank: "Bank nomidan", urgent: "Shoshiltirish", money: "Oson daromad / investitsiya", vote: "«Ovoz bering» havolasi", parcel: "Posilka / pochta", transfer: "Pul o'tkazishni so'rash", apk: "Ilova o'rnatishga undash", job: "Soxta ish taklifi", relative: "Qarindosh nomidan", holiday: "Bayram aksiyasi", link: "Shubhali havola", file: "Xavfli fayl" } },
+  ru: { t: "Виды мошенничества", sub: "Опасные и подозрительные сообщения, найденные Tekshir за последние 30 дней.", total: "всего", danger: "🔴 опасно", susp: "🟡 подозрительно", load: "Загрузка…", empty: "Пока нет данных.", err: "Не удалось загрузить статистику.", note: "Показываются только числа: текст сообщений, ссылки и пользователи не сохраняются. В одном сообщении может быть несколько признаков.",
+    k: { secret: "Просят код или данные карты", prize: "Фальшивый выигрыш", bank: "От имени банка", urgent: "Торопят", money: "Лёгкий заработок / инвестиции", vote: "Ссылка «проголосуй»", parcel: "Посылка / почта", transfer: "Просят перевести деньги", apk: "Просят установить приложение", job: "Фальшивая вакансия", relative: "От имени родственника", holiday: "Праздничная акция", link: "Подозрительная ссылка", file: "Опасный файл" } },
+  en: { t: "Types of scams", sub: "Dangerous and suspicious messages Tekshir found in the last 30 days.", total: "total", danger: "🔴 dangerous", susp: "🟡 suspicious", load: "Loading…", empty: "No data yet.", err: "Could not load the statistics.", note: "Only numbers are shown: message text, links and users are not stored. One message can have several signs.",
+    k: { secret: "Asks for a code or card details", prize: "Fake prize", bank: "Pretends to be a bank", urgent: "Rushes you", money: "Easy money / investment", vote: "\"Vote for me\" link", parcel: "Parcel / post", transfer: "Asks for a money transfer", apk: "Pushes you to install an app", job: "Fake job offer", relative: "Pretends to be a relative", holiday: "Holiday promo", link: "Suspicious link", file: "Dangerous file" } }
+};
+let data = null;
+const lang = () => ({ "#ru": "ru", "#en": "en" }[location.hash] || "uz");
+const $ = id => document.getElementById(id);
+function render() {
+  const s = L[lang()];
+  document.documentElement.lang = lang();
+  $("t").textContent = s.t; $("sub").textContent = s.sub; $("note").textContent = s.note;
+  $("l_total").textContent = s.total; $("l_danger").textContent = s.danger; $("l_susp").textContent = s.susp;
+  const box = $("bars");
+  if (data === null) { box.innerHTML = ""; const e = document.createElement("div"); e.className = "empty"; e.textContent = s.load; box.append(e); return; }
+  if (data === false) { box.innerHTML = ""; const e = document.createElement("div"); e.className = "empty"; e.textContent = s.err; box.append(e); return; }
+  $("total").textContent = data.total; $("danger").textContent = data.danger; $("susp").textContent = data.suspicious;
+  box.innerHTML = "";
+  const kinds = (data.kinds || []).filter(x => s.k[x.k]);
+  if (!kinds.length) { const e = document.createElement("div"); e.className = "empty"; e.textContent = s.empty; box.append(e); return; }
+  const max = Math.max(...kinds.map(x => x.n));
+  for (const x of kinds) {
+    const row = document.createElement("div"); row.className = "row";
+    const lbl = document.createElement("div"); lbl.className = "lbl"; lbl.textContent = s.k[x.k];
+    const tr = document.createElement("div"); tr.className = "track";
+    const f = document.createElement("div"); f.className = "fill"; f.style.width = Math.max(3, Math.round(x.n / max * 100)) + "%"; tr.append(f);
+    const n = document.createElement("div"); n.className = "n"; n.textContent = x.n;
+    row.append(lbl, tr, n); box.append(row);
+  }
+}
+addEventListener("hashchange", render);
+render();
+fetch("/api/statistika").then(r => r.ok ? r.json() : Promise.reject()).then(j => { data = j; render(); }).catch(() => { data = false; render(); });
+</script>
+</body>
+</html>
