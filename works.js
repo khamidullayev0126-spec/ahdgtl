@@ -96,6 +96,71 @@ window.WORKS = [
     "linkText": "O'ynash"
   },
   {
+    "slug": "bosh-uy",
+    "cat": [
+      "video",
+      "ai"
+    ],
+    "status": "Reels seriyasi",
+    "title": "\"Bo'sh uy\" Reels seriyasi",
+    "desc": "6 qismli sirli hikoya: ssenariy, rasmlar, AI ovoz va montaj. Birinchi qism 11 700+ marta ko'rildi va 47 ta yangi obunachi keltirdi (2026-yil 17-dekabr holatida). Ovoz va rasmlar sun'iy intellekt yordamida yaratilgan.",
+    "tags": [
+      "Reels",
+      "AI ovoz",
+      "AI rasm",
+      "Montaj"
+    ],
+    "image": "images/ishlar/bosh-uy.webp"
+  },
+  {
+    "slug": "ahdigital-reels",
+    "cat": [
+      "video",
+      "ai"
+    ],
+    "status": "reklama",
+    "title": "AHdigital reklama Reels'i",
+    "desc": "\"Bo'sh kafe\" reklama Reels'i va Instagram'dagi avtomatik javob tizimi. 30 kunda 106 ming qamrov, 195 obunachi (2026-yil 17-dekabr holatida).",
+    "tags": [
+      "Reels",
+      "AI ovoz",
+      "AI rasm",
+      "Montaj"
+    ],
+    "image": "images/ishlar/ahdigital-reels.webp"
+  },
+  {
+    "slug": "blokster",
+    "cat": [
+      "video",
+      "ai"
+    ],
+    "status": "kanal",
+    "title": "Blokster — Minecraft o'zbek tilida",
+    "desc": "YouTube, Instagram va Telegram kanal. Logo, banner va qahramon skini sun'iy intellekt yordamida yaratilgan, shader va montajni o'zim qilaman. Ota-ona nazoratida.",
+    "tags": [
+      "Minecraft",
+      "Shader",
+      "Montaj",
+      "AI"
+    ],
+    "image": "images/ishlar/blokster.webp",
+    "links": [
+      {
+        "url": "https://www.youtube.com/@blokster_uz",
+        "text": "YouTube"
+      },
+      {
+        "url": "https://www.instagram.com/blokster.uz",
+        "text": "Instagram"
+      },
+      {
+        "url": "https://t.me/blokster_uz",
+        "text": "Telegram"
+      }
+    ]
+  },
+  {
     "slug": "vizitka",
     "cat": [
       "sayt"

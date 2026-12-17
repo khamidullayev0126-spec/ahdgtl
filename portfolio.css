@@ -240,3 +240,7 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
 }
 /* Tor telefonda logo yonidagi yozuv yashiriladi — menyu bitta qatorda qoladi */
 @media (max-width: 480px) { .logo-text { display: none; } .nav { gap: 10px; } }
+
+/* Bir nechta havola yonma-yon (masalan, Blokster: YouTube, Instagram, Telegram) */
+.project .more-row { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; }
+.project .more-row a.more { margin-top: 0; }

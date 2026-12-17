@@ -83,9 +83,11 @@ WORKS.forEach(p => {
   `;
   // Rasm faqat rasmi bor ishlarda (bo'sh havola qolmasin). Rasm havolasi nomini alt matndan oladi.
   if (p.image) {
-    const a = document.createElement(p.link ? "a" : "div");   // havolasi yo'q ishda rasm bosilmaydi
+    const mainLink = p.link || (p.links && p.links[0] && p.links[0].url);   // bir nechta havola bo'lsa, rasm birinchisiga olib boradi
+    const a = document.createElement(mainLink ? "a" : "div");   // havolasi yo'q ishda rasm bosilmaydi
     a.className = "project-img";
-    if (p.link) { a.href = p.link; a.tabIndex = -1; }            // klaviatura uchun pastdagi havola yetarli
+    if (mainLink) { a.href = mainLink; a.tabIndex = -1; }            // klaviatura uchun pastdagi havola yetarli
+    if (mainLink && /^https?:/.test(mainLink)) { a.target = "_blank"; a.rel = "noopener"; }
     const img = document.createElement("img");
     img.src = p.image;
     if (p.image.startsWith("images/ishlar/")) {          // telefonga yengil 600px nusxa
@@ -109,13 +111,19 @@ WORKS.forEach(p => {
     tagsEl.appendChild(span);
   });
 
-  if (p.link) {
-    const a = document.createElement("a");
-    a.className = "more";
-    a.href = p.link;
-    a.textContent = p.linkText + " →";
-    if (/^https?:/.test(p.link)) { a.target = "_blank"; a.rel = "noopener"; }   // tashqi havola — yangi oynada
-    card.appendChild(a);
+  const allLinks = p.links || (p.link ? [{ url: p.link, text: p.linkText }] : []);   // bitta yoki bir nechta havola
+  if (allLinks.length) {
+    const box = document.createElement("div");
+    box.className = "more-row";
+    allLinks.forEach(l => {
+      const a = document.createElement("a");
+      a.className = "more";
+      a.href = l.url;
+      a.textContent = l.text + " →";
+      if (/^https?:/.test(l.url)) { a.target = "_blank"; a.rel = "noopener"; }   // tashqi havola — yangi oynada
+      box.appendChild(a);
+    });
+    card.appendChild(box);
   }
   projectsEl.appendChild(card);
 });
